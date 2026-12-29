@@ -287,7 +287,6 @@ header.pill-nav.scrolled{
 .p-block p strong{color:var(--text)}
 
 .p-proj-list{display:grid;grid-template-columns:1fr;gap:8px}
-.profile.expanded .p-proj-list{grid-template-columns:repeat(2,1fr)}
 .p-proj-link{
   display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;
   padding:11px 14px;border-radius:14px;cursor:pointer;
@@ -298,8 +297,6 @@ header.pill-nav.scrolled{
 .p-proj-link strong{display:block;font:600 .88rem var(--font-display)}
 .p-proj-link small{display:block;font-size:.73rem;color:var(--faint)}
 .p-proj-dot{width:7px;height:7px;border-radius:50%;flex:none}
-.p-proj-dot.done{background:var(--blue-soft)}
-.p-proj-dot.wip{background:var(--red);box-shadow:0 0 8px var(--red)}
 .p-proj-dot.idea{background:var(--faint)}
 
 .p-actions{
@@ -428,24 +425,7 @@ section{padding:92px 0;position:relative}
 }
 .spot:hover::before{opacity:1}
 
-/* ===== Animated Sliding Filter Bar ===== */
-.filters{
-  position:relative;display:inline-flex;align-items:center;padding:5px;border-radius:999px;
-  background:var(--surface);border:1px solid var(--line);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-}
-.filter-thumb{
-  position:absolute;top:5px;left:5px;height:calc(100% - 10px);border-radius:999px;
-  background:var(--red);box-shadow:0 6px 18px rgba(239,68,84,.36);
-  transition:transform .4s var(--ease),width .4s var(--ease);pointer-events:none;z-index:0;
-}
-.filters button{
-  position:relative;z-index:1;cursor:pointer;padding:7px 16px;border-radius:999px;
-  font:500 .83rem var(--font-sans);color:var(--muted);transition:color .25s;
-}
-.filters button.on{color:#fff}
-
-/* ===== Minimal Rounded Project Cards with Smooth Accordion ===== */
+/* ===== Minimal Rounded Project Card with Smooth Accordion ===== */
 .projects{display:flex;flex-direction:column;gap:14px}
 .project{
   border-radius:26px;border:1px solid var(--line);
@@ -460,7 +440,6 @@ section{padding:92px 0;position:relative}
   border-color:var(--line-red);background:rgba(15,24,48,.86);
   box-shadow:0 24px 52px rgba(0,0,0,.44),0 0 32px rgba(239,68,84,.08);
 }
-.project.is-hidden{display:none}
 .project.flash{animation:flashRing 1.2s var(--ease)}
 @keyframes flashRing{
   0%{box-shadow:0 0 0 0 rgba(239,68,84,.65)}
@@ -481,9 +460,6 @@ section{padding:92px 0;position:relative}
   border:1px solid var(--line);white-space:nowrap;
 }
 .state::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.state.done{color:var(--blue-soft);border-color:rgba(96,165,250,.28);background:rgba(37,99,235,.1)}
-.state.wip{color:var(--red-bright);border-color:rgba(239,68,84,.34);background:rgba(239,68,84,.1)}
-.state.wip::before{animation:pulseRed 2.2s infinite}
 .state.idea{color:var(--muted);border-color:var(--line);background:rgba(255,255,255,.03)}
 
 .plus{
@@ -504,15 +480,16 @@ section{padding:92px 0;position:relative}
 /* Butter-smooth Grid Accordion */
 .proj-panel{
   display:grid;grid-template-rows:0fr;
-  transition:grid-template-rows .48s var(--ease),opacity .35s var(--ease);
+  visibility:hidden;
+  transition:grid-template-rows .48s var(--ease),opacity .35s var(--ease),visibility .48s;
   opacity:0;
 }
-.project.is-open .proj-panel{grid-template-rows:1fr;opacity:1}
+.project.is-open .proj-panel{grid-template-rows:1fr;opacity:1;visibility:visible}
 .proj-inner{overflow:hidden}
 .proj-body{
-  padding:4px 26px 26px;position:relative;z-index:1;
-  border-top:1px solid var(--line);margin-top:2px;padding-top:20px;
-  display:flex;flex-direction:column;gap:16px;
+  padding:20px 26px 32px;position:relative;z-index:1;
+  border-top:1px solid var(--line);margin-top:2px;
+  display:flex;flex-direction:column;gap:20px;
 }
 .proj-body ul{
   list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;
@@ -521,10 +498,16 @@ section{padding:92px 0;position:relative}
   font-size:.86rem;color:var(--muted);padding:12px 14px;border-radius:16px;
   background:rgba(7,12,24,.55);border:1px solid var(--line);
 }
+.proj-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
 .proj-tags{display:flex;gap:7px;flex-wrap:wrap}
 .proj-tags span{
   font:500 .72rem var(--font-mono);padding:4px 11px;border-radius:999px;
   color:var(--muted);border:1px solid var(--line);background:rgba(37,99,235,.07);
+}
+.view-btn{
+  padding:10px 22px;font-size:.86rem;
 }
 
 /* ===== Minimal Rounded Skills Grid ===== */
@@ -587,14 +570,14 @@ footer a:hover{color:var(--red-bright)}
   .p-expand{display:none}
   .profile{top:0;left:0;bottom:0;width:100%;border-radius:0}
   .profile.expanded{width:100%}
-  .profile.expanded .p-sections,.profile.expanded .p-proj-list{grid-template-columns:1fr}
+  .profile.expanded .p-sections{grid-template-columns:1fr}
   .p-stats{grid-template-columns:repeat(2,1fr)}
   .p-actions{grid-template-columns:1fr}
   .hero{min-height:84vh;padding:116px 0 64px}
   .proj-trigger{grid-template-columns:minmax(0,1fr) 36px;padding:20px}
   .state{grid-column:1;justify-self:start;margin-top:4px}
   .plus{grid-column:2;grid-row:1}
-  .proj-body{padding:16px 20px 22px}
+  .proj-body{padding:18px 20px 26px}
   .skills-grid{grid-template-columns:1fr 1fr;gap:10px}
   .skill-card{padding:18px;border-radius:20px}
   .contact-card{padding:46px 22px;border-radius:28px}
@@ -631,7 +614,7 @@ footer a:hover{color:var(--red-bright)}
     </button>
     <nav aria-label="Main">
       <a href="about.html" class="hide-sm">About</a>
-      <a href="#projects">Work</a>
+      <a href="#projects">Project</a>
       <a href="#skills" class="hide-sm">Skills</a>
       <a href="#contact" class="cta">Contact</a>
     </nav>
@@ -674,8 +657,8 @@ footer a:hover{color:var(--red-bright)}
       <p class="p-bio rv" style="--i:3">Indie dev crafting C# gameplay, player physics, and moody 3D worlds in Unity &amp; Blender.</p>
 
       <div class="p-stats rv" style="--i:4">
-        <div><strong>4</strong><span>Projects</span></div>
-        <div><strong>2</strong><span>Done</span></div>
+        <div><strong>1</strong><span>Project</span></div>
+        <div><strong>Concept</strong><span>Status</span></div>
         <div><strong>Unity</strong><span>Engine</span></div>
         <div><strong>C#</strong><span>Code</span></div>
       </div>
@@ -692,27 +675,15 @@ footer a:hover{color:var(--red-bright)}
         <div class="p-block full rv" style="--i:7">
           <h4>Jump to</h4>
           <div class="p-proj-list">
-            <button type="button" class="p-proj-link" data-jump="proj-pong">
-              <div><strong>Pong Arcade Classic</strong><small>2D · Physics &amp; AI</small></div>
-              <span class="p-proj-dot done"></span>
-            </button>
-            <button type="button" class="p-proj-link" data-jump="proj-flappy">
-              <div><strong>Flappy Bird Runner</strong><small>2D · Pooling</small></div>
-              <span class="p-proj-dot done"></span>
-            </button>
-            <button type="button" class="p-proj-link" data-jump="proj-trust">
-              <div><strong>Trust No One</strong><small>3D · Brackeys Jam</small></div>
-              <span class="p-proj-dot wip"></span>
-            </button>
             <button type="button" class="p-proj-link" data-jump="proj-hollow">
-              <div><strong>Hollow Hill</strong><small>Concept · Horror</small></div>
+              <div><strong>Hollow Hills</strong><small>Concept · Horror</small></div>
               <span class="p-proj-dot idea"></span>
             </button>
           </div>
         </div>
         <div class="p-block full rv" style="--i:8">
           <h4>Now</h4>
-          <p>Building <strong>Trust No One</strong> for the Brackeys Game Jam.</p>
+          <p>Developing <strong>Hollow Hills</strong>, a survival horror concept.</p>
         </div>
       </div>
 
@@ -742,112 +713,36 @@ footer a:hover{color:var(--red-bright)}
     </p>
 
     <div class="btns hero-in" style="--d:3" data-parallax="-0.04">
-      <a href="#projects" class="btn primary magnetic">See work</a>
+      <a href="#projects" class="btn primary magnetic">See project</a>
       <a href="about.html" class="btn">About me</a>
     </div>
 
     <div class="hero-pills hero-in" style="--d:4" data-parallax="-0.02">
       <span>Unity · C#</span>
       <span>Blender</span>
-      <span>4 Projects</span>
+      <span>1 Project</span>
     </div>
 
-    <a href="#projects" class="scroll-cue hero-in" style="--d:5" aria-label="Scroll to projects">
+    <a href="#projects" class="scroll-cue hero-in" style="--d:5" aria-label="Scroll to project">
       <span>Scroll</span>
       <span class="scroll-line"></span>
     </a>
   </section>
 
-  <!-- Minimal Projects -->
+  <!-- Minimal Project Section -->
   <section id="projects" class="wrap">
     <div class="sec-head reveal">
       <div>
         <span class="sec-tag">01</span>
-        <h2>Work</h2>
-      </div>
-      <div class="filters" role="tablist" aria-label="Filter projects">
-        <span class="filter-thumb" id="filterThumb" aria-hidden="true"></span>
-        <button class="on" type="button" role="tab" aria-selected="true" data-f="all">All</button>
-        <button type="button" role="tab" aria-selected="false" data-f="2d">2D</button>
-        <button type="button" role="tab" aria-selected="false" data-f="3d">3D</button>
-        <button type="button" role="tab" aria-selected="false" data-f="concept">Concept</button>
+        <h2>Project</h2>
       </div>
     </div>
 
     <div class="projects">
-      <article class="project spot reveal" style="--st:1" id="proj-pong" data-c="2d">
-        <button class="proj-trigger" type="button" aria-expanded="false" aria-controls="panel-pong">
-          <div class="proj-title">
-            <h3>Pong Arcade Classic</h3>
-            <p>Angle deflection, bot AI &amp; decoupled audio.</p>
-          </div>
-          <span class="state done">Done</span>
-          <span class="plus" aria-hidden="true"></span>
-        </button>
-        <div class="proj-panel" id="panel-pong">
-          <div class="proj-inner">
-            <div class="proj-body">
-              <ul>
-                <li>Vector reflection based on paddle hit offset.</li>
-                <li>Bot opponent with reaction delay.</li>
-                <li>Event-driven score &amp; audio controller.</li>
-              </ul>
-              <div class="proj-tags"><span>Unity 2D</span><span>C#</span><span>Physics</span><span>AI</span></div>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <article class="project spot reveal" style="--st:2" id="proj-flappy" data-c="2d">
-        <button class="proj-trigger" type="button" aria-expanded="false" aria-controls="panel-flappy">
-          <div class="proj-title">
-            <h3>Flappy Bird Runner</h3>
-            <p>Pooled obstacles, tuned jumps &amp; saved scores.</p>
-          </div>
-          <span class="state done">Done</span>
-          <span class="plus" aria-hidden="true"></span>
-        </button>
-        <div class="proj-panel" id="panel-flappy">
-          <div class="proj-inner">
-            <div class="proj-body">
-              <ul>
-                <li>Object pooling for endless obstacles.</li>
-                <li>Impulse jump curves &amp; feel tuning.</li>
-                <li>JSON high-score persistence.</li>
-              </ul>
-              <div class="proj-tags"><span>Unity</span><span>C#</span><span>Pooling</span><span>JSON</span></div>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <article class="project spot reveal" style="--st:3" id="proj-trust" data-c="3d">
-        <button class="proj-trigger" type="button" aria-expanded="false" aria-controls="panel-trust">
-          <div class="proj-title">
-            <h3>Trust No One</h3>
-            <p>Light-based puzzle game for Brackeys Jam.</p>
-          </div>
-          <span class="state wip">Active</span>
-          <span class="plus" aria-hidden="true"></span>
-        </button>
-        <div class="proj-panel" id="panel-trust">
-          <div class="proj-inner">
-            <div class="proj-body">
-              <ul>
-                <li>Flashlight lighting &amp; occlusion puzzles.</li>
-                <li>Reactive unreliable-narrator dialogue.</li>
-                <li>Physics-based doors &amp; locks.</li>
-              </ul>
-              <div class="proj-tags"><span>Unity 3D</span><span>Lighting</span><span>Audio</span><span>Jam</span></div>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <article class="project spot reveal" style="--st:4" id="proj-hollow" data-c="concept">
+      <article class="project spot reveal" style="--st:1" id="proj-hollow">
         <button class="proj-trigger" type="button" aria-expanded="false" aria-controls="panel-hollow">
           <div class="proj-title">
-            <h3>Hollow Hill</h3>
+            <h3>Hollow Hills</h3>
             <p>Lantern &amp; stamina survival horror concept.</p>
           </div>
           <span class="state idea">Concept</span>
@@ -861,7 +756,10 @@ footer a:hover{color:var(--red-bright)}
                 <li>Landmark-guided non-linear paths.</li>
                 <li>Notes &amp; environmental lore.</li>
               </ul>
-              <div class="proj-tags"><span>Design</span><span>Atmosphere</span><span>Narrative</span></div>
+              <div class="proj-footer">
+                <div class="proj-tags"><span>Design</span><span>Atmosphere</span><span>Narrative</span></div>
+                <a href="hollowhills.html" class="btn primary view-btn magnetic">View →</a>
+              </div>
             </div>
           </div>
         </div>
@@ -1031,44 +929,11 @@ projects.forEach(card => {
   });
 });
 
-/* ===== Sliding pill filter bar ===== */
-const filterBtns = Array.from(document.querySelectorAll('.filters button'));
-const filterThumb = document.getElementById('filterThumb');
-
-function moveThumb(btn) {
-  if (!btn || !filterThumb) return;
-  filterThumb.style.width = btn.offsetWidth + 'px';
-  filterThumb.style.transform = `translate3d(${btn.offsetLeft - 5}px, 0, 0)`;
-}
-
-function applyFilter(cat) {
-  let activeBtn = filterBtns[0];
-  filterBtns.forEach(b => {
-    const on = b.dataset.f === cat;
-    b.classList.toggle('on', on);
-    b.setAttribute('aria-selected', String(on));
-    if (on) activeBtn = b;
-  });
-  moveThumb(activeBtn);
-  projects.forEach(p => {
-    const show = cat === 'all' || p.dataset.c === cat;
-    p.classList.toggle('is-hidden', !show);
-    if (show) p.classList.add('visible');
-  });
-}
-filterBtns.forEach(b => b.addEventListener('click', () => applyFilter(b.dataset.f)));
-window.addEventListener('resize', () => moveThumb(document.querySelector('.filters button.on')));
-if (document.fonts && document.fonts.ready) {
-  document.fonts.ready.then(() => moveThumb(document.querySelector('.filters button.on')));
-}
-moveThumb(filterBtns[0]);
-
 /* ===== Drawer quick-jump ===== */
 profile.querySelectorAll('[data-jump]').forEach(btn => {
   btn.addEventListener('click', () => {
     const target = document.getElementById(btn.dataset.jump);
     if (!target) return;
-    applyFilter('all');
     setOpen(false);
     target.classList.add('visible');
     setCardOpen(target, true);
