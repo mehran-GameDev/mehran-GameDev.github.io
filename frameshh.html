@@ -1,1 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hollow Hills Frames | Mehran</title>
+<meta name="description" content="Gameplay clips, dev footage and build frames from Hollow Hills by Mehran.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#040812;
+  --surface:rgba(10,18,36,.82);
+  --surface-strong:rgba(12,21,40,.90);
+  --surface-hover:rgba(18,30,56,.90);
+  --line:rgba(155,184,255,.14);
+  --line-strong:rgba(155,184,255,.26);
+  --line-red:rgba(239,68,84,.48);
+  --text:#eef3ff;
+  --muted:#95a8cd;
+  --faint:#65789e;
+  --red:#ef4454;
+  --red-bright:#ff5e6c;
+  --red-deep:#991b2d;
+  --blue:#2563eb;
+  --blue-soft:#60a5fa;
+  --max:920px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --spring:cubic-bezier(.34,1.38,.64,1);
+  --font-display:'Space Grotesk',system-ui,sans-serif;
+  --font-sans:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:104px}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font:15.5px/1.75 var(--font-sans);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:clip;
+  position:relative;
+  min-height:100vh;
+}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:99px}
+.wrap{width:min(var(--max),90%);margin:0 auto;position:relative;z-index:2}
+h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
+
+/* ===== Top Scroll Progress Hairline ===== */
+.progress-track{
+  position:fixed;top:0;left:0;right:0;height:2px;z-index:60;pointer-events:none;
+}
+.progress-bar{
+  height:100%;width:100%;transform-origin:left center;transform:scaleX(0);
+  background:linear-gradient(90deg,var(--blue-soft),var(--red),var(--red-bright));
+}
+
+/* ===== Lightweight Static Space Background + Starfield ===== */
+.space-bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:
+    radial-gradient(circle at 10% 8%,rgba(37,99,235,.22),transparent 42%),
+    radial-gradient(circle at 90% 84%,rgba(239,68,84,.17),transparent 44%),
+    radial-gradient(ellipse 85% 55% at 50% -12%,rgba(29,59,122,.28),transparent 70%),
+    radial-gradient(ellipse 65% 48% at 88% 72%,rgba(153,27,45,.16),transparent 72%),
+    radial-gradient(ellipse 60% 50% at 10% 88%,rgba(30,64,175,.14),transparent 72%),
+    #040812;
+}
+#starfield{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+}
+
+main,footer{position:relative;z-index:2}
+
+/* ===== Floating Rounded Pill Navbar ===== */
+.nav-shell{
+  position:fixed;top:18px;left:0;right:0;z-index:30;
+  display:flex;justify-content:center;padding:0 16px;pointer-events:none;
+}
+header.pill-nav{
+  pointer-events:auto;
+  display:flex;align-items:center;justify-content:space-between;gap:26px;
+  padding:7px 8px 7px 9px;border-radius:999px;
+  background:rgba(8,14,29,.88);
+  border:1px solid var(--line);
+  box-shadow:0 12px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06);
+  transition:border-color .25s,background .25s;
+  animation:navDrop .7s var(--ease) both;
+}
+header.pill-nav.scrolled{
+  background:rgba(6,11,22,.94);
+  border-color:var(--line-strong);
+}
+@keyframes navDrop{from{opacity:0;transform:translate3d(0,-16px,0) scale(.97)}to{opacity:1;transform:none}}
+
+.brand{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:7px 15px 7px 12px;border-radius:999px;
+  background:rgba(255,255,255,.04);border:1px solid transparent;
+  font:600 .94rem var(--font-display);letter-spacing:-.01em;
+  transition:background .22s,border-color .22s,transform .3s var(--spring);
+}
+.brand:hover{
+  background:rgba(239,68,84,.14);border-color:rgba(239,68,84,.36);transform:translateX(-2px);
+}
+.brand-dot,.tag .dot,.live-dot{
+  border-radius:50%;
+  background:var(--red);
+  box-shadow:0 0 8px rgba(239,68,84,.65);
+  animation:pulseDot 2.4s ease-in-out infinite;
+}
+.brand-dot{width:8px;height:8px}
+@keyframes pulseDot{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.45;transform:scale(.8)}
+}
+
+.pill-nav nav{display:flex;align-items:center;gap:4px;font-size:.86rem;color:var(--muted)}
+.pill-nav nav a{
+  padding:7px 14px;border-radius:999px;transition:color .2s,background .2s;
+}
+.pill-nav nav a:hover,.pill-nav nav a.active{color:var(--text);background:rgba(148,179,255,.1)}
+.pill-nav nav a.cta{
+  color:#fff;background:var(--red);font-weight:500;
+  box-shadow:0 4px 14px rgba(239,68,84,.28);
+  transition:background .2s,transform .28s var(--spring);
+}
+.pill-nav nav a.cta:hover{
+  background:var(--red-bright);transform:translateY(-1px);
+}
+
+/* ===== Compact Hero ===== */
+.hero{
+  min-height:54vh;padding:128px 0 36px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;
+}
+.tag{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:7px 15px;border-radius:999px;margin-bottom:24px;
+  background:var(--surface);border:1px solid var(--line);
+  font:500 .74rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);
+}
+.tag .dot{width:6px;height:6px}
+
+.hero h1{
+  font-size:clamp(2.5rem,6.6vw,4.5rem);font-weight:700;letter-spacing:-.042em;line-height:1.04;
+  margin-bottom:18px;
+}
+.hero h1 .line{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .line > span{
+  display:inline-block;
+  animation:lineUp .75s var(--ease) backwards;
+  animation-delay:calc(var(--l,0)*100ms + 80ms);
+}
+@keyframes lineUp{
+  from{opacity:0;transform:translate3d(0,100%,0)}
+  to{opacity:1;transform:none}
+}
+.hero h1 .accent{
+  color:var(--red-bright);
+  text-shadow:0 0 28px rgba(239,68,84,.28);
+}
+
+.subtitle{
+  color:var(--muted);font-size:clamp(.98rem,1.8vw,1.1rem);
+  max-width:540px;line-height:1.68;margin-bottom:24px;
+}
+.hero-in{animation:riseIn .65s var(--ease) backwards;animation-delay:calc(var(--d,0)*85ms + 180ms)}
+@keyframes riseIn{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:none}}
+
+.hero-pills{
+  display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
+}
+.hero-pills span{
+  font:500 .75rem var(--font-mono);color:var(--muted);
+  padding:6px 14px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(10,18,36,.78);
+}
+
+/* ===== Spotlight & Scroll Reveal ===== */
+.reveal{
+  opacity:0;transform:translate3d(0,22px,0);
+  transition:opacity .65s var(--ease),transform .65s var(--ease);
+  transition-delay:calc(var(--st,0)*60ms);
+}
+.reveal.visible{opacity:1;transform:none}
+
+.spot{position:relative;overflow:hidden}
+.spot::before{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;
+  background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(239,68,84,.12),rgba(37,99,235,.06) 45%,transparent 72%);
+  transition:opacity .3s var(--ease);z-index:0;
+}
+.spot:hover::before{opacity:1}
+.spot > *{position:relative;z-index:1}
+
+/* ===== Content Sections & Glass Cards ===== */
+.story-stack{
+  display:flex;flex-direction:column;gap:20px;padding:12px 0 36px;
+}
+.bento-two{
+  display:grid;grid-template-columns:1fr 1fr;gap:20px;
+}
+.glass-card{
+  border-radius:28px;padding:30px 32px;
+  border:1px solid var(--line);
+  background:var(--surface);
+  box-shadow:0 16px 34px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05);
+  transition:border-color .25s,transform .35s var(--spring),background .25s;
+}
+.glass-card:hover{
+  border-color:var(--line-strong);
+  background:var(--surface-hover);
+}
+.glass-card.featured{
+  border-color:var(--line-red);
+  background:
+    radial-gradient(ellipse 65% 80% at 88% 0%,rgba(239,68,84,.12),transparent 60%),
+    radial-gradient(ellipse 65% 75% at 10% 100%,rgba(37,99,235,.16),transparent 64%),
+    var(--surface-strong);
+}
+
+.card-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin-bottom:18px;
+}
+.sec-num{
+  display:inline-block;font:500 .72rem var(--font-mono);letter-spacing:.12em;
+  color:var(--red-bright);margin-bottom:8px;text-transform:uppercase;
+}
+.glass-card h2{
+  font-size:clamp(1.45rem,2.8vw,1.9rem);font-weight:600;
+}
+.glass-card h2 span{color:var(--red-bright)}
+.glass-card p{
+  color:var(--muted);font-size:.95rem;
+}
+
+.status-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  font:500 .7rem var(--font-mono);letter-spacing:.08em;text-transform:uppercase;
+  padding:6px 13px;border-radius:999px;
+  color:#ff9ba4;border:1px solid var(--line-red);background:rgba(239,68,84,.14);
+}
+.live-dot{width:6px;height:6px;flex-shrink:0}
+
+/* ===== Video Player Frame ===== */
+.video-frame{
+  position:relative;width:100%;aspect-ratio:16/9;
+  border-radius:20px;overflow:hidden;
+  background:#02050d;
+  border:1px solid var(--line-strong);
+  box-shadow:0 14px 30px rgba(0,0,0,.45);
+}
+.video-frame video{
+  width:100%;height:100%;display:block;
+  object-fit:contain;background:#02050d;
+}
+.video-fallback{
+  display:none;
+  position:absolute;inset:0;padding:24px;
+  flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  text-align:center;
+  background:rgba(4,8,18,.94);
+  color:var(--muted);
+}
+.video-fallback.show{display:flex}
+.video-fallback strong{
+  font:600 1.05rem var(--font-display);color:var(--text);
+}
+.video-fallback code{
+  font:500 .84rem var(--font-mono);color:var(--red-bright);
+  padding:2px 8px;border-radius:6px;background:rgba(239,68,84,.14);
+}
+
+.video-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin-top:18px;
+}
+.video-meta p{margin:0;max-width:56ch}
+.meta-actions{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.file-chip{
+  font:500 .74rem var(--font-mono);padding:6px 12px;border-radius:999px;
+  color:#93c5fd;background:rgba(37,99,235,.14);border:1px solid rgba(96,165,250,.3);
+}
+.mini-btn{
+  font:500 .75rem var(--font-mono);padding:6px 14px;border-radius:999px;
+  color:var(--text);background:rgba(255,255,255,.05);border:1px solid var(--line-strong);
+  cursor:pointer;transition:border-color .2s,background .2s;
+}
+.mini-btn:hover{border-color:var(--line-red);background:rgba(239,68,84,.14)}
+
+/* ===== Extra Frame Slots ===== */
+.clip-card{
+  display:flex;flex-direction:column;gap:14px;
+  border-radius:26px;padding:22px;
+  border:1px solid var(--line);
+  background:var(--surface);
+  box-shadow:0 14px 30px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.04);
+  transition:border-color .25s,transform .35s var(--spring),background .25s;
+}
+.clip-card:hover{
+  border-color:var(--line-strong);
+  background:var(--surface-hover);
+  transform:translateY(-3px);
+}
+.clip-placeholder{
+  aspect-ratio:16/9;border-radius:16px;
+  border:1px dashed var(--line-strong);
+  background:
+    radial-gradient(circle at 82% 20%,rgba(239,68,84,.10),transparent 58%),
+    radial-gradient(circle at 18% 82%,rgba(37,99,235,.14),transparent 62%),
+    rgba(6,12,26,.82);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  text-align:center;padding:16px;color:var(--faint);
+}
+.clip-placeholder span{font-size:1.5rem}
+.clip-placeholder small{font:500 .74rem var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.clip-card h3{font-size:1.08rem;font-weight:600;color:var(--text)}
+.clip-card p{font-size:.88rem;color:var(--muted);margin:0}
+
+/* To add more videos, drop video-frame inside any .clip-card: */
+.clip-video{
+  width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;
+  background:#02050d;border:1px solid var(--line-strong);
+}
+.clip-video video{width:100%;height:100%;display:block;object-fit:contain}
+
+/* ===== Bottom CTA Buttons ===== */
+.closing-actions{
+  display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
+  margin:14px 0 72px;
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 26px;border-radius:999px;font-weight:500;font-size:.93rem;
+  border:1px solid var(--line-strong);
+  background:var(--surface);
+  color:var(--text);cursor:pointer;position:relative;overflow:hidden;
+  transition:border-color .22s,background .22s,transform .3s var(--spring);
+}
+.btn:hover{border-color:var(--line-red);background:var(--surface-hover);transform:translateY(-2px)}
+.btn.primary{
+  background:linear-gradient(135deg,var(--red-bright),#d4263b);
+  border-color:transparent;color:#fff;font-weight:600;
+  box-shadow:0 10px 24px rgba(239,68,84,.30);
+}
+.btn.primary::after{
+  content:"";position:absolute;top:0;left:0;width:55%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);
+  transform:translateX(-160%) skewX(-20deg);
+  transition:transform .6s var(--ease);
+}
+.btn.primary:hover::after{transform:translateX(260%) skewX(-20deg)}
+
+/* ===== Footer ===== */
+footer{
+  padding:26px 0 42px;color:var(--faint);font:400 .78rem var(--font-mono);
+  border-top:1px solid rgba(155,184,255,.08);
+}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+footer .heart{color:var(--red-bright)}
+footer a{transition:color .2s}
+footer a:hover{color:var(--red-bright)}
+
+/* ===== Responsive ===== */
+@media(max-width:760px){
+  header.pill-nav{gap:10px;width:100%;max-width:440px}
+  .pill-nav nav a.hide-sm{display:none}
+  .hero{min-height:44vh;padding:112px 0 28px}
+  .bento-two{grid-template-columns:1fr}
+  .glass-card{padding:22px 20px;border-radius:24px}
+  .clip-card{padding:18px;border-radius:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1!important;transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- Lightweight Space Background + Optimized Starfield -->
+<div class="space-bg" aria-hidden="true">
+  <canvas id="starfield"></canvas>
+</div>
+
+<!-- Floating Rounded Pill Navbar -->
+<div class="nav-shell">
+  <header class="pill-nav" id="pillNav">
+    <a href="hollowhills.html" class="brand" aria-label="Back to Hollow Hills">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>← Hollow Hills</span>
+    </a>
+    <nav aria-label="Page sections">
+      <a href="#featured" class="hide-sm">Featured</a>
+      <a href="#more" class="hide-sm">More Clips</a>
+      <a href="index.html#contact" class="cta">Contact</a>
+    </nav>
+  </header>
+</div>
+
+<!-- Hero -->
+<header class="hero wrap" id="top">
+  <div class="tag hero-in" style="--d:0" data-parallax="-0.04">
+    <span class="dot"></span> HOLLOW HILLS / VIDEO
+  </div>
+
+  <h1 data-parallax="-0.08">
+    <span class="line"><span style="--l:0">Dev</span></span>
+    <span class="line"><span style="--l:1"><span class="accent">Frames.</span></span></span>
+  </h1>
+
+  <p class="subtitle hero-in" style="--d:2" data-parallax="-0.05">
+    Raw gameplay clips, lighting tests and progress footage straight from Unity and Blender.
+  </p>
+
+  <div class="hero-pills hero-in" style="--d:3" data-parallax="-0.03">
+    <span>Unity</span>
+    <span>Blender</span>
+    <span>Clips</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="story-stack">
+
+    <!-- 01 / Main Video (dev1.mp4) -->
+    <section id="featured" class="glass-card featured spot reveal" style="--st:0">
+      <div class="card-head">
+        <div>
+          <span class="sec-num">01 / Frame 01</span>
+          <h2>Dev Log <span>Clip 01</span></h2>
+        </div>
+        <span class="status-badge"><span class="live-dot" aria-hidden="true"></span> Now Playing</span>
+      </div>
+
+      <div class="video-frame">
+        <video id="mainVideo" controls playsinline preload="metadata">
+          <source src="dev1.mp4" type="video/mp4">
+          Your browser does not support HTML5 video playback.
+        </video>
+        <div class="video-fallback" id="videoFallback">
+          <strong>Video load nahi hua</strong>
+          <p>Check karein ki <code>dev1.mp4</code> isi folder me hai jahan <code>frameshh.html</code> rakhi hai (naam exact small letters me hona chahiye).</p>
+        </div>
+      </div>
+
+      <div class="video-meta">
+        <p>Early development clip from Hollow Hills. Replace this line anytime with what you're testing in this build.</p>
+        <div class="meta-actions">
+          <span class="file-chip">dev1.mp4</span>
+          <a href="dev1.mp4" target="_blank" rel="noopener" class="mini-btn">Open Raw ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 / More Frame Slots (Easy to add dev2.mp4, dev3.mp4 later) -->
+    <section id="more" class="reveal" style="--st:1">
+      <div class="bento-two">
+
+        <article class="clip-card spot">
+          <!-- Nayi video add karne ke liye .clip-placeholder hata kar ye paste karein:
+          <div class="clip-video">
+            <video controls playsinline preload="metadata" class="frame-video">
+              <source src="dev2.mp4" type="video/mp4">
+            </video>
+          </div>
+          -->
+          <div class="clip-placeholder">
+            <span aria-hidden="true">🎥</span>
+            <small>Frame 02 — Coming Soon</small>
+          </div>
+          <div>
+            <h3>Next Dev Clip</h3>
+            <p>Drop <code>dev2.mp4</code> in the same folder and uncomment the video block above.</p>
+          </div>
+        </article>
+
+        <article class="clip-card spot">
+          <!-- Nayi video add karne ke liye .clip-placeholder hata kar ye paste karein:
+          <div class="clip-video">
+            <video controls playsinline preload="metadata" class="frame-video">
+              <source src="dev3.mp4" type="video/mp4">
+            </video>
+          </div>
+          -->
+          <div class="clip-placeholder">
+            <span aria-hidden="true">🎥</span>
+            <small>Frame 03 — Coming Soon</small>
+          </div>
+          <div>
+            <h3>Upcoming Footage</h3>
+            <p>Add lighting tests, sound previews or mechanics reels as you record them.</p>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+  </div>
+
+  <div class="closing-actions reveal" style="--st:1">
+    <a href="hollowhills.html" class="btn primary">← Back to Hollow Hills</a>
+    <a href="index.html" class="btn">Back to Home</a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Made with <span class="heart">♥</span> by Mehran.</span>
+    <a href="#top">Top ↑</a>
+  </div>
+</footer>
+
+<script>
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePtr = window.matchMedia('(pointer: fine)').matches;
+
+/* ===== Ultra-Light 30 FPS Among Us Parallax Starfield ===== */
+let pauseStars = () => {};
+let resumeStars = () => {};
+
+(function initStarfield() {
+  const canvas = document.getElementById('starfield');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const FRAME_MS = 1000 / 30;
+  let w = 0, h = 0;
+  let stars = [];
+  let meteor = null;
+  let meteorTimer = 5;
+  let lastDraw = 0;
+  let rafId = null;
+  let isPaused = false;
+  let mx = 0, my = 0, tmx = 0, tmy = 0;
+
+  const layers = [
+    { count: 44, size: 1, speedMin: 7,  speedMax: 14, scrollMul: 0.04, mouseMul: 5,  alphaMin: 0.30, alphaMax: 0.56, sparkle: false, twinkle: false },
+    { count: 24, size: 2, speedMin: 18, speedMax: 30, scrollMul: 0.12, mouseMul: 14, alphaMin: 0.50, alphaMax: 0.80, sparkle: false, twinkle: true },
+    { count: 10, size: 3, speedMin: 36, speedMax: 56, scrollMul: 0.24, mouseMul: 24, alphaMin: 0.72, alphaMax: 0.96, sparkle: true,  twinkle: true }
+  ];
+
+  function pickColor(li) {
+    if (li === 0) return '#dce8ff';
+    const r = Math.random();
+    if (r < 0.72) return '#eef3ff';
+    if (r < 0.88) return '#93c5fd';
+    return '#ff7b88';
+  }
+
+  function seedStars() {
+    stars = [];
+    const scale = w < 640 ? 0.65 : 1;
+    layers.forEach((cfg, li) => {
+      const n = Math.round(cfg.count * scale);
+      for (let i = 0; i < n; i++) {
+        stars.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          s: cfg.size,
+          speed: cfg.speedMin + Math.random() * (cfg.speedMax - cfg.speedMin),
+          scrollMul: cfg.scrollMul,
+          mouseMul: cfg.mouseMul,
+          alpha: cfg.alphaMin + Math.random() * (cfg.alphaMax - cfg.alphaMin),
+          phase: Math.random() * 6.28,
+          tSpeed: 1 + Math.random() * 1.4,
+          color: pickColor(li),
+          sparkle: cfg.sparkle,
+          twinkle: cfg.twinkle
+        });
+      }
+    });
+  }
+
+  function resize() {
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = w;
+    canvas.height = h;
+    seedStars();
+    drawFrame(0);
+  }
+
+  function wrap(v, max) {
+    v %= max;
+    return v < 0 ? v + max : v;
+  }
+
+  function drawFrame(dt) {
+    ctx.clearRect(0, 0, w, h);
+    const sy = window.scrollY || window.pageYOffset;
+    mx += (tmx - mx) * 0.1;
+    my += (tmy - my) * 0.1;
+
+    const spanW = w + 32;
+    const spanH = h + 32;
+
+    for (let i = 0; i < stars.length; i++) {
+      const st = stars[i];
+      if (!reduced) {
+        st.x -= st.speed * dt;
+        if (st.x < -16) st.x += spanW;
+        if (st.twinkle) st.phase += st.tSpeed * dt;
+      }
+
+      const px = (wrap(st.x - mx * st.mouseMul, spanW) - 16) | 0;
+      const py = (wrap(st.y - sy * st.scrollMul - my * st.mouseMul, spanH) - 16) | 0;
+
+      ctx.globalAlpha = (!reduced && st.twinkle)
+        ? st.alpha * (0.76 + 0.24 * Math.sin(st.phase))
+        : st.alpha;
+      ctx.fillStyle = st.color;
+
+      if (st.sparkle) {
+        ctx.fillRect(px - 4, py, 9, 1);
+        ctx.fillRect(px, py - 4, 1, 9);
+        ctx.fillRect(px - 1, py - 1, 3, 3);
+      } else {
+        ctx.fillRect(px, py, st.s, st.s);
+      }
+    }
+
+    if (!reduced) {
+      if (!meteor) {
+        meteorTimer -= dt;
+        if (meteorTimer <= 0) {
+          meteor = {
+            x: w + 80,
+            y: Math.random() * (h * 0.65),
+            len: 75 + Math.random() * 65,
+            speed: 420 + Math.random() * 180,
+            dy: 0.06,
+            tint: Math.random() > 0.35 ? 'rgba(238,243,255,' : 'rgba(255,94,108,'
+          };
+          meteorTimer = 5 + Math.random() * 5;
+        }
+      } else {
+        meteor.x -= meteor.speed * dt;
+        meteor.y += meteor.speed * meteor.dy * dt;
+        const tx = meteor.x + meteor.len;
+        const ty = meteor.y - meteor.len * meteor.dy;
+        const grad = ctx.createLinearGradient(meteor.x, meteor.y, tx, ty);
+        grad.addColorStop(0, meteor.tint + '0.68)');
+        grad.addColorStop(1, meteor.tint + '0)');
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(meteor.x, meteor.y);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+        if (tx < -20 || meteor.y > h + 20) meteor = null;
+      }
+    }
+
+    ctx.globalAlpha = 1;
+  }
+
+  function loop(now) {
+    if (isPaused) return;
+    rafId = requestAnimationFrame(loop);
+    if (now - lastDraw < FRAME_MS) return;
+    const dt = lastDraw ? Math.min((now - lastDraw) / 1000, 0.1) : 0.033;
+    lastDraw = now;
+    drawFrame(dt);
+  }
+
+  pauseStars = () => {
+    isPaused = true;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  };
+
+  resumeStars = () => {
+    if (reduced || document.hidden || !isPaused) return;
+    if (document.fullscreenElement) return;
+    const anyPlaying = Array.from(document.querySelectorAll('video')).some(v => !v.paused && !v.ended);
+    if (anyPlaying) return;
+    isPaused = false;
+    lastDraw = 0;
+    rafId = requestAnimationFrame(loop);
+  };
+
+  if (finePtr && !reduced) {
+    window.addEventListener('pointermove', e => {
+      tmx = (e.clientX / w - 0.5) * 2;
+      tmy = (e.clientY / h - 0.5) * 2;
+    }, { passive: true });
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pauseStars();
+    else resumeStars();
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement) pauseStars();
+    else resumeStars();
+  });
+
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 120);
+  }, { passive: true });
+
+  resize();
+  if (!reduced) rafId = requestAnimationFrame(loop);
+})();
+
+/* ===== Video Playback Hook (auto-pause starfield + fallback check) ===== */
+const mainVideo = document.getElementById('mainVideo');
+const videoFallback = document.getElementById('videoFallback');
+
+document.querySelectorAll('video').forEach(video => {
+  video.addEventListener('play', pauseStars);
+  video.addEventListener('pause', resumeStars);
+  video.addEventListener('ended', resumeStars);
+});
+
+if (mainVideo && videoFallback) {
+  const showFallback = () => videoFallback.classList.add('show');
+  const hideFallback = () => videoFallback.classList.remove('show');
+  mainVideo.addEventListener('error', showFallback);
+  mainVideo.addEventListener('loadedmetadata', hideFallback);
+  const srcEl = mainVideo.querySelector('source');
+  if (srcEl) srcEl.addEventListener('error', showFallback);
+}
+
+/* ===== rAF-throttled card cursor spotlight ===== */
+if (finePtr && !reduced) {
+  let spotRaf = 0, spotEl = null, spotX = 0, spotY = 0;
+  document.querySelectorAll('.spot').forEach(el => {
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      spotEl = el;
+      spotX = e.clientX - r.left;
+      spotY = e.clientY - r.top;
+      if (!spotRaf) {
+        spotRaf = requestAnimationFrame(() => {
+          spotRaf = 0;
+          if (spotEl) {
+            spotEl.style.setProperty('--mx', spotX + 'px');
+            spotEl.style.setProperty('--my', spotY + 'px');
+          }
+        });
+      }
+    }, { passive: true });
+  });
+}
+
+/* ===== Scroll reveals & active nav ===== */
+const reveals = document.querySelectorAll('.reveal');
+if (reduced || !('IntersectionObserver' in window)) {
+  reveals.forEach(el => el.classList.add('visible'));
+} else {
+  const io = new IntersectionObserver((entries, obs) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+  reveals.forEach(el => io.observe(el));
+
+  const navLinks = document.querySelectorAll('.pill-nav nav a[href^="#"]');
+  const secs = ['featured','more'].map(id => document.getElementById(id)).filter(Boolean);
+  const navIO = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id));
+      }
+    });
+  }, { rootMargin: '-40% 0px -50% 0px' });
+  secs.forEach(s => navIO.observe(s));
+}
+
+/* ===== Scroll progress & hero parallax ===== */
+const progressBar = document.getElementById('progressBar');
+const pillNav = document.getElementById('pillNav');
+const pEls = document.querySelectorAll('[data-parallax]');
+let ticking = false;
+
+function updateScroll() {
+  ticking = false;
+  const sy = window.scrollY || window.pageYOffset;
+  const maxS = document.documentElement.scrollHeight - window.innerHeight;
+  progressBar.style.transform = `scaleX(${maxS > 0 ? Math.min(1, Math.max(0, sy / maxS)).toFixed(4) : 0})`;
+  pillNav.classList.toggle('scrolled', sy > 32);
+
+  if (reduced || sy > window.innerHeight) return;
+  pEls.forEach(el => {
+    const sp = parseFloat(el.dataset.parallax) || 0;
+    el.style.transform = `translate3d(0, ${(sy * sp).toFixed(1)}px, 0)`;
+  });
+}
+
+function queueScroll() {
+  if (!ticking) {
+    ticking = true;
+    requestAnimationFrame(updateScroll);
+  }
+}
+
+window.addEventListener('scroll', queueScroll, { passive: true });
+window.addEventListener('resize', queueScroll, { passive: true });
+updateScroll();
+</script>
+</body>
+</html>
 
