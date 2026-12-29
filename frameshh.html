@@ -25,7 +25,7 @@
   --red-deep:#991b2d;
   --blue:#2563eb;
   --blue-soft:#60a5fa;
-  --max:920px;
+  --max:1180px;
   --ease:cubic-bezier(.22,1,.36,1);
   --spring:cubic-bezier(.34,1.38,.64,1);
   --font-display:'Space Grotesk',system-ui,sans-serif;
@@ -45,8 +45,9 @@ body{
   min-height:100vh;
 }
 a{color:inherit;text-decoration:none}
-:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:99px}
-.wrap{width:min(var(--max),90%);margin:0 auto;position:relative;z-index:2}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:14px}
+.wrap{width:min(var(--max),92%);margin:0 auto;position:relative;z-index:2}
 h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
 
 /* ===== Top Scroll Progress Hairline ===== */
@@ -134,62 +135,35 @@ header.pill-nav.scrolled{
 
 /* ===== Compact Hero ===== */
 .hero{
-  min-height:54vh;padding:128px 0 36px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:112px 0 28px;
+  display:flex;flex-direction:column;align-items:center;
   text-align:center;
 }
 .tag{
   display:inline-flex;align-items:center;gap:9px;
-  padding:7px 15px;border-radius:999px;margin-bottom:24px;
+  padding:6px 14px;border-radius:999px;margin-bottom:18px;
   background:var(--surface);border:1px solid var(--line);
-  font:500 .74rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;
+  font:500 .72rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;
   color:var(--muted);
 }
 .tag .dot{width:6px;height:6px}
 
 .hero h1{
-  font-size:clamp(2.5rem,6.6vw,4.5rem);font-weight:700;letter-spacing:-.042em;line-height:1.04;
-  margin-bottom:18px;
-}
-.hero h1 .line{display:block;overflow:hidden;padding-bottom:.06em}
-.hero h1 .line > span{
-  display:inline-block;
-  animation:lineUp .75s var(--ease) backwards;
-  animation-delay:calc(var(--l,0)*100ms + 80ms);
-}
-@keyframes lineUp{
-  from{opacity:0;transform:translate3d(0,100%,0)}
-  to{opacity:1;transform:none}
+  font-size:clamp(2.2rem,5.4vw,3.8rem);font-weight:700;letter-spacing:-.042em;line-height:1.05;
+  margin-bottom:12px;
 }
 .hero h1 .accent{
   color:var(--red-bright);
   text-shadow:0 0 28px rgba(239,68,84,.28);
 }
-
 .subtitle{
-  color:var(--muted);font-size:clamp(.98rem,1.8vw,1.1rem);
-  max-width:540px;line-height:1.68;margin-bottom:24px;
+  color:var(--muted);font-size:clamp(.95rem,1.6vw,1.06rem);
+  max-width:540px;line-height:1.65;
 }
-.hero-in{animation:riseIn .65s var(--ease) backwards;animation-delay:calc(var(--d,0)*85ms + 180ms)}
-@keyframes riseIn{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:none}}
+.hero-in{animation:riseIn .65s var(--ease) backwards;animation-delay:calc(var(--d,0)*85ms + 80ms)}
+@keyframes riseIn{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
 
-.hero-pills{
-  display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
-}
-.hero-pills span{
-  font:500 .75rem var(--font-mono);color:var(--muted);
-  padding:6px 14px;border-radius:999px;border:1px solid var(--line);
-  background:rgba(10,18,36,.78);
-}
-
-/* ===== Spotlight & Scroll Reveal ===== */
-.reveal{
-  opacity:0;transform:translate3d(0,22px,0);
-  transition:opacity .65s var(--ease),transform .65s var(--ease);
-  transition-delay:calc(var(--st,0)*60ms);
-}
-.reveal.visible{opacity:1;transform:none}
-
+/* ===== Spotlight ===== */
 .spot{position:relative;overflow:hidden}
 .spot::before{
   content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;
@@ -199,25 +173,138 @@ header.pill-nav.scrolled{
 .spot:hover::before{opacity:1}
 .spot > *{position:relative;z-index:1}
 
-/* ===== Content Sections & Glass Cards ===== */
-.story-stack{
-  display:flex;flex-direction:column;gap:20px;padding:12px 0 36px;
+/* ===== Main Frames Workspace (Left Sidebar + Center Stage) ===== */
+.frames-layout{
+  display:grid;
+  grid-template-columns:268px minmax(0,1fr);
+  gap:22px;
+  align-items:start;
+  padding:8px 0 28px;
 }
-.bento-two{
-  display:grid;grid-template-columns:1fr 1fr;gap:20px;
-}
-.glass-card{
-  border-radius:28px;padding:30px 32px;
+
+/* ===== Left Video List / Slide Bar ===== */
+.sidebar{
+  position:sticky;
+  top:92px;
+  border-radius:26px;
+  padding:18px;
   border:1px solid var(--line);
   background:var(--surface);
   box-shadow:0 16px 34px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05);
-  transition:border-color .25s,transform .35s var(--spring),background .25s;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
 }
-.glass-card:hover{
+.sidebar-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:0 4px 10px;
+  border-bottom:1px solid var(--line);
+}
+.sidebar-title{
+  font:600 .78rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text);
+}
+.sidebar-count{
+  font:500 .7rem var(--font-mono);color:var(--red-bright);
+  padding:2px 8px;border-radius:999px;
+  background:rgba(239,68,84,.14);border:1px solid rgba(239,68,84,.3);
+}
+
+.frame-list{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  max-height:calc(100vh - 200px);
+  overflow-y:auto;
+  padding-right:4px;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(239,68,84,.55) rgba(6,12,26,.6);
+}
+.frame-list::-webkit-scrollbar{width:5px;height:5px}
+.frame-list::-webkit-scrollbar-track{background:rgba(6,12,26,.5);border-radius:99px}
+.frame-list::-webkit-scrollbar-thumb{background:rgba(239,68,84,.5);border-radius:99px}
+.frame-list::-webkit-scrollbar-thumb:hover{background:var(--red-bright)}
+
+.frame-tab{
+  width:100%;
+  display:flex;align-items:center;gap:11px;
+  text-align:left;
+  padding:11px 12px;
+  border-radius:16px;
+  border:1px solid var(--line);
+  background:rgba(6,12,26,.66);
+  cursor:pointer;
+  transition:border-color .22s,background .22s,transform .28s var(--spring);
+}
+.frame-tab:hover{
   border-color:var(--line-strong);
   background:var(--surface-hover);
+  transform:translateX(2px);
 }
-.glass-card.featured{
+.frame-tab.active{
+  border-color:var(--line-red);
+  background:linear-gradient(135deg,rgba(239,68,84,.18),rgba(37,99,235,.18));
+  box-shadow:0 8px 20px rgba(0,0,0,.32);
+}
+
+.tab-num{
+  width:32px;height:32px;border-radius:10px;flex-shrink:0;
+  display:grid;place-items:center;
+  font:600 .76rem var(--font-mono);
+  color:var(--muted);
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--line);
+  transition:color .2s,background .2s,border-color .2s;
+}
+.frame-tab.active .tab-num{
+  color:#fff;
+  background:var(--red);
+  border-color:var(--red-bright);
+  box-shadow:0 4px 12px rgba(239,68,84,.35);
+}
+
+.tab-meta{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+.tab-title{
+  font:600 .88rem var(--font-display);
+  color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.tab-sub{
+  font:400 .72rem var(--font-mono);
+  color:var(--faint);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.frame-tab.active .tab-sub{color:var(--muted)}
+
+.tab-dot{
+  width:7px;height:7px;border-radius:50%;flex-shrink:0;
+  background:rgba(101,120,158,.45);
+}
+.tab-dot.ready{
+  background:var(--blue-soft);
+  box-shadow:0 0 8px rgba(96,165,250,.65);
+}
+.frame-tab.active .tab-dot.ready{
+  background:var(--red-bright);
+  box-shadow:0 0 8px rgba(239,68,84,.8);
+}
+
+/* ===== Right / Center Stage (Video + Description) ===== */
+.stage{
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  min-width:0;
+}
+
+.glass-card{
+  border-radius:28px;
+  padding:26px 28px;
+  border:1px solid var(--line);
+  background:var(--surface);
+  box-shadow:0 16px 34px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.glass-card.player-card{
   border-color:var(--line-red);
   background:
     radial-gradient(ellipse 65% 80% at 88% 0%,rgba(239,68,84,.12),transparent 60%),
@@ -227,19 +314,16 @@ header.pill-nav.scrolled{
 
 .card-head{
   display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;
-  margin-bottom:18px;
+  margin-bottom:16px;
 }
 .sec-num{
   display:inline-block;font:500 .72rem var(--font-mono);letter-spacing:.12em;
-  color:var(--red-bright);margin-bottom:8px;text-transform:uppercase;
+  color:var(--red-bright);margin-bottom:6px;text-transform:uppercase;
 }
 .glass-card h2{
-  font-size:clamp(1.45rem,2.8vw,1.9rem);font-weight:600;
+  font-size:clamp(1.4rem,2.6vw,1.88rem);font-weight:600;
 }
 .glass-card h2 span{color:var(--red-bright)}
-.glass-card p{
-  color:var(--muted);font-size:.95rem;
-}
 
 .status-badge{
   display:inline-flex;align-items:center;gap:8px;
@@ -247,15 +331,21 @@ header.pill-nav.scrolled{
   padding:6px 13px;border-radius:999px;
   color:#ff9ba4;border:1px solid var(--line-red);background:rgba(239,68,84,.14);
 }
+.status-badge.pending{
+  color:var(--muted);border-color:var(--line-strong);background:rgba(255,255,255,.04);
+}
 .live-dot{width:6px;height:6px;flex-shrink:0}
+.status-badge.pending .live-dot{
+  background:var(--faint);box-shadow:none;animation:none;
+}
 
-/* ===== Video Player Frame ===== */
+/* Video Container */
 .video-frame{
   position:relative;width:100%;aspect-ratio:16/9;
   border-radius:20px;overflow:hidden;
   background:#02050d;
   border:1px solid var(--line-strong);
-  box-shadow:0 14px 30px rgba(0,0,0,.45);
+  box-shadow:0 14px 30px rgba(0,0,0,.46);
 }
 .video-frame video{
   width:100%;height:100%;display:block;
@@ -266,26 +356,28 @@ header.pill-nav.scrolled{
   position:absolute;inset:0;padding:24px;
   flex-direction:column;align-items:center;justify-content:center;gap:8px;
   text-align:center;
-  background:rgba(4,8,18,.94);
+  background:
+    radial-gradient(circle at 80% 20%,rgba(239,68,84,.14),transparent 58%),
+    radial-gradient(circle at 20% 80%,rgba(37,99,235,.18),transparent 60%),
+    rgba(4,8,18,.95);
   color:var(--muted);
 }
 .video-fallback.show{display:flex}
+.video-fallback .fb-icon{font-size:1.9rem;margin-bottom:2px}
 .video-fallback strong{
   font:600 1.05rem var(--font-display);color:var(--text);
 }
+.video-fallback p{max-width:44ch;font-size:.9rem;line-height:1.58}
 .video-fallback code{
-  font:500 .84rem var(--font-mono);color:var(--red-bright);
+  font:500 .83rem var(--font-mono);color:var(--red-bright);
   padding:2px 8px;border-radius:6px;background:rgba(239,68,84,.14);
 }
 
-.video-meta{
-  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
-  margin-top:18px;
+.player-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-top:16px;
 }
-.video-meta p{margin:0;max-width:56ch}
-.meta-actions{
-  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-}
+.meta-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .file-chip{
   font:500 .74rem var(--font-mono);padding:6px 12px;border-radius:999px;
   color:#93c5fd;background:rgba(37,99,235,.14);border:1px solid rgba(96,165,250,.3);
@@ -297,46 +389,72 @@ header.pill-nav.scrolled{
 }
 .mini-btn:hover{border-color:var(--line-red);background:rgba(239,68,84,.14)}
 
-/* ===== Extra Frame Slots ===== */
-.clip-card{
-  display:flex;flex-direction:column;gap:14px;
-  border-radius:26px;padding:22px;
-  border:1px solid var(--line);
-  background:var(--surface);
-  box-shadow:0 14px 30px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.04);
-  transition:border-color .25s,transform .35s var(--spring),background .25s;
-}
-.clip-card:hover{
-  border-color:var(--line-strong);
-  background:var(--surface-hover);
-  transform:translateY(-3px);
-}
-.clip-placeholder{
-  aspect-ratio:16/9;border-radius:16px;
-  border:1px dashed var(--line-strong);
-  background:
-    radial-gradient(circle at 82% 20%,rgba(239,68,84,.10),transparent 58%),
-    radial-gradient(circle at 18% 82%,rgba(37,99,235,.14),transparent 62%),
-    rgba(6,12,26,.82);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  text-align:center;padding:16px;color:var(--faint);
-}
-.clip-placeholder span{font-size:1.5rem}
-.clip-placeholder small{font:500 .74rem var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.clip-card h3{font-size:1.08rem;font-weight:600;color:var(--text)}
-.clip-card p{font-size:.88rem;color:var(--muted);margin:0}
+.step-nav{display:flex;align-items:center;gap:8px}
+.step-nav button:disabled{opacity:.38;cursor:not-allowed}
 
-/* To add more videos, drop video-frame inside any .clip-card: */
-.clip-video{
-  width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;
-  background:#02050d;border:1px solid var(--line-strong);
+/* ===== Description Card Below Video ===== */
+.desc-card h3{
+  font-size:1.18rem;font-weight:600;color:var(--text);
+  margin-bottom:8px;
 }
-.clip-video video{width:100%;height:100%;display:block;object-fit:contain}
+.desc-summary{
+  color:var(--muted);
+  font-size:.95rem;
+  line-height:1.68;
+  margin-bottom:18px;
+}
+.desc-points{
+  list-style:none;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:10px;
+}
+.desc-points li{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  padding:12px 14px;
+  border-radius:16px;
+  background:rgba(6,12,26,.64);
+  border:1px solid var(--line);
+  font-size:.9rem;
+  line-height:1.52;
+  color:var(--muted);
+  transition:border-color .22s,background .22s;
+}
+.desc-points li:hover{
+  border-color:var(--line-strong);
+  background:rgba(14,24,46,.82);
+}
+.point-bullet{
+  width:7px;height:7px;border-radius:50%;flex-shrink:0;
+  margin-top:7px;
+  background:var(--red-bright);
+  box-shadow:0 0 8px rgba(239,68,84,.55);
+}
+.desc-points strong{
+  color:var(--text);
+  font-weight:600;
+}
+.desc-note{
+  margin-top:16px;
+  padding-top:14px;
+  border-top:1px solid var(--line);
+  font:400 .83rem var(--font-mono);
+  color:var(--faint);
+}
+
+/* Smooth fade when switching frames */
+.swap-anim{animation:swapFade .32s var(--ease)}
+@keyframes swapFade{
+  from{opacity:.25;transform:translateY(6px)}
+  to{opacity:1;transform:none}
+}
 
 /* ===== Bottom CTA Buttons ===== */
 .closing-actions{
   display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
-  margin:14px 0 72px;
+  margin:14px 0 64px;
 }
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
@@ -371,18 +489,45 @@ footer a{transition:color .2s}
 footer a:hover{color:var(--red-bright)}
 
 /* ===== Responsive ===== */
-@media(max-width:760px){
+@media(max-width:860px){
+  .frames-layout{
+    grid-template-columns:1fr;
+    gap:16px;
+  }
+  .sidebar{
+    position:static;
+    border-radius:22px;
+    padding:14px;
+  }
+  .frame-list{
+    flex-direction:row;
+    max-height:none;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding-right:0;
+    padding-bottom:6px;
+    scroll-snap-type:x proximity;
+  }
+  .frame-tab{
+    width:auto;
+    min-width:176px;
+    flex-shrink:0;
+    scroll-snap-align:center;
+  }
+  .frame-tab:hover{transform:translateY(-2px)}
+}
+
+@media(max-width:600px){
   header.pill-nav{gap:10px;width:100%;max-width:440px}
   .pill-nav nav a.hide-sm{display:none}
-  .hero{min-height:44vh;padding:112px 0 28px}
-  .bento-two{grid-template-columns:1fr}
-  .glass-card{padding:22px 20px;border-radius:24px}
-  .clip-card{padding:18px;border-radius:22px}
+  .hero{padding:96px 0 20px}
+  .glass-card{padding:20px 18px;border-radius:22px}
+  .desc-points{grid-template-columns:1fr}
 }
+
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .reveal{opacity:1!important;transform:none!important}
 }
 </style>
 </head>
@@ -403,114 +548,92 @@ footer a:hover{color:var(--red-bright)}
       <span>← Hollow Hills</span>
     </a>
     <nav aria-label="Page sections">
-      <a href="#featured" class="hide-sm">Featured</a>
-      <a href="#more" class="hide-sm">More Clips</a>
+      <a href="#player" class="hide-sm active">Player</a>
+      <a href="#notes" class="hide-sm">Notes</a>
       <a href="index.html#contact" class="cta">Contact</a>
     </nav>
   </header>
 </div>
 
-<!-- Hero -->
+<!-- Compact Hero -->
 <header class="hero wrap" id="top">
   <div class="tag hero-in" style="--d:0" data-parallax="-0.04">
-    <span class="dot"></span> HOLLOW HILLS / VIDEO
+    <span class="dot"></span> HOLLOW HILLS / VIDEO ARCHIVE
   </div>
 
-  <h1 data-parallax="-0.08">
-    <span class="line"><span style="--l:0">Dev</span></span>
-    <span class="line"><span style="--l:1"><span class="accent">Frames.</span></span></span>
+  <h1 class="hero-in" style="--d:1" data-parallax="-0.07">
+    Dev <span class="accent">Frames.</span>
   </h1>
 
-  <p class="subtitle hero-in" style="--d:2" data-parallax="-0.05">
-    Raw gameplay clips, lighting tests and progress footage straight from Unity and Blender.
+  <p class="subtitle hero-in" style="--d:2" data-parallax="-0.04">
+    Pick any clip from the list to watch it in the center stage with build notes right below.
   </p>
-
-  <div class="hero-pills hero-in" style="--d:3" data-parallax="-0.03">
-    <span>Unity</span>
-    <span>Blender</span>
-    <span>Clips</span>
-  </div>
 </header>
 
 <main class="wrap">
-  <div class="story-stack">
+  <div class="frames-layout">
 
-    <!-- 01 / Main Video (dev1.mp4) -->
-    <section id="featured" class="glass-card featured spot reveal" style="--st:0">
-      <div class="card-head">
-        <div>
-          <span class="sec-num">01 / Frame 01</span>
-          <h2>Dev Log <span>Clip 01</span></h2>
-        </div>
-        <span class="status-badge"><span class="live-dot" aria-hidden="true"></span> Now Playing</span>
+    <!-- LEFT: Slide Bar List (10 Videos: dev1.mp4 - dev10.mp4) -->
+    <aside class="sidebar" aria-label="Video playlist">
+      <div class="sidebar-head">
+        <span class="sidebar-title">🎥 Frames</span>
+        <span class="sidebar-count" id="sidebarCount">1 / 10</span>
       </div>
+      <div class="frame-list" id="frameList" role="tablist" aria-label="Hollow Hills dev videos"></div>
+    </aside>
 
-      <div class="video-frame">
-        <video id="mainVideo" controls playsinline preload="metadata">
-          <source src="dev1.mp4" type="video/mp4">
-          Your browser does not support HTML5 video playback.
-        </video>
-        <div class="video-fallback" id="videoFallback">
-          <strong>Video load nahi hua</strong>
-          <p>Check karein ki <code>dev1.mp4</code> isi folder me hai jahan <code>frameshh.html</code> rakhi hai (naam exact small letters me hona chahiye).</p>
-        </div>
-      </div>
+    <!-- CENTER: Video Player + Build Description -->
+    <div class="stage">
 
-      <div class="video-meta">
-        <p>Early development clip from Hollow Hills. Replace this line anytime with what you're testing in this build.</p>
-        <div class="meta-actions">
-          <span class="file-chip">dev1.mp4</span>
-          <a href="dev1.mp4" target="_blank" rel="noopener" class="mini-btn">Open Raw ↗</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 02 / More Frame Slots (Easy to add dev2.mp4, dev3.mp4 later) -->
-    <section id="more" class="reveal" style="--st:1">
-      <div class="bento-two">
-
-        <article class="clip-card spot">
-          <!-- Nayi video add karne ke liye .clip-placeholder hata kar ye paste karein:
-          <div class="clip-video">
-            <video controls playsinline preload="metadata" class="frame-video">
-              <source src="dev2.mp4" type="video/mp4">
-            </video>
-          </div>
-          -->
-          <div class="clip-placeholder">
-            <span aria-hidden="true">🎥</span>
-            <small>Frame 02 — Coming Soon</small>
-          </div>
+      <section id="player" class="glass-card player-card spot">
+        <div class="card-head">
           <div>
-            <h3>Next Dev Clip</h3>
-            <p>Drop <code>dev2.mp4</code> in the same folder and uncomment the video block above.</p>
+            <span class="sec-num" id="frameNum">01 / Frame 01</span>
+            <h2 id="frameTitle">Raw Recoil &amp; <span>Fireballs</span></h2>
           </div>
-        </article>
+          <span class="status-badge" id="frameStatus">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="frameStatusText">Available</span>
+          </span>
+        </div>
 
-        <article class="clip-card spot">
-          <!-- Nayi video add karne ke liye .clip-placeholder hata kar ye paste karein:
-          <div class="clip-video">
-            <video controls playsinline preload="metadata" class="frame-video">
-              <source src="dev3.mp4" type="video/mp4">
-            </video>
+        <div class="video-frame">
+          <video id="mainVideo" controls playsinline preload="metadata">
+            Your browser does not support HTML5 video playback.
+          </video>
+          <div class="video-fallback" id="videoFallback">
+            <span class="fb-icon" aria-hidden="true">🎬</span>
+            <strong>Clip abhi add nahi hui</strong>
+            <p>
+              Is folder me <code id="fallbackFile">dev1.mp4</code> rakho (exact lowercase name) aur page refresh karo — video yahin play ho jayegi.
+            </p>
           </div>
-          -->
-          <div class="clip-placeholder">
-            <span aria-hidden="true">🎥</span>
-            <small>Frame 03 — Coming Soon</small>
-          </div>
-          <div>
-            <h3>Upcoming Footage</h3>
-            <p>Add lighting tests, sound previews or mechanics reels as you record them.</p>
-          </div>
-        </article>
+        </div>
 
-      </div>
-    </section>
+        <div class="player-bar">
+          <div class="meta-chips">
+            <span class="file-chip" id="fileChip">dev1.mp4</span>
+            <a href="dev1.mp4" target="_blank" rel="noopener" class="mini-btn" id="rawLink">Open Raw ↗</a>
+          </div>
+          <div class="step-nav">
+            <button type="button" class="mini-btn" id="prevBtn">← Prev</button>
+            <button type="button" class="mini-btn" id="nextBtn">Next →</button>
+          </div>
+        </div>
+      </section>
 
+      <section id="notes" class="glass-card desc-card spot" aria-live="polite">
+        <span class="sec-num">Build Notes</span>
+        <h3 id="descHeading">What's in Frame 01</h3>
+        <p class="desc-summary" id="descSummary"></p>
+        <ul class="desc-points" id="descPoints"></ul>
+        <p class="desc-note" id="descNote"></p>
+      </section>
+
+    </div>
   </div>
 
-  <div class="closing-actions reveal" style="--st:1">
+  <div class="closing-actions">
     <a href="hollowhills.html" class="btn primary">← Back to Hollow Hills</a>
     <a href="index.html" class="btn">Back to Home</a>
   </div>
@@ -526,6 +649,151 @@ footer a:hover{color:var(--red-bright)}
 <script>
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePtr = window.matchMedia('(pointer: fine)').matches;
+
+/* =====================================================================
+   VIDEO LIST — Yahan se dev1.mp4 se dev10.mp4 tak ke notes edit karein
+   ===================================================================== */
+const frames = [
+  {
+    id: 1,
+    file: 'dev1.mp4',
+    title: 'Raw Recoil & Fireballs',
+    accentWord: 'Fireballs',
+    ready: true,
+    status: 'Available',
+    summary:
+      "Not technically the very first build — I didn't capture earlier footage, so the dev log officially kicks off right here. Still rough around the edges, but here's everything packed into this build so far:",
+    points: [
+      { label: 'Custom Recoil', text: "A snappy, slightly wild recoil system — rough for now, and honestly pretty crazy to feel." },
+      { label: 'Fireball Ammo', text: "Built using Unity's Particle System with a color-matched Trail Renderer." },
+      { label: 'Real Projectiles', text: 'Runs on physics-based projectiles instead of hitscan for raw impact and fun.' },
+      { label: 'Occlusion Culling', text: 'Set up to skip rendering off-screen objects and keep performance smoother.' },
+      { label: 'Sketchfab House', text: 'Dropped in a house asset from Sketchfab to test the space and scale.' },
+      { label: 'Camera Tilt', text: 'Subtle movement-synced tilt added for a more immersive first-person feel.' },
+      { label: 'Procedural Skybox', text: 'A free procedural skybox setting the outdoor mood and lighting.' }
+    ],
+    note: 'Just the starting snapshot — more polish, environment work and mechanics coming next.'
+  },
+  {
+    id: 2,
+    file: 'dev2.mp4',
+    title: 'Frame 02 — Coming Soon',
+    accentWord: 'Coming Soon',
+    ready: false,
+    status: 'Pending',
+    summary: 'This slot is wired up for dev2.mp4. Drop the file into this folder and update these notes once recorded.',
+    points: [
+      { label: 'File Path', text: 'Place dev2.mp4 right next to frameshh.html.' },
+      { label: 'How to Edit', text: 'Update title, ready: true, summary and points in the script above.' }
+    ],
+    note: 'Slot reserved for the next Hollow Hills dev clip.'
+  },
+  {
+    id: 3,
+    file: 'dev3.mp4',
+    title: 'Frame 03 — Coming Soon',
+    accentWord: 'Coming Soon',
+    ready: false,
+    status: 'Pending',
+    summary: 'Slot ready for dev3.mp4. Add the MP4 file in the same folder and fill in what changed in this build.',
+    points: [
+      { label: 'File Path', text: 'Place dev3.mp4 right next to frameshh.html.' },
+      { label: 'Build Notes', text: 'List new mechanics, lighting tweaks or bug fixes here.' }
+    ],
+    note: 'Slot reserved for Hollow Hills Frame 03.'
+  },
+  {
+    id: 4,
+    file: 'dev4.mp4',
+    title: 'Frame 04 — Coming Soon',
+    accentWord: 'Coming Soon',
+    ready: false,
+    status: 'Pending',
+    summary: 'Slot ready for dev4.mp4.',
+    points: [
+      { label: 'File Path', text: 'Place dev4.mp4 right next to frameshh.html.' }
+    ],
+    note: 'Slot reserved for Hollow Hills Frame 04.'
+  },
+  {
+    id: 5,
+    file: 'dev5.mp4',
+    title: 'Frame 05 — Coming Soon',
+    accentWord: 'Coming Soon',
+    ready: false,
+    status: 'Pending',
+    summary: 'Slot ready for dev5.mp4.',
+    points: [
+      { label: 'File Path', text: 'Place dev5.mp4 right next to frameshh.html.' }
+    ],
+    note: 'Slot reserved for Hollow Hills Frame 05.'
+  },
+  {
+    id: 6,
+    file: 'dev6.mp4',
+    title: 'Frame 06 — Coming Soon',
+    accentWord: 'Coming Soon',
+    ready: false,
+    status: 'Pending',
+    summary: 'Slot ready for dev6.mp4.',
+    points: [
+      { label: 'File Path', text: 'Place dev6.mp4 right next to frameshh.html.' }
+    ],
+    note: 'Slot reserved for Hollow Hills Frame 06.'
+  },
+  {
+    id: 7,
+    file: 'dev7.mp4',
+    title: 'Frame 07 — Coming Soon',
+    accentWord: 'Coming Soon',
+    ready: false,
+    status: 'Pending',
+    summary: 'Slot ready for dev7.mp4.',
+    points: [
+      { label: 'File Path', text: 'Place dev7.mp4 right next to frameshh.html.' }
+    ],
+    note: 'Slot reserved for Hollow Hills Frame 07.'
+  },
+  {
+    id: 8,
+    file: 'dev8.mp4',
+    title: 'Frame 08 — Coming Soon',
+    accentWord: 'Coming Soon',
+    ready: false,
+    status: 'Pending',
+    summary: 'Slot ready for dev8.mp4.',
+    points: [
+      { label: 'File Path', text: 'Place dev8.mp4 right next to frameshh.html.' }
+    ],
+    note: 'Slot reserved for Hollow Hills Frame 08.'
+  },
+  {
+    id: 9,
+    file: 'dev9.mp4',
+    title: 'Frame 09 — Coming Soon',
+    accentWord: 'Coming Soon',
+    ready: false,
+    status: 'Pending',
+    summary: 'Slot ready for dev9.mp4.',
+    points: [
+      { label: 'File Path', text: 'Place dev9.mp4 right next to frameshh.html.' }
+    ],
+    note: 'Slot reserved for Hollow Hills Frame 09.'
+  },
+  {
+    id: 10,
+    file: 'dev10.mp4',
+    title: 'Frame 10 — Coming Soon',
+    accentWord: 'Coming Soon',
+    ready: false,
+    status: 'Pending',
+    summary: 'Slot ready for dev10.mp4.',
+    points: [
+      { label: 'File Path', text: 'Place dev10.mp4 right next to frameshh.html.' }
+    ],
+    note: 'Slot reserved for Hollow Hills Frame 10.'
+  }
+];
 
 /* ===== Ultra-Light 30 FPS Among Us Parallax Starfield ===== */
 let pauseStars = () => {};
@@ -687,8 +955,8 @@ let resumeStars = () => {};
   resumeStars = () => {
     if (reduced || document.hidden || !isPaused) return;
     if (document.fullscreenElement) return;
-    const anyPlaying = Array.from(document.querySelectorAll('video')).some(v => !v.paused && !v.ended);
-    if (anyPlaying) return;
+    const v = document.getElementById('mainVideo');
+    if (v && !v.paused && !v.ended) return;
     isPaused = false;
     lastDraw = 0;
     rafId = requestAnimationFrame(loop);
@@ -721,24 +989,169 @@ let resumeStars = () => {};
   if (!reduced) rafId = requestAnimationFrame(loop);
 })();
 
-/* ===== Video Playback Hook (auto-pause starfield + fallback check) ===== */
+/* ===== Playlist Sidebar & Dynamic Player Logic ===== */
+const frameListEl = document.getElementById('frameList');
+const sidebarCountEl = document.getElementById('sidebarCount');
+const frameNumEl = document.getElementById('frameNum');
+const frameTitleEl = document.getElementById('frameTitle');
+const frameStatusEl = document.getElementById('frameStatus');
+const frameStatusTextEl = document.getElementById('frameStatusText');
 const mainVideo = document.getElementById('mainVideo');
 const videoFallback = document.getElementById('videoFallback');
+const fallbackFileEl = document.getElementById('fallbackFile');
+const fileChipEl = document.getElementById('fileChip');
+const rawLinkEl = document.getElementById('rawLink');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const descHeadingEl = document.getElementById('descHeading');
+const descSummaryEl = document.getElementById('descSummary');
+const descPointsEl = document.getElementById('descPoints');
+const descNoteEl = document.getElementById('descNote');
+const playerCard = document.getElementById('player');
+const notesCard = document.getElementById('notes');
 
-document.querySelectorAll('video').forEach(video => {
-  video.addEventListener('play', pauseStars);
-  video.addEventListener('pause', resumeStars);
-  video.addEventListener('ended', resumeStars);
+let activeIdx = 0;
+const tabButtons = [];
+
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+function setAccentTitle(el, fullTitle, accentWord) {
+  el.textContent = '';
+  if (!accentWord || !fullTitle.includes(accentWord)) {
+    el.textContent = fullTitle;
+    return;
+  }
+  const idx = fullTitle.indexOf(accentWord);
+  el.appendChild(document.createTextNode(fullTitle.slice(0, idx)));
+  const span = document.createElement('span');
+  span.textContent = accentWord;
+  el.appendChild(span);
+  el.appendChild(document.createTextNode(fullTitle.slice(idx + accentWord.length)));
+}
+
+function triggerSwap(el) {
+  if (reduced || !el) return;
+  el.classList.remove('swap-anim');
+  void el.offsetWidth;
+  el.classList.add('swap-anim');
+}
+
+function selectFrame(index, userClicked) {
+  if (index < 0 || index >= frames.length) return;
+  activeIdx = index;
+  const f = frames[index];
+  const numStr = pad2(f.id);
+
+  tabButtons.forEach((btn, i) => {
+    const active = i === index;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    if (active && userClicked) {
+      btn.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
+    }
+  });
+
+  sidebarCountEl.textContent = `${f.id} / ${frames.length}`;
+  frameNumEl.textContent = `${numStr} / Frame ${numStr}`;
+  setAccentTitle(frameTitleEl, f.title, f.accentWord);
+
+  frameStatusTextEl.textContent = f.status;
+  frameStatusEl.classList.toggle('pending', !f.ready);
+
+  fileChipEl.textContent = f.file;
+  rawLinkEl.href = f.file;
+  fallbackFileEl.textContent = f.file;
+
+  prevBtn.disabled = index === 0;
+  nextBtn.disabled = index === frames.length - 1;
+
+  // Swap video source cleanly
+  videoFallback.classList.remove('show');
+  mainVideo.pause();
+  mainVideo.src = f.file;
+  mainVideo.load();
+  resumeStars();
+
+  // Build Notes Card safely
+  descHeadingEl.textContent = `What's in Frame ${numStr}`;
+  descSummaryEl.textContent = f.summary;
+
+  descPointsEl.textContent = '';
+  (f.points || []).forEach(pt => {
+    const li = document.createElement('li');
+    const dot = document.createElement('span');
+    dot.className = 'point-bullet';
+    dot.setAttribute('aria-hidden', 'true');
+
+    const body = document.createElement('span');
+    const strong = document.createElement('strong');
+    strong.textContent = pt.label + ': ';
+    body.appendChild(strong);
+    body.appendChild(document.createTextNode(pt.text));
+
+    li.append(dot, body);
+    descPointsEl.appendChild(li);
+  });
+
+  descNoteEl.textContent = f.note || '';
+  descNoteEl.style.display = f.note ? 'block' : 'none';
+
+  if (userClicked) {
+    triggerSwap(playerCard);
+    triggerSwap(notesCard);
+  }
+}
+
+// Render 10 tabs in the left slide bar
+frames.forEach((f, idx) => {
+  const numStr = pad2(f.id);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'frame-tab';
+  btn.setAttribute('role', 'tab');
+  btn.setAttribute('aria-selected', 'false');
+
+  const num = document.createElement('span');
+  num.className = 'tab-num';
+  num.textContent = numStr;
+
+  const meta = document.createElement('span');
+  meta.className = 'tab-meta';
+
+  const title = document.createElement('span');
+  title.className = 'tab-title';
+  title.textContent = f.ready ? f.title : `Frame ${numStr}`;
+
+  const sub = document.createElement('span');
+  sub.className = 'tab-sub';
+  sub.textContent = f.file;
+
+  meta.append(title, sub);
+
+  const dot = document.createElement('span');
+  dot.className = f.ready ? 'tab-dot ready' : 'tab-dot';
+  dot.setAttribute('aria-hidden', 'true');
+
+  btn.append(num, meta, dot);
+  btn.addEventListener('click', () => selectFrame(idx, true));
+  frameListEl.appendChild(btn);
+  tabButtons.push(btn);
 });
 
-if (mainVideo && videoFallback) {
-  const showFallback = () => videoFallback.classList.add('show');
-  const hideFallback = () => videoFallback.classList.remove('show');
-  mainVideo.addEventListener('error', showFallback);
-  mainVideo.addEventListener('loadedmetadata', hideFallback);
-  const srcEl = mainVideo.querySelector('source');
-  if (srcEl) srcEl.addEventListener('error', showFallback);
-}
+prevBtn.addEventListener('click', () => selectFrame(activeIdx - 1, true));
+nextBtn.addEventListener('click', () => selectFrame(activeIdx + 1, true));
+
+// Video events: auto-pause starfield + fallback on missing MP4
+mainVideo.addEventListener('play', pauseStars);
+mainVideo.addEventListener('pause', resumeStars);
+mainVideo.addEventListener('ended', resumeStars);
+mainVideo.addEventListener('error', () => videoFallback.classList.add('show'));
+mainVideo.addEventListener('loadedmetadata', () => videoFallback.classList.remove('show'));
+
+// Initialize Frame 01 (dev1.mp4)
+selectFrame(0, false);
 
 /* ===== rAF-throttled card cursor spotlight ===== */
 if (finePtr && !reduced) {
@@ -760,33 +1173,6 @@ if (finePtr && !reduced) {
       }
     }, { passive: true });
   });
-}
-
-/* ===== Scroll reveals & active nav ===== */
-const reveals = document.querySelectorAll('.reveal');
-if (reduced || !('IntersectionObserver' in window)) {
-  reveals.forEach(el => el.classList.add('visible'));
-} else {
-  const io = new IntersectionObserver((entries, obs) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add('visible');
-        obs.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
-  reveals.forEach(el => io.observe(el));
-
-  const navLinks = document.querySelectorAll('.pill-nav nav a[href^="#"]');
-  const secs = ['featured','more'].map(id => document.getElementById(id)).filter(Boolean);
-  const navIO = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id));
-      }
-    });
-  }, { rootMargin: '-40% 0px -50% 0px' });
-  secs.forEach(s => navIO.observe(s));
 }
 
 /* ===== Scroll progress & hero parallax ===== */
@@ -822,4 +1208,3 @@ updateScroll();
 </script>
 </body>
 </html>
-
