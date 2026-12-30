@@ -58,7 +58,7 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
   background:linear-gradient(90deg,var(--blue-soft),var(--red),var(--red-bright));
 }
 
-/* ===== Atmospheric Space Background: Stars + Moon + Mountains + Lite Volumetric Fog ===== */
+/* ===== Atmospheric Night Background: Stars + Moon + Mountains + House + Lite Volumetric Fog ===== */
 .space-bg{
   position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
   background:
@@ -159,6 +159,18 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
   z-index:7;
 }
 
+/* Subtle warm lantern flicker for hilltop house */
+.house-light{
+  animation:lampFlicker 5.5s ease-in-out infinite;
+}
+@keyframes lampFlicker{
+  0%,100%{opacity:.95}
+  42%{opacity:.76}
+  46%{opacity:1}
+  74%{opacity:.66}
+  78%{opacity:.92}
+}
+
 /* Volumetric Fog Lite (pure CSS gradients + GPU transform only) */
 .fog-band{
   position:absolute;
@@ -207,7 +219,8 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
 
 /* Pause background animations when tab hidden or lightbox open */
 .space-bg.paused .fog-band,
-.space-bg.paused .moon-rays{
+.space-bg.paused .moon-rays,
+.space-bg.paused .house-light{
   animation-play-state:paused;
 }
 
@@ -623,7 +636,7 @@ footer a:hover{color:var(--red-bright)}
 
 <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
 
-<!-- Atmospheric Night Backdrop: Stars + Shooting Stars + Moon + Mountains + Lite Volumetric Fog -->
+<!-- Atmospheric Night Backdrop: Stars + Shooting Stars + Moon + Mountains + Hilltop House + Lite Volumetric Fog -->
 <div class="space-bg" id="spaceBg" aria-hidden="true">
   <canvas id="starfield"></canvas>
 
@@ -652,7 +665,7 @@ footer a:hover{color:var(--red-bright)}
   <!-- Back Volumetric Fog Layer (between far & mid ridges) -->
   <div class="fog-band fog-back"></div>
 
-  <!-- Mid Mountain Ridge -->
+  <!-- Mid Mountain Ridge + Chhota Hilltop House -->
   <div class="mtn-layer mtn-mid" id="mtnMid">
     <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
       <defs>
@@ -661,9 +674,30 @@ footer a:hover{color:var(--red-bright)}
           <stop offset="56%" stop-color="#071024"/>
           <stop offset="100%" stop-color="#040812"/>
         </linearGradient>
+        <radialGradient id="houseGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffcf85" stop-opacity="0.45"/>
+          <stop offset="45%" stop-color="#ff9f43" stop-opacity="0.15"/>
+          <stop offset="100%" stop-color="#ff9f43" stop-opacity="0"/>
+        </radialGradient>
       </defs>
+
+      <!-- House silhouette (mountain ridge ke peeche se clipped, taaki foundation naturally merge ho) -->
+      <g id="hillHouse">
+        <rect x="1244" y="84" width="4" height="12" fill="#060d1f"/>
+        <path d="M1225,96 L1251,96 L1251,115 L1225,115 Z" fill="#060d1f"/>
+        <path d="M1221,97 L1238,83 L1255,97 Z" fill="#040916"/>
+        <path d="M1221,97 L1238,83 L1255,97" fill="none" stroke="rgba(185,212,255,0.30)" stroke-width="1.1" vector-effect="non-scaling-stroke"/>
+      </g>
+
+      <!-- Mid Mountain Silhouette -->
       <path d="M0,148 L124,96 L236,158 L352,114 L478,186 L614,226 L754,234 L882,192 L1004,132 L1116,168 L1238,104 L1354,144 L1440,122 L1440,320 L0,320 Z" fill="url(#mtnMidFill)"/>
       <path d="M0,148 L124,96 L236,158 L352,114 L478,186 L614,226 L754,234 L882,192 L1004,132 L1116,168 L1238,104 L1354,144 L1440,122" fill="none" stroke="rgba(150,185,245,0.12)" stroke-width="1.1" vector-effect="non-scaling-stroke"/>
+
+      <!-- Warm amber window glow & flickering lit windows -->
+      <circle cx="1237" cy="99" r="24" fill="url(#houseGlow)" class="house-light"/>
+      <rect x="1230" y="98" width="3.5" height="4.2" rx="0.5" fill="#ffd996" class="house-light"/>
+      <rect x="1239.5" y="98" width="3.5" height="4.2" rx="0.5" fill="#ffbe6b" class="house-light" style="animation-delay:-1.9s"/>
+      <rect x="1236.5" y="89.5" width="3" height="3" rx="0.4" fill="#ffcf85" class="house-light" style="animation-delay:-3.4s"/>
     </svg>
   </div>
 
@@ -1114,7 +1148,7 @@ if (finePtr && !reduced) {
   });
 }
 
-/* ===== Lightbox preview (pauses stars + fog when open) ===== */
+/* ===== Lightbox preview (pauses stars, fog & house flicker when open) ===== */
 const lightbox = document.getElementById('lightbox');
 const lightboxStage = document.getElementById('lightboxStage');
 const lightboxCap = document.getElementById('lightboxCap');
