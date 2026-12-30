@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dear Diary | Hollow Hills — Mehran</title>
-<meta name="description" content="Hollow Hills dev diary — writable hardcover notebook with smooth page flips, handwritten orange ink and theme highlights.">
+<meta name="description" content="Hollow Hills dev diary by Mehran — read build logs, story notes and ideas with smooth page flips and handwritten orange ink.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Kalam:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -18,8 +18,6 @@
   --paper-right:#0c1529;
   --paper-line:rgba(155,184,255,.10);
   --paper-margin:rgba(239,68,84,.26);
-  --cover-dark:#070d1c;
-  --cover-edge:#13203d;
   --line:rgba(155,184,255,.14);
   --line-strong:rgba(155,184,255,.26);
   --line-red:rgba(239,68,84,.48);
@@ -33,7 +31,6 @@
   --blue-soft:#60a5fa;
   --orange:#ff7a33;
   --orange-ink:#ff9d4d;
-  --orange-bright:#ffb36b;
   --orange-soft:rgba(255,122,48,.16);
   --max:1060px;
   --ease:cubic-bezier(.22,1,.36,1);
@@ -58,7 +55,7 @@ body{
   min-height:100vh;
 }
 a{color:inherit;text-decoration:none}
-button,input,select{font:inherit;color:inherit}
+button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--orange-ink);outline-offset:3px;border-radius:10px}
 .wrap{width:min(var(--max),94%);margin:0 auto;position:relative;z-index:2}
 h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
@@ -132,7 +129,7 @@ header.pill-nav.scrolled{background:rgba(6,11,22,.94);border-color:var(--line-st
   transition:background .22s,border-color .22s,transform .3s var(--spring);
 }
 .brand:hover{background:rgba(239,68,84,.14);border-color:rgba(239,68,84,.36);transform:translateX(-2px)}
-.brand-dot,.tag .dot,.save-dot{
+.brand-dot,.tag .dot{
   border-radius:50%;background:var(--red);box-shadow:0 0 8px rgba(239,68,84,.65);
   animation:pulseDot 2.4s ease-in-out infinite;
 }
@@ -150,7 +147,7 @@ header.pill-nav.scrolled{background:rgba(6,11,22,.94);border-color:var(--line-st
 
 /* ===== Compact Header ===== */
 .hero{
-  padding:106px 0 24px;
+  padding:108px 0 28px;
   display:flex;flex-direction:column;align-items:center;text-align:center;
 }
 .tag{
@@ -160,86 +157,19 @@ header.pill-nav.scrolled{background:rgba(6,11,22,.94);border-color:var(--line-st
 }
 .tag .dot{width:6px;height:6px;background:var(--orange-ink);box-shadow:0 0 8px rgba(255,157,77,.65)}
 .hero h1{
-  font-size:clamp(2.2rem,5.2vw,3.6rem);font-weight:700;letter-spacing:-.042em;line-height:1.05;
+  font-size:clamp(2.2rem,5.2vw,3.7rem);font-weight:700;letter-spacing:-.042em;line-height:1.05;
   margin-bottom:10px;text-shadow:0 4px 20px rgba(4,8,18,.68);
 }
 .hero h1 .accent{color:var(--orange-ink);text-shadow:0 0 26px rgba(255,122,48,.28)}
-.subtitle{color:var(--muted);font-size:clamp(.93rem,1.6vw,1.03rem);max-width:540px;line-height:1.6}
+.subtitle{color:var(--muted);font-size:clamp(.93rem,1.6vw,1.03rem);max-width:520px;line-height:1.6}
 .hero-in{animation:riseIn .6s var(--ease) backwards;animation-delay:calc(var(--d,0)*80ms + 60ms)}
 @keyframes riseIn{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
 
-/* ===== Diary Toolbar ===== */
-.diary-section{padding:4px 0 26px}
-.diary-toolbar{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  padding:11px 16px;
-  margin-bottom:18px;
-  border-radius:20px;
-  border:1px solid var(--line);
-  background:var(--surface-strong);
-  box-shadow:0 12px 28px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.05);
-}
-.tb-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.tb-label{
-  font:500 .67rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;
-  color:var(--faint);margin-right:2px;
-}
-
-.hl-btn{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:6px 11px;border-radius:999px;
-  border:1px solid var(--line-strong);
-  background:rgba(255,255,255,.04);
-  font:500 .73rem var(--font-mono);color:var(--text);
-  cursor:pointer;
-  transition:transform .2s var(--spring),border-color .18s,background .18s;
-}
-.hl-btn:hover{transform:translateY(-1px)}
-.hl-swatch{width:10px;height:10px;border-radius:50%;flex-shrink:0}
-.hl-btn.orange .hl-swatch{background:#ff9d4d;box-shadow:0 0 6px rgba(255,157,77,.65)}
-.hl-btn.orange:hover{border-color:var(--line-orange);background:rgba(255,122,48,.18)}
-.hl-btn.red .hl-swatch{background:#ef4454;box-shadow:0 0 6px rgba(239,68,84,.65)}
-.hl-btn.red:hover{border-color:var(--line-red);background:rgba(239,68,84,.18)}
-.hl-btn.blue .hl-swatch{background:#60a5fa;box-shadow:0 0 6px rgba(96,165,250,.65)}
-.hl-btn.blue:hover{border-color:rgba(96,165,250,.55);background:rgba(37,99,235,.2)}
-.hl-btn.clear:hover{border-color:var(--line-strong);background:rgba(255,255,255,.1)}
-
-.mode-toggle{
-  display:inline-flex;padding:3px;border-radius:999px;
-  border:1px solid var(--line-strong);background:rgba(4,8,18,.68);
-}
-.mode-btn{
-  padding:4px 12px;border-radius:999px;border:none;background:transparent;
-  font:500 .72rem var(--font-mono);color:var(--muted);cursor:pointer;
-  transition:background .18s,color .18s;
-}
-.mode-btn.active{
-  color:#fff;background:linear-gradient(135deg,var(--red),var(--orange));
-}
-
-.tb-btn{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:6px 12px;border-radius:999px;
-  border:1px solid var(--line-strong);
-  background:rgba(255,255,255,.04);
-  font:500 .73rem var(--font-mono);color:var(--text);
-  cursor:pointer;
-  transition:border-color .18s,background .18s,transform .2s var(--spring);
-}
-.tb-btn:hover{border-color:var(--line-orange);background:var(--orange-soft);transform:translateY(-1px)}
-
-.save-chip{
-  display:inline-flex;align-items:center;gap:7px;
-  font:500 .7rem var(--font-mono);color:var(--muted);
-  padding:4px 10px;border-radius:999px;
-  background:rgba(6,12,26,.65);border:1px solid var(--line);
-}
-.save-dot{width:6px;height:6px;background:var(--orange-ink);box-shadow:0 0 6px rgba(255,157,77,.65);animation:none}
-.save-chip.saving .save-dot{background:var(--blue-soft);box-shadow:0 0 6px rgba(96,165,250,.7)}
-
 /* =====================================================================
-   Hardcover Diary Frame + GPU-Optimized 3D Page Flip
+   Read-Only Hardcover Diary Frame + GPU-Optimized 3D Page Flip
    ===================================================================== */
+.diary-section{padding:6px 0 28px}
+
 .diary-stage{
   position:relative;
   display:flex;
@@ -262,7 +192,7 @@ header.pill-nav.scrolled{background:rgba(6,11,22,.94);border-color:var(--line-st
   background:linear-gradient(135deg,rgba(239,68,84,.28),rgba(255,122,48,.24));
   transform:scale(1.07);
 }
-.side-turn:disabled{opacity:.3;cursor:not-allowed}
+.side-turn:disabled{opacity:.28;cursor:not-allowed}
 
 /* Outer Hardcover Binding */
 .diary-cover{
@@ -273,50 +203,38 @@ header.pill-nav.scrolled{background:rgba(6,11,22,.94);border-color:var(--line-st
   padding:14px 18px 18px;
   border-radius:26px;
   border:1px solid rgba(255,134,58,.24);
-  background:
-    linear-gradient(180deg,#121d38 0%,#091124 45%,#060b18 100%);
+  background:linear-gradient(180deg,#121d38 0%,#091124 45%,#060b18 100%);
   box-shadow:
     0 26px 56px rgba(0,0,0,.62),
     inset 0 1px 0 rgba(255,255,255,.08),
     inset 0 -1px 0 rgba(239,68,84,.20);
 }
 
-/* Decorative Crimson-Orange Ribbon Bookmark sticking out the top */
+/* Crimson-Orange Ribbon Bookmark */
 .diary-ribbon{
   position:absolute;
-  top:-9px;
-  right:62px;
-  width:20px;
-  height:36px;
+  top:-9px;right:62px;
+  width:20px;height:36px;
   border-radius:3px 3px 0 0;
   background:linear-gradient(180deg,#ff7a33 0%,#ef4454 68%,#b82438 100%);
   clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);
-  z-index:12;
-  pointer-events:none;
+  z-index:12;pointer-events:none;
   box-shadow:0 4px 10px rgba(0,0,0,.45);
 }
 
-/* Inner Paper Block (holds stacked page edges + 3D perspective) */
-.book-shell{
-  position:relative;
-  padding:0 7px;
-  border-radius:16px;
-}
+/* Stacked Paper Edges & Perspective Shell */
+.book-shell{position:relative;padding:0 7px;border-radius:16px}
 .paper-stack{
-  position:absolute;
-  top:6px;bottom:6px;width:9px;
-  pointer-events:none;
-  z-index:1;
+  position:absolute;top:6px;bottom:6px;width:9px;
+  pointer-events:none;z-index:1;
 }
 .paper-stack.left{
-  left:0;
-  border-radius:8px 0 0 8px;
+  left:0;border-radius:8px 0 0 8px;
   background:repeating-linear-gradient(90deg,#18233d 0,#18233d 1px,#0d1528 1px,#0d1528 3px);
   border-left:1px solid rgba(155,184,255,.16);
 }
 .paper-stack.right{
-  right:0;
-  border-radius:0 8px 8px 0;
+  right:0;border-radius:0 8px 8px 0;
   background:repeating-linear-gradient(90deg,#0d1528 0,#0d1528 2px,#18233d 2px,#18233d 3px);
   border-right:1px solid rgba(155,184,255,.16);
 }
@@ -329,24 +247,19 @@ header.pill-nav.scrolled{background:rgba(6,11,22,.94);border-color:var(--line-st
   border-radius:14px;
   background:#060c1a;
   perspective:2000px;
-  transform-style:preserve-3d;
   border:1px solid rgba(155,184,255,.14);
   z-index:2;
 }
 
 /* Center Book Spine & Stitched Binding */
 .book-spine{
-  position:absolute;
-  top:0;bottom:0;left:50%;
-  width:28px;
+  position:absolute;top:0;bottom:0;left:50%;width:28px;
   transform:translateX(-50%);
   background:linear-gradient(90deg,transparent 0%,rgba(2,5,13,.62) 45%,rgba(2,5,13,.82) 50%,rgba(2,5,13,.62) 55%,transparent 100%);
-  pointer-events:none;
-  z-index:6;
+  pointer-events:none;z-index:6;
 }
 .spine-stitch{
-  position:absolute;
-  left:50%;transform:translateX(-50%);
+  position:absolute;left:50%;transform:translateX(-50%);
   width:2px;height:28px;border-radius:2px;
   background:linear-gradient(180deg,rgba(239,68,84,.58),rgba(255,157,77,.42));
 }
@@ -354,16 +267,12 @@ header.pill-nav.scrolled{background:rgba(6,11,22,.94);border-color:var(--line-st
 .spine-stitch.s2{top:48%}
 .spine-stitch.s3{top:78%}
 
-/* Static Opaque Notebook Pages */
+/* Static Read-Only Notebook Pages */
 .diary-page{
   position:relative;
-  min-width:0;
-  min-height:0;
-  height:100%;
-  display:flex;
-  flex-direction:column;
-  overflow:hidden;
-  padding:22px 26px 20px 50px;
+  min-width:0;min-height:0;height:100%;
+  display:flex;flex-direction:column;overflow:hidden;
+  padding:22px 26px 22px 50px;
   background-color:var(--paper-left);
   z-index:2;
 }
@@ -376,76 +285,65 @@ header.pill-nav.scrolled{background:rgba(6,11,22,.94);border-color:var(--line-st
   border-radius:0 13px 13px 0;
   background-image:linear-gradient(270deg,#091021 0%,#0c152a 84%,#070e1d 100%);
 }
-/* Classic Vertical Crimson Margin Line */
-.diary-page::before{
-  content:"";
-  position:absolute;
-  top:0;bottom:0;left:34px;
-  width:1px;
-  background:var(--paper-margin);
-  pointer-events:none;
+/* Vertical Crimson Margin Line */
+.diary-page::before,.flip-face::before{
+  content:"";position:absolute;top:0;bottom:0;left:34px;width:1px;
+  background:var(--paper-margin);pointer-events:none;
 }
 
-/* Page Meta Header (Date + Tag + Page No) */
+/* Page Meta Header */
 .page-head{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding-bottom:10px;
-  margin-bottom:10px;
+  padding-bottom:10px;margin-bottom:10px;
   border-bottom:1px solid rgba(155,184,255,.14);
   flex-shrink:0;
 }
 .page-meta-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
 .page-date{
-  background:transparent;border:none;border-bottom:1px solid transparent;
-  font:500 .72rem var(--font-mono);color:var(--muted);
-  letter-spacing:.04em;width:118px;padding:2px 0;
-  outline:none;transition:border-color .18s,color .18s;
+  font:500 .72rem var(--font-mono);color:var(--muted);letter-spacing:.04em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.page-date:focus{border-bottom-color:var(--orange-ink);color:var(--text)}
-
 .page-tag{
   font:600 .62rem var(--font-mono);letter-spacing:.08em;text-transform:uppercase;
-  padding:2px 8px;border-radius:999px;border:1px solid var(--line-orange);
-  background:rgba(255,122,48,.14);color:var(--orange-bright);
-  cursor:pointer;outline:none;max-width:108px;
+  padding:2px 9px;border-radius:999px;border:1px solid var(--line-orange);
+  background:rgba(255,122,48,.14);color:#ffb36b;white-space:nowrap;
 }
-.page-tag option{background:#0b1326;color:var(--text)}
-.page-tag[data-tag="Lore"]{border-color:var(--line-red);background:rgba(239,68,84,.16);color:#ff9ba4}
-.page-tag[data-tag="Idea"],.page-tag[data-tag="Code"]{border-color:rgba(96,165,250,.36);background:rgba(37,99,235,.16);color:#93c5fd}
-
+.page-tag[data-tag="Lore"],
+.page-tag[data-tag="Bug"]{
+  border-color:var(--line-red);background:rgba(239,68,84,.16);color:#ff9ba4;
+}
+.page-tag[data-tag="Idea"],
+.page-tag[data-tag="Code"]{
+  border-color:rgba(96,165,250,.36);background:rgba(37,99,235,.16);color:#93c5fd;
+}
+.page-tag:empty{display:none}
 .page-no{
   font:500 .68rem var(--font-mono);color:var(--faint);letter-spacing:.08em;white-space:nowrap;
 }
 
-/* Editable Title */
-.page-title{
-  background:transparent;border:none;outline:none;
-  width:100%;
+/* Page Title */
+.page-title,.flip-title{
   font:700 1.24rem var(--font-display);
   letter-spacing:-.025em;
   color:var(--text);
   margin-bottom:8px;
-  padding:2px 0 4px;
+  padding:2px 0 6px;
   border-bottom:1px dashed rgba(255,157,77,.20);
   flex-shrink:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.page-title::placeholder{color:rgba(149,168,205,.42)}
-.page-title:focus{border-bottom-color:rgba(255,157,77,.65)}
+.page-title:empty,.flip-title:empty{border-bottom-color:transparent;min-height:28px}
 
-/* Handwritten Bold Orange Writable Ruled Body */
-.page-editor{
+/* Bold Readable Orange Handwritten Body */
+.page-body,.flip-body{
   flex:1;
   min-height:0;
-  overflow-y:auto;
-  overscroll-behavior:contain;
-  outline:none;
   font-family:var(--font-hand);
   font-weight:700;
   font-size:16.5px;
   line-height:var(--rule-h);
   letter-spacing:.012em;
   color:var(--orange-ink);
-  caret-color:var(--orange-bright);
   padding:1px 6px 14px 0;
   background-image:repeating-linear-gradient(
     to bottom,
@@ -457,31 +355,32 @@ header.pill-nav.scrolled{background:rgba(6,11,22,.94);border-color:var(--line-st
   background-attachment:local;
   word-wrap:break-word;
   overflow-wrap:break-word;
+}
+.page-body{
+  overflow-y:auto;
+  overscroll-behavior:contain;
   scrollbar-width:thin;
   scrollbar-color:rgba(255,157,77,.42) transparent;
 }
-.page-editor::-webkit-scrollbar{width:4px}
-.page-editor::-webkit-scrollbar-thumb{background:rgba(255,157,77,.4);border-radius:99px}
-.page-editor:empty::before{
-  content:attr(data-placeholder);
-  color:rgba(255,157,77,.32);
+.page-body::-webkit-scrollbar{width:4px}
+.page-body::-webkit-scrollbar-thumb{background:rgba(255,157,77,.42);border-radius:99px}
+.flip-body{overflow:hidden}
+
+/* Subtle empty-slot note if total entries are odd on desktop */
+.blank-note{
+  color:rgba(149,168,205,.38);
   font-weight:400;
-  pointer-events:none;
+  font-family:var(--font-mono);
+  font-size:.76rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
 }
 
-/* Read mode disables accidental editing while allowing smooth flips */
-.diary-pages.read-mode .page-editor,
-.diary-pages.read-mode .page-title,
-.diary-pages.read-mode .page-date{
-  cursor:default;
-}
-.diary-pages.read-mode .page-tag{pointer-events:none}
-
-/* ===== Theme-Matched Text Highlights ===== */
-.page-editor mark,.flip-body mark{
+/* ===== Theme-Matched Highlights (rendered from [[o:...]], [[r:...]], [[b:...]]) ===== */
+.page-body mark,.flip-body mark{
   font:inherit;
   border-radius:5px;
-  padding:0 4px;
+  padding:0 5px;
   margin:0 -1px;
   -webkit-box-decoration-break:clone;
   box-decoration-break:clone;
@@ -502,29 +401,22 @@ mark.hl-blue{
   box-shadow:inset 0 -2px 0 rgba(96,165,250,.82);
 }
 
-/* Subtle clickable corner turn hints */
+/* Clickable Corner Curls */
 .corner-turn{
-  position:absolute;
-  bottom:0;
-  width:38px;height:38px;
-  border:none;background:transparent;
-  cursor:pointer;
-  z-index:7;
-  padding:0;
-  transition:opacity .18s;
+  position:absolute;bottom:0;width:42px;height:42px;
+  border:none;background:transparent;cursor:pointer;z-index:7;padding:0;
+  transition:opacity .18s,filter .18s;
 }
 .corner-turn.prev{
-  left:0;
-  border-radius:0 0 0 13px;
-  background:linear-gradient(45deg,rgba(255,157,77,.18) 0%,rgba(239,68,84,.12) 38%,transparent 52%);
+  left:0;border-radius:0 0 0 13px;
+  background:linear-gradient(45deg,rgba(255,157,77,.20) 0%,rgba(239,68,84,.12) 38%,transparent 54%);
 }
 .corner-turn.next{
-  right:0;
-  border-radius:0 0 13px 0;
-  background:linear-gradient(315deg,rgba(255,157,77,.18) 0%,rgba(239,68,84,.12) 38%,transparent 52%);
+  right:0;border-radius:0 0 13px 0;
+  background:linear-gradient(315deg,rgba(255,157,77,.20) 0%,rgba(239,68,84,.12) 38%,transparent 54%);
 }
-.corner-turn:hover:not(:disabled){opacity:1;filter:brightness(1.35)}
-.corner-turn:disabled{opacity:.18;cursor:default}
+.corner-turn:hover:not(:disabled){filter:brightness(1.4)}
+.corner-turn:disabled{opacity:.14;cursor:default}
 
 /* ===== Reusable Single GPU 3D Flip Leaf (Transform + Opacity ONLY) ===== */
 .flip-leaf{
@@ -536,24 +428,15 @@ mark.hl-blue{
   pointer-events:none;
   display:none;
   z-index:10;
-  backface-visibility:hidden;
 }
-.flip-leaf.active{
-  display:block;
-}
+.flip-leaf.active{display:block}
 .flip-face{
   position:absolute;inset:0;
-  display:flex;flex-direction:column;
-  overflow:hidden;
-  padding:22px 26px 20px 50px;
+  display:flex;flex-direction:column;overflow:hidden;
+  padding:22px 26px 22px 50px;
   backface-visibility:hidden;
   -webkit-backface-visibility:hidden;
   background-color:#0b1427;
-}
-.flip-face::before{
-  content:"";
-  position:absolute;top:0;bottom:0;left:34px;width:1px;
-  background:var(--paper-margin);pointer-events:none;
 }
 .flip-front{
   border-radius:0 13px 13px 0;
@@ -567,36 +450,13 @@ mark.hl-blue{
   transform:rotateY(180deg);
 }
 
-.flip-title{
-  font:700 1.24rem var(--font-display);letter-spacing:-.025em;
-  color:var(--text);margin-bottom:8px;padding:2px 0 4px;
-  border-bottom:1px dashed rgba(255,157,77,.20);flex-shrink:0;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.flip-body{
-  flex:1;min-height:0;overflow:hidden;
-  font-family:var(--font-hand);font-weight:700;
-  font-size:16.5px;line-height:var(--rule-h);letter-spacing:.012em;
-  color:var(--orange-ink);padding:1px 6px 14px 0;
-  background-image:repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent calc(var(--rule-h) - 1px),
-    var(--paper-line) calc(var(--rule-h) - 1px),
-    var(--paper-line) var(--rule-h)
-  );
-  word-wrap:break-word;overflow-wrap:break-word;
-}
-
-/* Pure opacity-animated shadow gradient across turning leaf (zero box-shadow repaint) */
 .flip-shade{
   position:absolute;inset:0;pointer-events:none;opacity:0;
-  background:linear-gradient(90deg,rgba(2,5,13,.75) 0%,rgba(2,5,13,.22) 55%,rgba(255,157,77,.05) 100%);
+  background:linear-gradient(90deg,rgba(2,5,13,.74) 0%,rgba(2,5,13,.22) 55%,rgba(255,157,77,.05) 100%);
 }
 .flip-back .flip-shade{
-  background:linear-gradient(270deg,rgba(2,5,13,.75) 0%,rgba(2,5,13,.22) 55%,rgba(255,157,77,.05) 100%);
+  background:linear-gradient(270deg,rgba(2,5,13,.74) 0%,rgba(2,5,13,.22) 55%,rgba(255,157,77,.05) 100%);
 }
-
 .flip-leaf.turning-next .flip-front .flip-shade{animation:shadeDarken .48s var(--ease-flip) both}
 .flip-leaf.turning-next .flip-back .flip-shade{animation:shadeLighten .48s var(--ease-flip) both}
 .flip-leaf.turning-prev .flip-back .flip-shade{animation:shadeDarken .48s var(--ease-flip) both}
@@ -604,43 +464,40 @@ mark.hl-blue{
 @keyframes shadeDarken{0%{opacity:0}52%{opacity:.52}100%{opacity:.58}}
 @keyframes shadeLighten{0%{opacity:.58}48%{opacity:.46}100%{opacity:0}}
 
-/* ===== Diary Bottom Nav Bar ===== */
+/* ===== Diary Bottom Nav Bar with Spread Jump Dots ===== */
 .diary-nav{
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  margin-top:16px;padding:0 4px;
+  margin-top:18px;padding:0 4px;
 }
-.page-status{
-  font:500 .78rem var(--font-mono);color:var(--muted);letter-spacing:.04em;
+.nav-center{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
 }
+.spread-dots{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center}
+.spread-dot{
+  width:7px;height:7px;border-radius:99px;border:none;padding:0;
+  background:rgba(155,184,255,.28);cursor:pointer;
+  transition:width .24s var(--ease),background .18s;
+}
+.spread-dot:hover{background:rgba(255,157,77,.65)}
+.spread-dot.active{
+  width:22px;background:var(--orange-ink);
+  box-shadow:0 0 8px rgba(255,157,77,.55);
+}
+.page-status{font:500 .78rem var(--font-mono);color:var(--muted);letter-spacing:.04em}
 .page-status strong{color:var(--orange-ink)}
-.nav-hint{font:400 .7rem var(--font-mono);color:var(--faint)}
+.nav-hint{font:400 .68rem var(--font-mono);color:var(--faint)}
+
 .mini-nav-btn{
   display:inline-flex;align-items:center;gap:6px;
   padding:8px 16px;border-radius:999px;
-  border:1px solid var(--line-strong);
-  background:var(--surface);
-  font:500 .78rem var(--font-mono);color:var(--text);
-  cursor:pointer;
+  border:1px solid var(--line-strong);background:var(--surface);
+  font:500 .78rem var(--font-mono);color:var(--text);cursor:pointer;
   transition:border-color .18s,background .18s,transform .22s var(--spring);
 }
 .mini-nav-btn:hover:not(:disabled){
   border-color:var(--line-orange);background:var(--orange-soft);transform:translateY(-1px);
 }
-.mini-nav-btn:disabled{opacity:.35;cursor:not-allowed}
-
-/* Quick Toast */
-.toast{
-  position:fixed;bottom:24px;left:50%;
-  transform:translate3d(-50%,16px,0);
-  padding:8px 18px;border-radius:999px;
-  border:1px solid var(--line-orange);
-  background:rgba(8,14,29,.96);
-  color:var(--text);font:500 .76rem var(--font-mono);
-  box-shadow:0 12px 28px rgba(0,0,0,.55);
-  opacity:0;pointer-events:none;z-index:80;
-  transition:opacity .2s ease,transform .25s var(--ease);
-}
-.toast.show{opacity:1;transform:translate3d(-50%,0,0)}
+.mini-nav-btn:disabled{opacity:.32;cursor:not-allowed}
 
 /* ===== Bottom Page Actions ===== */
 .closing-actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:28px 0 64px}
@@ -677,24 +534,19 @@ footer a:hover{color:var(--red-bright)}
   .diary-ribbon{right:34px;width:16px;height:30px}
   .paper-stack.left,.book-spine,.diary-page.page-right{display:none}
   .book-shell{padding:0 5px 0 0}
-  .diary-pages{
-    grid-template-columns:1fr;
-    height:500px;
-    border-radius:12px;
-  }
+  .diary-pages{grid-template-columns:1fr;height:490px;border-radius:12px}
   .diary-page.page-left{
-    border-radius:11px;
-    border-right:none;
-    padding:18px 18px 18px 42px;
+    border-radius:11px;border-right:none;
+    padding:18px 18px 20px 42px;
   }
   .diary-page::before,.flip-face::before{left:28px}
   .flip-leaf{left:0;width:100%}
   .flip-front{border-radius:11px;border-left:none}
-  .flip-face{padding:18px 18px 18px 42px}
+  .flip-face{padding:18px 18px 20px 42px}
   .flip-back{display:none}
   .corner-turn.next{border-radius:0 0 11px 0}
   .corner-turn.prev{border-radius:0 0 0 11px}
-  .page-editor,.flip-body{font-size:15.5px}
+  .page-body,.flip-body{font-size:15.5px}
   .nav-hint{display:none}
 }
 
@@ -702,9 +554,7 @@ footer a:hover{color:var(--red-bright)}
   header.pill-nav{gap:10px;width:100%;max-width:440px}
   .pill-nav nav a.hide-sm{display:none}
   .moon-wrap{top:9%;right:6%;width:52px;opacity:.55}
-  .hero{padding:92px 0 18px}
-  .diary-toolbar{padding:10px 12px;gap:9px;border-radius:18px}
-  .tb-label{display:none}
+  .hero{padding:94px 0 20px}
   .diary-pages{height:460px}
 }
 
@@ -783,48 +633,15 @@ footer a:hover{color:var(--red-bright)}
     Dear <span class="accent">Diary.</span>
   </h1>
   <p class="subtitle hero-in" style="--d:2">
-    Write build logs, ideas and story notes in orange ink — select any line to highlight it and flip pages left or right.
+    Late-night build logs, lore notes and lessons from building Hollow Hills. Flip through the pages left or right.
   </p>
 </header>
 
 <main class="wrap">
-  <section id="diary" class="diary-section" aria-label="Interactive dev diary">
+  <section id="diary" class="diary-section" aria-label="Hollow Hills dev diary">
 
-    <!-- Toolbar: Highlights + Write/Read Mode + Add Page + Export + Save Indicator -->
-    <div class="diary-toolbar" role="toolbar" aria-label="Diary tools">
-      <div class="tb-group">
-        <span class="tb-label">Highlight</span>
-        <button type="button" class="hl-btn orange" data-hl="hl-orange" title="Highlight selected text in orange">
-          <span class="hl-swatch" aria-hidden="true"></span> Orange
-        </button>
-        <button type="button" class="hl-btn red" data-hl="hl-red" title="Highlight selected text in crimson">
-          <span class="hl-swatch" aria-hidden="true"></span> Red
-        </button>
-        <button type="button" class="hl-btn blue" data-hl="hl-blue" title="Highlight selected text in moonlight blue">
-          <span class="hl-swatch" aria-hidden="true"></span> Blue
-        </button>
-        <button type="button" class="hl-btn clear" data-hl="clear" title="Remove highlight from selection">
-          Clear
-        </button>
-      </div>
-
-      <div class="tb-group">
-        <div class="mode-toggle" role="group" aria-label="Diary mode">
-          <button type="button" class="mode-btn active" id="modeWriteBtn" aria-pressed="true">Write</button>
-          <button type="button" class="mode-btn" id="modeReadBtn" aria-pressed="false">Read</button>
-        </div>
-        <button type="button" class="tb-btn" id="addPageBtn">+ Page</button>
-        <button type="button" class="tb-btn" id="exportBtn" title="Download backup as text file">Export ↓</button>
-        <span class="save-chip" id="saveChip" role="status" aria-live="polite">
-          <span class="save-dot" aria-hidden="true"></span>
-          <span id="saveText">Saved</span>
-        </span>
-      </div>
-    </div>
-
-    <!-- Book Frame + Side Turn Arrows -->
     <div class="diary-stage">
-      <button type="button" class="side-turn" id="sidePrev" aria-label="Previous pages" title="Previous (Ctrl+←)">←</button>
+      <button type="button" class="side-turn" id="sidePrev" aria-label="Previous pages" title="Previous (←)">←</button>
 
       <div class="diary-cover">
         <div class="diary-ribbon" aria-hidden="true"></div>
@@ -835,43 +652,31 @@ footer a:hover{color:var(--red-bright)}
 
           <div class="diary-pages" id="diaryPages">
 
-            <!-- Left Static Page -->
+            <!-- Left Read-Only Page -->
             <article class="diary-page page-left" id="leftPage">
               <div class="page-head">
                 <div class="page-meta-left">
-                  <input type="text" class="page-date" id="leftDate" maxlength="20" placeholder="Date / Log" aria-label="Left page date">
-                  <select class="page-tag" id="leftTag" aria-label="Left page tag">
-                    <option value="Dev Log">Dev Log</option>
-                    <option value="Lore">Lore</option>
-                    <option value="Idea">Idea</option>
-                    <option value="Code">Code</option>
-                    <option value="Bug">Bug</option>
-                  </select>
+                  <span class="page-date" id="leftDate"></span>
+                  <span class="page-tag" id="leftTag"></span>
                 </div>
-                <span class="page-no" id="leftNo">Page 01</span>
+                <span class="page-no" id="leftNo"></span>
               </div>
-              <input type="text" class="page-title" id="leftTitle" maxlength="60" placeholder="Entry title..." aria-label="Left page title">
-              <div class="page-editor" id="leftEditor" contenteditable="true" spellcheck="false" data-placeholder="Click here and start writing in orange ink..." aria-label="Left page entry text"></div>
+              <h2 class="page-title" id="leftTitle"></h2>
+              <div class="page-body" id="leftBody"></div>
               <button type="button" class="corner-turn prev" id="cornerPrev" aria-label="Flip to previous page"></button>
             </article>
 
-            <!-- Right Static Page -->
+            <!-- Right Read-Only Page -->
             <article class="diary-page page-right" id="rightPage">
               <div class="page-head">
                 <div class="page-meta-left">
-                  <input type="text" class="page-date" id="rightDate" maxlength="20" placeholder="Date / Log" aria-label="Right page date">
-                  <select class="page-tag" id="rightTag" aria-label="Right page tag">
-                    <option value="Dev Log">Dev Log</option>
-                    <option value="Lore">Lore</option>
-                    <option value="Idea">Idea</option>
-                    <option value="Code">Code</option>
-                    <option value="Bug">Bug</option>
-                  </select>
+                  <span class="page-date" id="rightDate"></span>
+                  <span class="page-tag" id="rightTag"></span>
                 </div>
-                <span class="page-no" id="rightNo">Page 02</span>
+                <span class="page-no" id="rightNo"></span>
               </div>
-              <input type="text" class="page-title" id="rightTitle" maxlength="60" placeholder="Entry title..." aria-label="Right page title">
-              <div class="page-editor" id="rightEditor" contenteditable="true" spellcheck="false" data-placeholder="Write your next thought or note here..." aria-label="Right page entry text"></div>
+              <h2 class="page-title" id="rightTitle"></h2>
+              <div class="page-body" id="rightBody"></div>
               <button type="button" class="corner-turn next" id="cornerNext" aria-label="Flip to next page"></button>
             </article>
 
@@ -915,15 +720,16 @@ footer a:hover{color:var(--red-bright)}
         </div>
       </div>
 
-      <button type="button" class="side-turn" id="sideNext" aria-label="Next pages" title="Next (Ctrl+→)">→</button>
+      <button type="button" class="side-turn" id="sideNext" aria-label="Next pages" title="Next (→)">→</button>
     </div>
 
-    <!-- Bottom Page Controls -->
+    <!-- Bottom Page Controls + Quick Jump Dots -->
     <div class="diary-nav">
       <button type="button" class="mini-nav-btn" id="btnPrev">← Prev</button>
-      <div style="text-align:center">
-        <div class="page-status" id="pageStatus">Pages <strong>01–02</strong> / 06</div>
-        <div class="nav-hint">Ctrl + ← / → to flip · Select text to highlight</div>
+      <div class="nav-center">
+        <div class="spread-dots" id="spreadDots" aria-label="Jump to page"></div>
+        <div class="page-status" id="pageStatus"></div>
+        <div class="nav-hint">Use ← / → arrow keys or corner curls to flip</div>
       </div>
       <button type="button" class="mini-nav-btn" id="btnNext">Next →</button>
     </div>
@@ -943,65 +749,69 @@ footer a:hover{color:var(--red-bright)}
   </div>
 </footer>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
 <script>
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const finePtr = window.matchMedia('(pointer: fine)').matches;
-
-const STORAGE_KEY = 'hollow_hills_dear_diary_v1';
-const FLIP_MS = 480;
-const MOBILE_BP = 860;
-
-/* Starter Hollow Hills diary pages (stored & editable locally) */
-const DEFAULT_PAGES = [
+/* =====================================================================
+   APNI DIARY ENTRIES YAHAN SE LIKHEIN (Read-only for visitors!)
+   ---------------------------------------------------------------------
+   Highlight shortcuts:
+     [[o:text]]  -> Orange highlight
+     [[r:text]]  -> Red highlight
+     [[b:text]]  -> Blue highlight
+   Line break ke liye backticks (` `) ke andar seedha Enter daba dein.
+   Valid tag options: 'Dev Log' | 'Lore' | 'Idea' | 'Code' | 'Bug'
+   ===================================================================== */
+const DIARY_ENTRIES = [
   {
     date: 'Entry 01',
     tag: 'Dev Log',
     title: 'Welcome to Hollow Hills',
-    html:
-      'Started keeping notes for <mark class="hl-orange">Hollow Hills</mark> right here. ' +
-      'A first-person night defense game built in Unity, C# and Blender.<br><br>' +
-      'You play as <mark class="hl-red">Stitch the scarecrow</mark>, standing near the last burning candles of an abandoned house while shadows crawl out of the surrounding forest.'
+    body: `Started keeping notes for [[o:Hollow Hills]] right here. A first-person night defense game built in Unity, C# and Blender.
+
+You play as [[r:Stitch the scarecrow]], standing near the last burning candles of an abandoned house while shadows crawl out of the surrounding forest.`
   },
   {
     date: 'Entry 02',
     tag: 'Lore',
     title: 'Before the Shadows Woke',
-    html:
-      'A grandfather and his granddaughter lived in this quiet house. She was afraid of the dark, so every night he lit <mark class="hl-orange">candles inside pumpkins</mark> all around the grounds.<br><br>' +
-      'One day they left. The house went silent, the darkness grew, and the <mark class="hl-red">shadows woke up</mark>. Stitch found a powerful gun beside the last flames.'
+    body: `A grandfather and his granddaughter lived in this quiet house. She was afraid of the dark, so every night he lit [[o:candles inside pumpkins]] all around the grounds.
+
+One day they left. The house went silent, the darkness grew, and the [[r:shadows woke up]]. Stitch found a powerful gun beside the last flames.`
   },
   {
     date: 'Entry 03',
     tag: 'Idea',
     title: 'The Grounds & Forest',
-    html:
-      'Moonlight over the house, a <mark class="hl-blue">backyard behind</mark>, a <mark class="hl-blue">farm field in front</mark>, and a fence lined with bushes framing the playable yard.<br><br>' +
-      'Beyond the fence sits a dense forest you can never enter — yet shadows can slip out of the trees from every single side.'
+    body: `Moonlight over the house, a [[b:backyard behind]], a [[b:farm field in front]], and a fence lined with bushes framing the playable yard.
+
+Beyond the fence sits a dense forest you can never enter — yet shadows can slip out of the trees from every single side.`
   },
   {
     date: 'Entry 04',
     tag: 'Code',
     title: 'Fireballs, Recoil & First Clip',
-    html:
-      'The shotgun-style gun fires <mark class="hl-orange">one glowing fireball per click</mark> with wild recoil, screen shake, no crosshair and arcing drop.<br><br>' +
-      'Built with Unity Particle System, color-matched <mark class="hl-blue">Trail Renderer</mark>, real physics projectiles, <mark class="hl-blue">occlusion culling</mark>, camera tilt and a procedural skybox. ' +
-      'If all candles go out or your <mark class="hl-red">5 hearts</mark> run dry, darkness wins.'
-  },
-  {
-    date: 'Entry 05',
-    tag: 'Dev Log',
-    title: '',
-    html: ''
-  },
-  {
-    date: 'Entry 06',
-    tag: 'Idea',
-    title: '',
-    html: ''
+    body: `The shotgun-style gun fires [[o:one glowing fireball per click]] with wild recoil, screen shake, no crosshair and arcing drop.
+
+Built with Unity Particle System, color-matched [[b:Trail Renderer]], real physics projectiles, [[b:occlusion culling]], camera tilt and a procedural skybox. If all candles go out or your [[r:5 hearts]] run dry, darkness wins.`
   }
+
+  /* Nayi entry add karne ke liye upar comma (,) lagakar ye block uncomment karein:
+  ,
+  {
+    date: '30 Dec 2026',
+    tag: 'Dev Log',
+    title: 'Next Entry Title',
+    body: `Write your thoughts here. Use [[o:orange]], [[r:red]], or [[b:blue]] highlights whenever needed.`
+  }
+  */
 ];
+
+/* =====================================================================
+   ENGINE BELOW — Iske neeche kuch edit karne ki zaroorat nahi hai
+   ===================================================================== */
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePtr = window.matchMedia('(pointer: fine)').matches;
+const FLIP_MS = 480;
+const MOBILE_BP = 860;
 
 /* ===== Single 30 FPS Backdrop Loop: Starfield + Subtle Fireflies ===== */
 let pauseScene = () => {};
@@ -1223,78 +1033,31 @@ let isFlipping = false;
   if (!reduced) rafId = requestAnimationFrame(loop);
 })();
 
-/* ===== Safe HTML Sanitizer for Highlights inside Diary Pages ===== */
-const ALLOWED_HL = new Set(['hl-orange', 'hl-red', 'hl-blue']);
-
-function sanitizeHtml(rawHtml) {
-  const tpl = document.createElement('template');
-  tpl.innerHTML = String(rawHtml || '');
-  const out = document.createDocumentFragment();
-
-  function walk(node, target) {
-    node.childNodes.forEach(child => {
-      if (child.nodeType === Node.TEXT_NODE) {
-        target.appendChild(document.createTextNode(child.nodeValue));
-      } else if (child.nodeType === Node.ELEMENT_NODE) {
-        const tag = child.tagName;
-        if (tag === 'BR') {
-          target.appendChild(document.createElement('br'));
-        } else if (tag === 'MARK') {
-          const m = document.createElement('mark');
-          const cls = Array.from(child.classList).find(c => ALLOWED_HL.has(c));
-          if (cls) m.className = cls;
-          walk(child, m);
-          target.appendChild(m);
-        } else if (tag === 'DIV' || tag === 'P') {
-          if (target.childNodes.length && target.lastChild.nodeName !== 'BR') {
-            target.appendChild(document.createElement('br'));
-          }
-          walk(child, target);
-        } else {
-          walk(child, target);
-        }
-      }
-    });
-  }
-
-  walk(tpl.content, out);
-  const holder = document.createElement('div');
-  holder.appendChild(out);
-  return holder.innerHTML;
-}
-
-/* ===== Diary State & Local Storage ===== */
-function loadPages() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_PAGES.map(p => ({ ...p }));
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || !parsed.length) return DEFAULT_PAGES.map(p => ({ ...p }));
-    const cleaned = parsed.map((p, i) => ({
-      date: typeof p.date === 'string' ? p.date.slice(0, 20) : 'Entry ' + pad2(i + 1),
-      tag: ['Dev Log', 'Lore', 'Idea', 'Code', 'Bug'].includes(p.tag) ? p.tag : 'Dev Log',
-      title: typeof p.title === 'string' ? p.title.slice(0, 60) : '',
-      html: sanitizeHtml(p.html || '')
-    }));
-    if (cleaned.length % 2 !== 0) {
-      cleaned.push({ date: 'Entry ' + pad2(cleaned.length + 1), tag: 'Dev Log', title: '', html: '' });
-    }
-    return cleaned;
-  } catch {
-    return DEFAULT_PAGES.map(p => ({ ...p }));
-  }
-}
-
+/* ===== Formatting Helpers ===== */
 function pad2(n) { return String(n).padStart(2, '0'); }
 
-let pages = loadPages();
-let isMobile = window.innerWidth <= MOBILE_BP;
-let currentPage = 0; // On desktop always even (left page index of current spread)
-let readMode = false;
-let saveTimer = 0;
-let toastTimer = 0;
-let flipTimer = 0;
-let lastActiveEditor = null;
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatBody(rawText) {
+  const trimmed = String(rawText || '').replace(/\r\n/g, '\n').replace(/^\n+|\n+$/g, '');
+  const safe = escapeHtml(trimmed);
+  const withMarks = safe.replace(/\[\[(o|r|b):([\s\S]*?)\]\]/g, (_, code, content) => {
+    const cls = code === 'r' ? 'hl-red' : code === 'b' ? 'hl-blue' : 'hl-orange';
+    return '<mark class="' + cls + '">' + content + '</mark>';
+  });
+  return withMarks.replace(/\n/g, '<br>');
+}
+
+function getPage(idx) {
+  if (idx >= 0 && idx < DIARY_ENTRIES.length) return DIARY_ENTRIES[idx];
+  return null;
+}
 
 /* ===== DOM Refs ===== */
 const diaryPagesEl = document.getElementById('diaryPages');
@@ -1302,13 +1065,13 @@ const leftDateEl = document.getElementById('leftDate');
 const leftTagEl = document.getElementById('leftTag');
 const leftNoEl = document.getElementById('leftNo');
 const leftTitleEl = document.getElementById('leftTitle');
-const leftEditorEl = document.getElementById('leftEditor');
+const leftBodyEl = document.getElementById('leftBody');
 
 const rightDateEl = document.getElementById('rightDate');
 const rightTagEl = document.getElementById('rightTag');
 const rightNoEl = document.getElementById('rightNo');
 const rightTitleEl = document.getElementById('rightTitle');
-const rightEditorEl = document.getElementById('rightEditor');
+const rightBodyEl = document.getElementById('rightBody');
 
 const flipLeaf = document.getElementById('flipLeaf');
 const ffDate = document.getElementById('ffDate');
@@ -1330,101 +1093,65 @@ const btnNext = document.getElementById('btnNext');
 const cornerPrev = document.getElementById('cornerPrev');
 const cornerNext = document.getElementById('cornerNext');
 const pageStatusEl = document.getElementById('pageStatus');
+const spreadDotsEl = document.getElementById('spreadDots');
 
-const modeWriteBtn = document.getElementById('modeWriteBtn');
-const modeReadBtn = document.getElementById('modeReadBtn');
-const addPageBtn = document.getElementById('addPageBtn');
-const exportBtn = document.getElementById('exportBtn');
-const saveChip = document.getElementById('saveChip');
-const saveText = document.getElementById('saveText');
-const toastEl = document.getElementById('toast');
+let isMobile = window.innerWidth <= MOBILE_BP;
+let currentPage = 0;
+let flipTimer = 0;
 
-function showToast(msg) {
-  toastEl.textContent = msg;
-  toastEl.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1900);
-}
-
-function persistNow() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(pages));
-    saveChip.classList.remove('saving');
-    saveText.textContent = 'Saved';
-  } catch {
-    saveChip.classList.remove('saving');
-    saveText.textContent = 'Session only';
+function renderInto(els, idx) {
+  const entry = getPage(idx);
+  if (!entry) {
+    els.date.textContent = '';
+    els.tag.textContent = '';
+    els.tag.removeAttribute('data-tag');
+    els.no.textContent = '';
+    els.title.textContent = '';
+    els.body.innerHTML = '<span class="blank-note">More entries coming soon…</span>';
+    return;
   }
+  els.date.textContent = entry.date || '';
+  els.tag.textContent = entry.tag || '';
+  if (entry.tag) els.tag.dataset.tag = entry.tag;
+  else els.tag.removeAttribute('data-tag');
+  els.no.textContent = 'Page ' + pad2(idx + 1);
+  els.title.textContent = entry.title || '';
+  els.body.innerHTML = formatBody(entry.body || '');
+  els.body.scrollTop = 0;
 }
 
-function scheduleSave() {
-  saveChip.classList.add('saving');
-  saveText.textContent = 'Saving...';
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(persistNow, 350);
+const leftEls = { date: leftDateEl, tag: leftTagEl, no: leftNoEl, title: leftTitleEl, body: leftBodyEl };
+const rightEls = { date: rightDateEl, tag: rightTagEl, no: rightNoEl, title: rightTitleEl, body: rightBodyEl };
+const ffEls = { date: ffDate, tag: ffTag, no: ffNo, title: ffTitle, body: ffBody };
+const fbEls = { date: fbDate, tag: fbTag, no: fbNo, title: fbTitle, body: fbBody };
+
+function getMaxStart() {
+  const total = Math.max(1, DIARY_ENTRIES.length);
+  return isMobile ? total - 1 : Math.floor((total - 1) / 2) * 2;
 }
 
-/* Flush visible editors directly into pages[] */
-function flushVisible() {
-  const leftIdx = isMobile ? currentPage : currentPage;
-  if (pages[leftIdx]) {
-    pages[leftIdx].date = leftDateEl.value.slice(0, 20);
-    pages[leftIdx].tag = leftTagEl.value;
-    pages[leftIdx].title = leftTitleEl.value.slice(0, 60);
-    pages[leftIdx].html = sanitizeHtml(leftEditorEl.innerHTML);
-  }
-  if (!isMobile && pages[currentPage + 1]) {
-    pages[currentPage + 1].date = rightDateEl.value.slice(0, 20);
-    pages[currentPage + 1].tag = rightTagEl.value;
-    pages[currentPage + 1].title = rightTitleEl.value.slice(0, 60);
-    pages[currentPage + 1].html = sanitizeHtml(rightEditorEl.innerHTML);
-  }
-}
-
-function fillStaticPage(side, idx) {
-  const p = pages[idx] || { date: '', tag: 'Dev Log', title: '', html: '' };
-  if (side === 'left') {
-    leftDateEl.value = p.date;
-    leftTagEl.value = p.tag;
-    leftTagEl.dataset.tag = p.tag;
-    leftNoEl.textContent = 'Page ' + pad2(idx + 1);
-    leftTitleEl.value = p.title;
-    leftEditorEl.innerHTML = sanitizeHtml(p.html);
-    leftEditorEl.dataset.pageIdx = String(idx);
-  } else {
-    rightDateEl.value = p.date;
-    rightTagEl.value = p.tag;
-    rightTagEl.dataset.tag = p.tag;
-    rightNoEl.textContent = 'Page ' + pad2(idx + 1);
-    rightTitleEl.value = p.title;
-    rightEditorEl.innerHTML = sanitizeHtml(p.html);
-    rightEditorEl.dataset.pageIdx = String(idx);
-  }
-}
-
-function fillFlipFace(face, idx) {
-  const p = pages[idx] || { date: '', tag: 'Dev Log', title: '', html: '' };
-  if (face === 'front') {
-    ffDate.textContent = p.date;
-    ffTag.textContent = p.tag;
-    ffTag.dataset.tag = p.tag;
-    ffNo.textContent = 'Page ' + pad2(idx + 1);
-    ffTitle.textContent = p.title || 'Untitled';
-    ffBody.innerHTML = sanitizeHtml(p.html);
-  } else {
-    fbDate.textContent = p.date;
-    fbTag.textContent = p.tag;
-    fbTag.dataset.tag = p.tag;
-    fbNo.textContent = 'Page ' + pad2(idx + 1);
-    fbTitle.textContent = p.title || 'Untitled';
-    fbBody.innerHTML = sanitizeHtml(p.html);
+function buildDots() {
+  spreadDotsEl.textContent = '';
+  const step = isMobile ? 1 : 2;
+  const maxStart = getMaxStart();
+  for (let start = 0; start <= maxStart; start += step) {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'spread-dot' + (start === currentPage ? ' active' : '');
+    const label = isMobile
+      ? 'Go to page ' + pad2(start + 1)
+      : 'Go to pages ' + pad2(start + 1) + (start + 1 < DIARY_ENTRIES.length ? '–' + pad2(start + 2) : '');
+    dot.setAttribute('aria-label', label);
+    dot.addEventListener('click', () => flipPageTo(start));
+    spreadDotsEl.appendChild(dot);
   }
 }
 
 function updateNavUI() {
-  const total = pages.length;
+  const total = DIARY_ENTRIES.length;
+  const maxStart = getMaxStart();
   const atStart = currentPage <= 0;
-  const atEnd = isMobile ? currentPage >= total - 1 : currentPage + 2 >= total;
+  const atEnd = currentPage >= maxStart;
 
   sidePrev.disabled = atStart;
   btnPrev.disabled = atStart;
@@ -1435,56 +1162,62 @@ function updateNavUI() {
   cornerNext.disabled = atEnd;
 
   pageStatusEl.textContent = '';
-  pageStatusEl.appendChild(document.createTextNode(isMobile ? 'Page ' : 'Pages '));
+  if (total === 0) {
+    pageStatusEl.textContent = 'No entries yet';
+    return;
+  }
+  const hasRight = !isMobile && currentPage + 1 < total;
+  pageStatusEl.appendChild(document.createTextNode(hasRight ? 'Pages ' : 'Page '));
   const strong = document.createElement('strong');
-  strong.textContent = isMobile
-    ? pad2(currentPage + 1)
-    : pad2(currentPage + 1) + '–' + pad2(currentPage + 2);
+  strong.textContent = hasRight
+    ? pad2(currentPage + 1) + '–' + pad2(currentPage + 2)
+    : pad2(currentPage + 1);
   pageStatusEl.append(strong, document.createTextNode(' / ' + pad2(total)));
+
+  const step = isMobile ? 1 : 2;
+  const activeDotIdx = Math.round(currentPage / step);
+  Array.from(spreadDotsEl.children).forEach((dot, i) => {
+    dot.classList.toggle('active', i === activeDotIdx);
+  });
 }
 
 function renderSpread() {
+  const maxStart = getMaxStart();
   if (!isMobile && currentPage % 2 !== 0) currentPage -= 1;
-  currentPage = Math.max(0, Math.min(currentPage, isMobile ? pages.length - 1 : pages.length - 2));
-  fillStaticPage('left', currentPage);
-  if (!isMobile) fillStaticPage('right', currentPage + 1);
+  currentPage = Math.max(0, Math.min(currentPage, maxStart));
+  renderInto(leftEls, currentPage);
+  if (!isMobile) renderInto(rightEls, currentPage + 1);
   updateNavUI();
 }
 
 /* ===== Ultra-Smooth GPU-Composited 3D Page Flip ===== */
-function flipPage(dir) {
-  if (isFlipping) return;
-  const step = isMobile ? 1 : 2;
-  const target = currentPage + dir * step;
-  if (target < 0 || (isMobile ? target >= pages.length : target >= pages.length)) return;
+function flipPageTo(target) {
+  if (isFlipping || DIARY_ENTRIES.length === 0) return;
+  const maxStart = getMaxStart();
+  const safeTarget = Math.max(0, Math.min(target, maxStart));
+  if (safeTarget === currentPage) return;
 
-  flushVisible();
-  scheduleSave();
-
-  if (document.activeElement && diaryPagesEl.contains(document.activeElement)) {
-    document.activeElement.blur();
-  }
+  const dir = safeTarget > currentPage ? 1 : -1;
 
   if (reduced) {
-    currentPage = target;
+    currentPage = safeTarget;
     renderSpread();
     return;
   }
 
   isFlipping = true;
-  pauseScene(); // Give 100% compositor frame budget to the 3D flip
-
+  pauseScene();
   clearTimeout(flipTimer);
+
   flipLeaf.classList.remove('turning-next', 'turning-prev', 'active');
   flipLeaf.style.transition = 'none';
   flipLeaf.style.willChange = 'transform, opacity';
   flipLeaf.style.opacity = '1';
 
   if (isMobile) {
-    // Single-page left-hinged flip on mobile/tablet
     if (dir > 0) {
-      fillFlipFace('front', currentPage);
-      fillStaticPage('left', target);
+      renderInto(ffEls, currentPage);
+      renderInto(leftEls, safeTarget);
       flipLeaf.style.transform = 'rotateY(0deg)';
       flipLeaf.classList.add('active', 'turning-next');
       void flipLeaf.offsetWidth;
@@ -1495,7 +1228,7 @@ function flipPage(dir) {
         flipLeaf.style.opacity = '0.18';
       });
     } else {
-      fillFlipFace('front', target);
+      renderInto(ffEls, safeTarget);
       flipLeaf.style.transform = 'rotateY(-102deg)';
       flipLeaf.style.opacity = '0.18';
       flipLeaf.classList.add('active', 'turning-prev');
@@ -1508,12 +1241,11 @@ function flipPage(dir) {
       });
     }
   } else {
-    // Physically accurate 2-page desktop spread flip around center spine
     if (dir > 0) {
-      // Forward: Right(current+1) -> Left(target) over static Left(current) / Right(target+1)
-      fillFlipFace('front', currentPage + 1);
-      fillFlipFace('back', target);
-      fillStaticPage('right', target + 1);
+      // Forward: Right(current+1) flips left showing Left(target) over Right(target+1)
+      renderInto(ffEls, currentPage + 1);
+      renderInto(fbEls, safeTarget);
+      renderInto(rightEls, safeTarget + 1);
       flipLeaf.style.transform = 'rotateY(0deg)';
       flipLeaf.classList.add('active', 'turning-next');
       void flipLeaf.offsetWidth;
@@ -1523,10 +1255,10 @@ function flipPage(dir) {
         flipLeaf.style.transform = 'rotateY(-180deg)';
       });
     } else {
-      // Backward: Left(current) swings right showing Right(target+1) over static Left(target) / Right(current+1)
-      fillFlipFace('back', currentPage);
-      fillFlipFace('front', target + 1);
-      fillStaticPage('left', target);
+      // Backward: Left(current) flips right showing Right(target+1) over Left(target)
+      renderInto(fbEls, currentPage);
+      renderInto(ffEls, safeTarget + 1);
+      renderInto(leftEls, safeTarget);
       flipLeaf.style.transform = 'rotateY(-180deg)';
       flipLeaf.classList.add('active', 'turning-prev');
       void flipLeaf.offsetWidth;
@@ -1539,7 +1271,7 @@ function flipPage(dir) {
   }
 
   flipTimer = setTimeout(() => {
-    currentPage = target;
+    currentPage = safeTarget;
     renderSpread();
     flipLeaf.classList.remove('active', 'turning-next', 'turning-prev');
     flipLeaf.style.transition = 'none';
@@ -1548,264 +1280,62 @@ function flipPage(dir) {
     flipLeaf.style.willChange = '';
     isFlipping = false;
     resumeScene();
-  }, FLIP_MS + 36);
+  }, FLIP_MS + 32);
 }
 
-[sidePrev, btnPrev, cornerPrev].forEach(b => b.addEventListener('click', () => flipPage(-1)));
-[sideNext, btnNext, cornerNext].forEach(b => b.addEventListener('click', () => flipPage(1)));
-
-/* ===== Editing Listeners (Input + Plain-text Paste Guard) ===== */
-[leftDateEl, leftTitleEl, rightDateEl, rightTitleEl].forEach(inp => {
-  inp.addEventListener('input', () => {
-    flushVisible();
-    scheduleSave();
-  });
-});
-
-[leftTagEl, rightTagEl].forEach(sel => {
-  sel.addEventListener('change', () => {
-    sel.dataset.tag = sel.value;
-    flushVisible();
-    scheduleSave();
-  });
-});
-
-[leftEditorEl, rightEditorEl].forEach(ed => {
-  ed.addEventListener('focus', () => { lastActiveEditor = ed; });
-  ed.addEventListener('input', () => {
-    flushVisible();
-    scheduleSave();
-  });
-  ed.addEventListener('paste', e => {
-    e.preventDefault();
-    const text = (e.clipboardData || window.clipboardData).getData('text/plain');
-    if (document.queryCommandSupported && document.queryCommandSupported('insertText')) {
-      document.execCommand('insertText', false, text);
-    } else {
-      const sel = window.getSelection();
-      if (!sel || !sel.rangeCount) return;
-      const range = sel.getRangeAt(0);
-      range.deleteContents();
-      range.insertNode(document.createTextNode(text));
-      range.collapse(false);
-    }
-    flushVisible();
-    scheduleSave();
-  });
-});
-
-/* ===== Theme Highlight Tools (mousedown preventDefault keeps selection alive) ===== */
-function unwrapMarksInFragment(fragment) {
-  const marks = fragment.querySelectorAll('mark');
-  marks.forEach(m => {
-    const parent = m.parentNode;
-    while (m.firstChild) parent.insertBefore(m.firstChild, m);
-    parent.removeChild(m);
-  });
+function flipBy(dir) {
+  const step = isMobile ? 1 : 2;
+  flipPageTo(currentPage + dir * step);
 }
 
-function closestMark(node, root) {
-  let cur = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
-  while (cur && cur !== root) {
-    if (cur.tagName === 'MARK') return cur;
-    cur = cur.parentElement;
-  }
-  return null;
-}
+[sidePrev, btnPrev, cornerPrev].forEach(b => b.addEventListener('click', () => flipBy(-1)));
+[sideNext, btnNext, cornerNext].forEach(b => b.addEventListener('click', () => flipBy(1)));
 
-function applyHighlight(hlClass) {
-  if (readMode) {
-    showToast('Switch to Write mode to highlight text.');
-    return;
-  }
-  const sel = window.getSelection();
-  if (!sel || !sel.rangeCount || sel.isCollapsed) {
-    showToast('Select text on a page first.');
-    return;
-  }
-  const range = sel.getRangeAt(0);
-  const editor = [leftEditorEl, rightEditorEl].find(ed => ed.contains(range.commonAncestorContainer));
-  if (!editor) {
-    showToast('Select text inside a diary page.');
-    return;
-  }
-
-  const existing = closestMark(range.commonAncestorContainer, editor);
-  if (hlClass === 'clear') {
-    if (existing && existing.textContent.trim() === range.toString().trim()) {
-      const parent = existing.parentNode;
-      while (existing.firstChild) parent.insertBefore(existing.firstChild, existing);
-      parent.removeChild(existing);
-    } else {
-      const frag = range.extractContents();
-      unwrapMarksInFragment(frag);
-      range.insertNode(frag);
-    }
-  } else {
-    if (existing && existing.classList.contains(hlClass) && existing.textContent.trim() === range.toString().trim()) {
-      const parent = existing.parentNode;
-      while (existing.firstChild) parent.insertBefore(existing.firstChild, existing);
-      parent.removeChild(existing);
-    } else if (existing && existing.textContent.trim() === range.toString().trim()) {
-      existing.className = hlClass;
-    } else {
-      const frag = range.extractContents();
-      unwrapMarksInFragment(frag);
-      const mark = document.createElement('mark');
-      mark.className = hlClass;
-      mark.appendChild(frag);
-      range.insertNode(mark);
-      sel.removeAllRanges();
-      const newRange = document.createRange();
-      newRange.selectNodeContents(mark);
-      sel.addRange(newRange);
-    }
-  }
-
-  flushVisible();
-  scheduleSave();
-}
-
-document.querySelectorAll('[data-hl]').forEach(btn => {
-  btn.addEventListener('mousedown', e => e.preventDefault());
-  btn.addEventListener('click', () => applyHighlight(btn.dataset.hl));
-});
-
-/* ===== Write / Read Mode Toggle ===== */
-function setReadMode(on) {
-  readMode = on;
-  diaryPagesEl.classList.toggle('read-mode', on);
-  modeWriteBtn.classList.toggle('active', !on);
-  modeWriteBtn.setAttribute('aria-pressed', !on ? 'true' : 'false');
-  modeReadBtn.classList.toggle('active', on);
-  modeReadBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-
-  [leftEditorEl, rightEditorEl].forEach(ed => ed.setAttribute('contenteditable', on ? 'false' : 'true'));
-  [leftTitleEl, rightTitleEl, leftDateEl, rightDateEl].forEach(inp => { inp.readOnly = on; });
-}
-
-modeWriteBtn.addEventListener('click', () => setReadMode(false));
-modeReadBtn.addEventListener('click', () => setReadMode(true));
-
-/* Swipe gesture in Read mode (won't interfere with text selection in Write mode) */
+/* Swipe left/right cleanly (ignores vertical scroll and text selection) */
 let touchX = 0, touchY = 0;
 diaryPagesEl.addEventListener('touchstart', e => {
-  if (!readMode || e.touches.length !== 1) return;
+  if (e.touches.length !== 1) return;
   touchX = e.touches[0].clientX;
   touchY = e.touches[0].clientY;
 }, { passive: true });
 diaryPagesEl.addEventListener('touchend', e => {
-  if (!readMode || !e.changedTouches.length) return;
+  if (!e.changedTouches.length) return;
+  const sel = window.getSelection();
+  if (sel && sel.toString().length > 0) return;
   const dx = e.changedTouches[0].clientX - touchX;
   const dy = e.changedTouches[0].clientY - touchY;
-  if (Math.abs(dx) > 55 && Math.abs(dy) < 42) {
-    flipPage(dx < 0 ? 1 : -1);
+  if (Math.abs(dx) > 52 && Math.abs(dy) < 42 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    flipBy(dx < 0 ? 1 : -1);
   }
 }, { passive: true });
 
-/* ===== Add New Blank Spread ===== */
-addPageBtn.addEventListener('click', () => {
-  if (isFlipping) return;
-  flushVisible();
-  const n = pages.length;
-  pages.push(
-    { date: 'Entry ' + pad2(n + 1), tag: 'Dev Log', title: '', html: '' },
-    { date: 'Entry ' + pad2(n + 2), tag: 'Idea', title: '', html: '' }
-  );
-  persistNow();
-  const target = isMobile ? n : n;
-  const old = currentPage;
-  currentPage = target;
-  if (old !== target && !reduced) {
-    currentPage = old;
-    if (isMobile || target === old + 2) {
-      flipPage(1);
-    } else {
-      currentPage = target;
-      renderSpread();
-    }
-  } else {
-    renderSpread();
-  }
-  showToast('Added pages ' + pad2(n + 1) + '–' + pad2(n + 2));
-});
-
-/* ===== Export Diary Backup (.txt) ===== */
-exportBtn.addEventListener('click', () => {
-  flushVisible();
-  persistNow();
-  const lines = ['HOLLOW HILLS — DEAR DIARY BACKUP', '================================', ''];
-  pages.forEach((p, idx) => {
-    const tmp = document.createElement('div');
-    tmp.innerHTML = sanitizeHtml(p.html).replace(/<br\s*\/?>/gi, '\n');
-    const body = (tmp.textContent || '').trim();
-    if (!p.title && !body) return;
-    lines.push(`[Page ${pad2(idx + 1)}] ${p.date || ''} | ${p.tag}`);
-    if (p.title) lines.push(p.title);
-    lines.push(body);
-    lines.push('', '--------------------------------', '');
-  });
-  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'hollow-hills-diary.txt';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-  showToast('Exported hollow-hills-diary.txt');
-});
-
-/* ===== Keyboard Shortcuts ===== */
+/* Direct keyboard navigation */
 document.addEventListener('keydown', e => {
-  const inField = e.target && (e.target.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName));
-
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') {
     e.preventDefault();
-    flushVisible();
-    persistNow();
-    showToast('Saved locally');
-    return;
-  }
-
-  if ((e.ctrlKey || e.metaKey) && e.key === 'ArrowRight') {
+    flipBy(1);
+  } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
     e.preventDefault();
-    flipPage(1);
-    return;
-  }
-  if ((e.ctrlKey || e.metaKey) && e.key === 'ArrowLeft') {
-    e.preventDefault();
-    flipPage(-1);
-    return;
-  }
-  if (!inField) {
-    if (e.key === 'ArrowRight' || e.key === 'PageDown') {
-      e.preventDefault();
-      flipPage(1);
-    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-      e.preventDefault();
-      flipPage(-1);
-    }
+    flipBy(-1);
   }
 });
 
-/* ===== Responsive Breakpoint Sync ===== */
+/* Responsive spread/single-page switch */
 let bpTimer = 0;
 window.addEventListener('resize', () => {
   clearTimeout(bpTimer);
   bpTimer = setTimeout(() => {
     const nextMobile = window.innerWidth <= MOBILE_BP;
     if (nextMobile !== isMobile) {
-      flushVisible();
       isMobile = nextMobile;
       if (!isMobile && currentPage % 2 !== 0) currentPage -= 1;
+      buildDots();
       renderSpread();
     }
   }, 150);
 }, { passive: true });
 
-/* ===== Scroll progress hairline & pill navbar ===== */
+/* Scroll progress hairline & pill navbar */
 const progressBar = document.getElementById('progressBar');
 const pillNav = document.getElementById('pillNav');
 let scrollTick = false;
@@ -1825,14 +1355,9 @@ window.addEventListener('scroll', () => {
   }
 }, { passive: true });
 
-window.addEventListener('beforeunload', () => {
-  flushVisible();
-  persistNow();
-});
-
+buildDots();
 renderSpread();
 updateScroll();
 </script>
 </body>
 </html>
-
