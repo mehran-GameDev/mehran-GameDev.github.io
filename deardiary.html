@@ -4,20 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dear Diary | Hollow Hills — Mehran</title>
-<meta name="description" content="Hollow Hills dev diary by Mehran — read build logs, story notes and ideas with smooth page flips and handwritten orange ink.">
+<meta name="description" content="Hollow Hills dev diary by Mehran — read build logs, lore notes and ideas in a full-screen hardcover night diary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Kalam:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#040812;
-  --surface:rgba(10,18,36,.84);
-  --surface-strong:rgba(12,21,40,.94);
-  --surface-hover:rgba(18,30,56,.92);
-  --paper-left:#0b1326;
-  --paper-right:#0c1529;
+  --paper-l:#0b1326;
+  --paper-r:#0c1529;
+  --paper-edge:#1c2947;
   --paper-line:rgba(155,184,255,.10);
-  --paper-margin:rgba(239,68,84,.26);
+  --paper-margin:rgba(239,68,84,.28);
   --line:rgba(155,184,255,.14);
   --line-strong:rgba(155,184,255,.26);
   --line-red:rgba(239,68,84,.48);
@@ -27,14 +25,11 @@
   --faint:#65789e;
   --red:#ef4454;
   --red-bright:#ff5e6c;
-  --blue:#2563eb;
   --blue-soft:#60a5fa;
   --orange:#ff7a33;
   --orange-ink:#ff9d4d;
   --orange-soft:rgba(255,122,48,.16);
-  --max:1060px;
   --ease:cubic-bezier(.22,1,.36,1);
-  --ease-flip:cubic-bezier(.26,.72,.24,1);
   --spring:cubic-bezier(.34,1.38,.64,1);
   --font-display:'Space Grotesk',system-ui,sans-serif;
   --font-sans:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
@@ -44,307 +39,482 @@
 }
 
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:104px;scrollbar-gutter:stable}
+html,body{height:100%}
 body{
   background:var(--bg);
   color:var(--text);
-  font:15.5px/1.7 var(--font-sans);
+  font:15.5px/1.6 var(--font-sans);
   -webkit-font-smoothing:antialiased;
   overflow-x:clip;
   position:relative;
-  min-height:100vh;
+  min-height:100dvh;
 }
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--orange-ink);outline-offset:3px;border-radius:10px}
-.wrap{width:min(var(--max),94%);margin:0 auto;position:relative;z-index:2}
-h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
-
-/* ===== Top Scroll Progress Hairline ===== */
-.progress-track{position:fixed;top:0;left:0;right:0;height:2px;z-index:60;pointer-events:none}
-.progress-bar{
-  height:100%;width:100%;transform-origin:left center;transform:scaleX(0);
-  background:linear-gradient(90deg,var(--blue-soft),var(--red),var(--orange-ink));
-}
-
-/* ===== Lightweight Hollow Hills Backdrop ===== */
-.space-bg{
-  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
-  contain:strict;
-  background:
-    radial-gradient(circle at 12% 10%,rgba(37,99,235,.20),transparent 42%),
-    radial-gradient(circle at 88% 82%,rgba(239,68,84,.14),transparent 44%),
-    radial-gradient(ellipse 85% 55% at 50% -10%,rgba(29,59,122,.26),transparent 70%),
-    linear-gradient(180deg,#030711 0%,#060f23 54%,#081227 80%,#040812 100%);
-}
-#starfield{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
-
-.moon-wrap{
-  position:absolute;top:9%;right:8%;
-  width:clamp(60px,7vw,92px);aspect-ratio:1;z-index:2;opacity:.68;pointer-events:none;
-}
-.moon-halo{
-  position:absolute;inset:-165%;border-radius:50%;
-  background:radial-gradient(circle,rgba(205,224,255,.16) 0%,rgba(120,165,245,.07) 28%,rgba(59,130,246,.03) 52%,transparent 74%);
-}
-.moon-disc{
-  position:relative;width:100%;height:100%;border-radius:50%;
-  background:
-    radial-gradient(circle at 34% 30%,rgba(124,144,182,.26) 0%,transparent 16%),
-    radial-gradient(circle at 64% 46%,rgba(116,136,174,.22) 0%,transparent 13%),
-    radial-gradient(circle at 68% 24%,#eef4ff 0%,#cddcf9 42%,#93add8 78%,#627dad 100%);
-  box-shadow:inset -10px -10px 20px rgba(10,18,40,.58),0 0 22px rgba(175,205,255,.20);
-}
-
-.mtn-layer{position:absolute;left:0;width:100%;pointer-events:none}
-.mtn-layer svg{display:block;width:100%;height:100%}
-.mtn-far{bottom:-14px;height:clamp(150px,28vh,260px);z-index:3;opacity:.82}
-.mtn-near{bottom:-10px;height:clamp(105px,18vh,175px);z-index:4}
-.horizon-mist{
-  position:absolute;left:0;right:0;bottom:0;height:clamp(100px,20vh,190px);z-index:5;
-  background:
-    radial-gradient(ellipse 46% 62% at 20% 78%,rgba(110,148,218,.11) 0%,transparent 72%),
-    radial-gradient(ellipse 42% 58% at 78% 82%,rgba(255,112,56,.065) 0%,transparent 72%),
-    linear-gradient(180deg,transparent 0%,rgba(4,8,18,.58) 65%,#040812 100%);
-}
-#fireflies{position:absolute;left:0;right:0;bottom:0;width:100%;height:34vh;display:block;z-index:6;pointer-events:none}
-
-main,footer{position:relative;z-index:2}
-
-/* ===== Floating Rounded Pill Navbar ===== */
-.nav-shell{position:fixed;top:18px;left:0;right:0;z-index:30;display:flex;justify-content:center;padding:0 16px;pointer-events:none}
-header.pill-nav{
-  pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:26px;
-  padding:7px 8px 7px 9px;border-radius:999px;background:rgba(8,14,29,.88);
-  border:1px solid var(--line);box-shadow:0 12px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06);
-  transition:border-color .25s,background .25s;animation:navDrop .65s var(--ease) both;
-}
-header.pill-nav.scrolled{background:rgba(6,11,22,.94);border-color:var(--line-strong)}
-@keyframes navDrop{from{opacity:0;transform:translate3d(0,-14px,0) scale(.97)}to{opacity:1;transform:none}}
-
-.brand{
-  display:inline-flex;align-items:center;gap:9px;padding:7px 15px 7px 12px;border-radius:999px;
-  background:rgba(255,255,255,.04);border:1px solid transparent;
-  font:600 .94rem var(--font-display);letter-spacing:-.01em;
-  transition:background .22s,border-color .22s,transform .3s var(--spring);
-}
-.brand:hover{background:rgba(239,68,84,.14);border-color:rgba(239,68,84,.36);transform:translateX(-2px)}
-.brand-dot,.tag .dot{
-  border-radius:50%;background:var(--red);box-shadow:0 0 8px rgba(239,68,84,.65);
-  animation:pulseDot 2.4s ease-in-out infinite;
-}
-.brand-dot{width:8px;height:8px}
-@keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
-
-.pill-nav nav{display:flex;align-items:center;gap:4px;font-size:.86rem;color:var(--muted)}
-.pill-nav nav a{padding:7px 14px;border-radius:999px;transition:color .2s,background .2s}
-.pill-nav nav a:hover,.pill-nav nav a.active{color:var(--text);background:rgba(148,179,255,.1)}
-.pill-nav nav a.cta{
-  color:#fff;background:var(--red);font-weight:500;box-shadow:0 4px 14px rgba(239,68,84,.28);
-  transition:background .2s,transform .28s var(--spring);
-}
-.pill-nav nav a.cta:hover{background:var(--red-bright);transform:translateY(-1px)}
-
-/* ===== Compact Header ===== */
-.hero{
-  padding:108px 0 28px;
-  display:flex;flex-direction:column;align-items:center;text-align:center;
-}
-.tag{
-  display:inline-flex;align-items:center;gap:9px;padding:6px 14px;border-radius:999px;margin-bottom:16px;
-  background:var(--surface);border:1px solid var(--line);
-  font:500 .72rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
-}
-.tag .dot{width:6px;height:6px;background:var(--orange-ink);box-shadow:0 0 8px rgba(255,157,77,.65)}
-.hero h1{
-  font-size:clamp(2.2rem,5.2vw,3.7rem);font-weight:700;letter-spacing:-.042em;line-height:1.05;
-  margin-bottom:10px;text-shadow:0 4px 20px rgba(4,8,18,.68);
-}
-.hero h1 .accent{color:var(--orange-ink);text-shadow:0 0 26px rgba(255,122,48,.28)}
-.subtitle{color:var(--muted);font-size:clamp(.93rem,1.6vw,1.03rem);max-width:520px;line-height:1.6}
-.hero-in{animation:riseIn .6s var(--ease) backwards;animation-delay:calc(var(--d,0)*80ms + 60ms)}
-@keyframes riseIn{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
 
 /* =====================================================================
-   Read-Only Hardcover Diary Frame + GPU-Optimized 3D Page Flip
+   Dreamy Blurred Hollow Hills Backdrop (Blurred ONCE on a static layer)
    ===================================================================== */
-.diary-section{padding:6px 0 28px}
+.bg-scene{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  overflow:hidden;
+  contain:strict;
+  background:#030711;
+}
+
+/* Static pre-blurred layer: zero re-blur during scroll or page flip */
+.bg-static-blur{
+  position:absolute;
+  inset:-28px;
+  background:
+    radial-gradient(circle at 14% 12%,rgba(37,99,235,.28),transparent 42%),
+    radial-gradient(circle at 86% 82%,rgba(239,68,84,.22),transparent 46%),
+    radial-gradient(ellipse 88% 58% at 50% -10%,rgba(29,59,122,.36),transparent 72%),
+    radial-gradient(ellipse 46% 36% at 84% 58%,rgba(255,157,77,.12),transparent 70%),
+    linear-gradient(180deg,#030711 0%,#061129 54%,#0a1630 82%,#040812 100%);
+  filter:blur(11px);
+  -webkit-filter:blur(11px);
+  transform:translateZ(0);
+  pointer-events:none;
+}
+
+.bg-moon{
+  position:absolute;
+  top:10%;
+  right:10%;
+  width:clamp(84px,11vw,140px);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(circle at 65% 28%,#f4f8ff 0%,#c7dafb 46%,#7f9ed3 82%,#4a669a 100%);
+  box-shadow:0 0 85px 28px rgba(155,195,255,.22);
+  opacity:.82;
+}
+
+.bg-mtn{
+  position:absolute;
+  left:0;
+  width:100%;
+  display:block;
+}
+.bg-mtn-far{bottom:20px;height:clamp(220px,38vh,380px);opacity:.92}
+.bg-mtn-near{bottom:0;height:clamp(155px,25vh,250px)}
+
+/* Soft distant amber cabin glow peeking over right ridge */
+.bg-house-glow{
+  position:absolute;
+  right:9%;
+  bottom:17%;
+  width:18px;
+  height:14px;
+  border-radius:4px;
+  background:#ffba66;
+  box-shadow:0 0 56px 24px rgba(255,154,68,.42),0 0 110px 42px rgba(239,68,84,.22);
+  opacity:.72;
+}
+
+/* Low-res bokeh star + firefly canvas (0.45x resolution upscaled by GPU) */
+#bokehCanvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  z-index:1;
+  pointer-events:none;
+}
+
+/* Quiet edge vignette so the crisp diary pops off the blurred night sky */
+.bg-vignette{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 78% 76% at 50% 48%,rgba(4,8,18,.12) 0%,rgba(2,5,13,.56) 100%),
+    linear-gradient(180deg,rgba(2,5,13,.30) 0%,transparent 16%,transparent 84%,rgba(2,5,13,.52) 100%);
+}
+
+/* =====================================================================
+   Full-Viewport Diary Stage (Zero Top Bar — Maximum Reading Space)
+   ===================================================================== */
+.desk{
+  position:relative;
+  z-index:2;
+  min-height:100dvh;
+  width:100%;
+  padding:clamp(12px,2vh,22px) clamp(12px,2.4vw,28px) clamp(12px,1.8vh,18px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(10px,1.5vh,14px);
+}
 
 .diary-stage{
-  position:relative;
+  width:min(1140px,100%);
   display:flex;
   align-items:center;
   justify-content:center;
-  gap:14px;
+  gap:clamp(10px,1.6vw,18px);
 }
 
+/* Side circular flip controls */
 .side-turn{
-  width:44px;height:44px;border-radius:50%;flex-shrink:0;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  flex-shrink:0;
   border:1px solid var(--line-strong);
-  background:rgba(8,14,29,.88);
-  color:var(--text);font-size:1.15rem;
-  display:grid;place-items:center;cursor:pointer;
-  box-shadow:0 10px 24px rgba(0,0,0,.42);
-  transition:border-color .2s,background .2s,transform .25s var(--spring),opacity .2s;
+  background:rgba(8,14,29,.82);
+  color:var(--text);
+  font-size:1.1rem;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  box-shadow:0 8px 22px rgba(0,0,0,.48);
+  transition:border-color .2s,background .2s,transform .24s var(--spring),opacity .2s;
 }
 .side-turn:hover:not(:disabled){
   border-color:var(--line-orange);
-  background:linear-gradient(135deg,rgba(239,68,84,.28),rgba(255,122,48,.24));
-  transform:scale(1.07);
+  background:linear-gradient(135deg,rgba(239,68,84,.32),rgba(255,122,48,.28));
+  transform:scale(1.08);
 }
-.side-turn:disabled{opacity:.28;cursor:not-allowed}
+.side-turn:active:not(:disabled){transform:scale(.95)}
+.side-turn:disabled{opacity:.24;cursor:not-allowed}
 
-/* Outer Hardcover Binding */
+/* ===== Outer Hardcover Leather-Styled Binding ===== */
 .diary-cover{
   position:relative;
   flex:1;
-  max-width:940px;
   min-width:0;
-  padding:14px 18px 18px;
-  border-radius:26px;
-  border:1px solid rgba(255,134,58,.24);
-  background:linear-gradient(180deg,#121d38 0%,#091124 45%,#060b18 100%);
+  max-width:1020px;
+  padding:20px 18px 16px;
+  border-radius:24px;
+  border:1px solid rgba(255,148,74,.26);
+  background:
+    linear-gradient(180deg,#16213c 0%,#0b1328 24%,#081022 76%,#050a16 100%);
   box-shadow:
-    0 26px 56px rgba(0,0,0,.62),
-    inset 0 1px 0 rgba(255,255,255,.08),
-    inset 0 -1px 0 rgba(239,68,84,.20);
+    0 30px 68px rgba(0,0,0,.72),
+    0 8px 20px rgba(0,0,0,.45),
+    inset 0 1px 0 rgba(255,255,255,.10),
+    inset 0 -2px 0 rgba(239,68,84,.24);
 }
 
-/* Crimson-Orange Ribbon Bookmark */
+/* Inner saddle-stitch seam on the hardcover board */
+.diary-cover::before{
+  content:"";
+  position:absolute;
+  inset:6px;
+  border-radius:19px;
+  border:1px dashed rgba(255,157,77,.16);
+  pointer-events:none;
+}
+
+/* Subtle embossed brass/amber title stamped right into the top cover rim */
+.cover-emboss{
+  position:absolute;
+  top:5px;
+  left:50%;
+  transform:translateX(-50%);
+  font:600 .58rem var(--font-mono);
+  letter-spacing:.26em;
+  text-transform:uppercase;
+  color:rgba(255,179,107,.48);
+  white-space:nowrap;
+  pointer-events:none;
+  user-select:none;
+  z-index:4;
+}
+
+/* Subtle warm-copper corner protectors */
+.cover-corner{
+  position:absolute;
+  width:20px;
+  height:20px;
+  pointer-events:none;
+  z-index:4;
+  border:2px solid rgba(255,157,77,.32);
+}
+.cover-corner.tl{top:-1px;left:-1px;border-right:none;border-bottom:none;border-radius:24px 0 0 0}
+.cover-corner.tr{top:-1px;right:-1px;border-left:none;border-bottom:none;border-radius:0 24px 0 0}
+.cover-corner.bl{bottom:-1px;left:-1px;border-right:none;border-top:none;border-radius:0 0 0 24px}
+.cover-corner.br{bottom:-1px;right:-1px;border-left:none;border-top:none;border-radius:0 0 24px 0}
+
+/* Subtle leather clasp strap stub peeking off right edge */
+.cover-clasp{
+  position:absolute;
+  right:-11px;
+  top:50%;
+  transform:translateY(-50%);
+  width:18px;
+  height:48px;
+  border-radius:0 10px 10px 0;
+  border:1px solid rgba(255,157,77,.34);
+  border-left:none;
+  background:linear-gradient(90deg,#0f1930 0%,#1d2846 65%,#111c36 100%);
+  box-shadow:4px 0 12px rgba(0,0,0,.45);
+  pointer-events:none;
+  z-index:1;
+}
+.cover-clasp::after{
+  content:"";
+  position:absolute;
+  right:5px;
+  top:50%;
+  transform:translateY(-50%);
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#ffb36b,#c85d24);
+  box-shadow:0 0 6px rgba(255,157,77,.5);
+}
+
+/* Woven crimson-orange satin ribbon bookmark */
 .diary-ribbon{
   position:absolute;
-  top:-9px;right:62px;
-  width:20px;height:36px;
+  top:-8px;
+  right:62px;
+  width:20px;
+  height:40px;
   border-radius:3px 3px 0 0;
-  background:linear-gradient(180deg,#ff7a33 0%,#ef4454 68%,#b82438 100%);
+  background:linear-gradient(180deg,#ff8c42 0%,#ef4454 64%,#a71f33 100%);
   clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);
-  z-index:12;pointer-events:none;
-  box-shadow:0 4px 10px rgba(0,0,0,.45);
+  box-shadow:0 5px 12px rgba(0,0,0,.5);
+  z-index:12;
+  pointer-events:none;
 }
 
-/* Stacked Paper Edges & Perspective Shell */
-.book-shell{position:relative;padding:0 7px;border-radius:16px}
+/* ===== Paper Block & Realistic Multi-Sheet Stacked Edges ===== */
+.book-shell{
+  position:relative;
+  padding:0 10px 5px;
+  border-radius:14px;
+}
 .paper-stack{
-  position:absolute;top:6px;bottom:6px;width:9px;
-  pointer-events:none;z-index:1;
+  position:absolute;
+  top:5px;
+  bottom:8px;
+  width:11px;
+  pointer-events:none;
+  z-index:1;
 }
 .paper-stack.left{
-  left:0;border-radius:8px 0 0 8px;
-  background:repeating-linear-gradient(90deg,#18233d 0,#18233d 1px,#0d1528 1px,#0d1528 3px);
-  border-left:1px solid rgba(155,184,255,.16);
+  left:0;
+  border-radius:7px 0 0 7px;
+  background:repeating-linear-gradient(90deg,#1e2a47 0,#1e2a47 1px,#0d1527 1px,#0d1527 3px);
+  border-left:1px solid rgba(255,214,178,.14);
 }
 .paper-stack.right{
-  right:0;border-radius:0 8px 8px 0;
-  background:repeating-linear-gradient(90deg,#0d1528 0,#0d1528 2px,#18233d 2px,#18233d 3px);
-  border-right:1px solid rgba(155,184,255,.16);
+  right:0;
+  border-radius:0 7px 7px 0;
+  background:repeating-linear-gradient(90deg,#0d1527 0,#0d1527 2px,#1e2a47 2px,#1e2a47 3px);
+  border-right:1px solid rgba(255,214,178,.14);
+}
+.paper-stack-bottom{
+  position:absolute;
+  left:9px;
+  right:9px;
+  bottom:0;
+  height:6px;
+  border-radius:0 0 8px 8px;
+  background:repeating-linear-gradient(180deg,#0b1325 0,#0b1325 1px,#1a2540 1px,#1a2540 2px);
+  border-bottom:1px solid rgba(255,214,178,.10);
+  pointer-events:none;
+  z-index:1;
 }
 
+/* ===== Open Two-Page Spread (Sized generously to fit 100dvh) ===== */
 .diary-pages{
   position:relative;
   display:grid;
   grid-template-columns:1fr 1fr;
-  height:540px;
-  border-radius:14px;
-  background:#060c1a;
-  perspective:2000px;
+  height:clamp(460px,calc(100dvh - 122px),700px);
+  border-radius:12px;
+  background:#050b18;
+  perspective:2200px;
   border:1px solid rgba(155,184,255,.14);
   z-index:2;
 }
 
-/* Center Book Spine & Stitched Binding */
+/* Center spine gutter crease + 4 stitched binding threads */
 .book-spine{
-  position:absolute;top:0;bottom:0;left:50%;width:28px;
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:50%;
+  width:38px;
   transform:translateX(-50%);
-  background:linear-gradient(90deg,transparent 0%,rgba(2,5,13,.62) 45%,rgba(2,5,13,.82) 50%,rgba(2,5,13,.62) 55%,transparent 100%);
-  pointer-events:none;z-index:6;
+  background:linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(2,5,13,.22) 28%,
+    rgba(2,5,13,.70) 47%,
+    rgba(0,0,0,.88) 50%,
+    rgba(2,5,13,.70) 53%,
+    rgba(2,5,13,.22) 72%,
+    transparent 100%
+  );
+  pointer-events:none;
+  z-index:6;
 }
 .spine-stitch{
-  position:absolute;left:50%;transform:translateX(-50%);
-  width:2px;height:28px;border-radius:2px;
-  background:linear-gradient(180deg,rgba(239,68,84,.58),rgba(255,157,77,.42));
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  width:2.5px;
+  height:24px;
+  border-radius:2px;
+  background:linear-gradient(180deg,rgba(239,68,84,.68),rgba(255,157,77,.52));
 }
-.spine-stitch.s1{top:18%}
-.spine-stitch.s2{top:48%}
-.spine-stitch.s3{top:78%}
+.spine-stitch.s1{top:14%}
+.spine-stitch.s2{top:38%}
+.spine-stitch.s3{top:62%}
+.spine-stitch.s4{top:84%}
 
 /* Static Read-Only Notebook Pages */
 .diary-page{
   position:relative;
-  min-width:0;min-height:0;height:100%;
-  display:flex;flex-direction:column;overflow:hidden;
-  padding:22px 26px 22px 50px;
-  background-color:var(--paper-left);
+  min-width:0;
+  min-height:0;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  padding:22px 28px 16px 52px;
+  background-color:var(--paper-l);
+  contain:layout style paint;
   z-index:2;
 }
 .diary-page.page-left{
-  border-radius:13px 0 0 13px;
-  background-image:linear-gradient(90deg,#091021 0%,#0b1427 84%,#070e1d 100%);
-  border-right:1px solid rgba(155,184,255,.08);
+  border-radius:11px 0 0 11px;
+  /* Natural open-book page arch shading: bright mid-page, tucked gently into spine */
+  background-image:linear-gradient(90deg,#091021 0%,#0d172e 42%,#0c1529 82%,#060c19 100%);
+  border-right:1px solid rgba(155,184,255,.07);
 }
 .diary-page.page-right{
-  border-radius:0 13px 13px 0;
-  background-image:linear-gradient(270deg,#091021 0%,#0c152a 84%,#070e1d 100%);
-}
-/* Vertical Crimson Margin Line */
-.diary-page::before,.flip-face::before{
-  content:"";position:absolute;top:0;bottom:0;left:34px;width:1px;
-  background:var(--paper-margin);pointer-events:none;
+  border-radius:0 11px 11px 0;
+  background-color:var(--paper-r);
+  background-image:linear-gradient(270deg,#091021 0%,#0d172e 42%,#0c1529 82%,#060c19 100%);
 }
 
-/* Page Meta Header */
+/* Classic double-line vertical crimson margin */
+.diary-page::before,.flip-face::before{
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:35px;
+  width:3px;
+  border-left:1px solid var(--paper-margin);
+  border-right:1px solid rgba(239,68,84,.12);
+  pointer-events:none;
+}
+
+/* Dynamic cast shadow overlay on static pages (pure opacity animation during flips) */
+.page-cast{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:0;
+  z-index:5;
+}
+.page-cast.left{
+  background:linear-gradient(270deg,rgba(1,3,10,.88) 0%,rgba(2,5,13,.42) 48%,rgba(2,5,13,.08) 100%);
+}
+.page-cast.right{
+  background:linear-gradient(90deg,rgba(1,3,10,.88) 0%,rgba(2,5,13,.42) 48%,rgba(2,5,13,.08) 100%);
+}
+
+/* Page Meta Header (Date stamp + Ink tag) */
 .page-head{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding-bottom:10px;margin-bottom:10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding-bottom:8px;
+  margin-bottom:8px;
   border-bottom:1px solid rgba(155,184,255,.14);
   flex-shrink:0;
 }
-.page-meta-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
 .page-date{
-  font:500 .72rem var(--font-mono);color:var(--muted);letter-spacing:.04em;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font:500 .73rem var(--font-mono);
+  color:var(--muted);
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
 }
 .page-tag{
-  font:600 .62rem var(--font-mono);letter-spacing:.08em;text-transform:uppercase;
-  padding:2px 9px;border-radius:999px;border:1px solid var(--line-orange);
-  background:rgba(255,122,48,.14);color:#ffb36b;white-space:nowrap;
+  font:600 .62rem var(--font-mono);
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  padding:2px 9px;
+  border-radius:999px;
+  border:1px solid var(--line-orange);
+  background:rgba(255,122,48,.14);
+  color:#ffb36b;
+  white-space:nowrap;
 }
 .page-tag[data-tag="Lore"],
 .page-tag[data-tag="Bug"]{
-  border-color:var(--line-red);background:rgba(239,68,84,.16);color:#ff9ba4;
+  border-color:var(--line-red);
+  background:rgba(239,68,84,.16);
+  color:#ff9ba4;
 }
 .page-tag[data-tag="Idea"],
 .page-tag[data-tag="Code"]{
-  border-color:rgba(96,165,250,.36);background:rgba(37,99,235,.16);color:#93c5fd;
+  border-color:rgba(96,165,250,.36);
+  background:rgba(37,99,235,.16);
+  color:#93c5fd;
 }
 .page-tag:empty{display:none}
-.page-no{
-  font:500 .68rem var(--font-mono);color:var(--faint);letter-spacing:.08em;white-space:nowrap;
-}
 
-/* Page Title */
+/* Entry Title */
 .page-title,.flip-title{
-  font:700 1.24rem var(--font-display);
+  font:700 1.28rem var(--font-display);
   letter-spacing:-.025em;
   color:var(--text);
   margin-bottom:8px;
   padding:2px 0 6px;
-  border-bottom:1px dashed rgba(255,157,77,.20);
+  border-bottom:1px dashed rgba(255,157,77,.24);
   flex-shrink:0;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
 }
 .page-title:empty,.flip-title:empty{border-bottom-color:transparent;min-height:28px}
 
-/* Bold Readable Orange Handwritten Body */
-.page-body,.flip-body{
+/* Scroll container (ZERO background-attachment: local — silky native GPU scroll) */
+.page-body{
   flex:1;
   min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  background:transparent;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(255,157,77,.42) transparent;
+}
+.page-body::-webkit-scrollbar{width:4px}
+.page-body::-webkit-scrollbar-thumb{background:rgba(255,157,77,.42);border-radius:99px}
+
+/* Inner flow wrapper carries the ruled lines (moves natively with text — zero repaint!) */
+.page-lines,.flip-lines{
+  min-height:100%;
+  padding:1px 8px 18px 0;
   font-family:var(--font-hand);
   font-weight:700;
   font-size:16.5px;
   line-height:var(--rule-h);
   letter-spacing:.012em;
   color:var(--orange-ink);
-  padding:1px 6px 14px 0;
   background-image:repeating-linear-gradient(
     to bottom,
     transparent 0,
@@ -352,76 +522,110 @@ header.pill-nav.scrolled{background:rgba(6,11,22,.94);border-color:var(--line-st
     var(--paper-line) calc(var(--rule-h) - 1px),
     var(--paper-line) var(--rule-h)
   );
-  background-attachment:local;
   word-wrap:break-word;
   overflow-wrap:break-word;
 }
-.page-body{
-  overflow-y:auto;
-  overscroll-behavior:contain;
-  scrollbar-width:thin;
-  scrollbar-color:rgba(255,157,77,.42) transparent;
+.flip-body{
+  flex:1;
+  min-height:0;
+  overflow:hidden;
 }
-.page-body::-webkit-scrollbar{width:4px}
-.page-body::-webkit-scrollbar-thumb{background:rgba(255,157,77,.42);border-radius:99px}
-.flip-body{overflow:hidden}
 
-/* Subtle empty-slot note if total entries are odd on desktop */
+.entry-end{
+  display:block;
+  margin-top:8px;
+  font:400 .78rem var(--font-mono);
+  color:rgba(255,157,77,.46);
+  letter-spacing:.22em;
+  user-select:none;
+}
+
 .blank-note{
-  color:rgba(149,168,205,.38);
-  font-weight:400;
-  font-family:var(--font-mono);
-  font-size:.76rem;
-  letter-spacing:.08em;
+  display:block;
+  padding-top:34px;
+  color:rgba(149,168,205,.36);
+  font:500 .75rem var(--font-mono);
+  letter-spacing:.1em;
   text-transform:uppercase;
 }
 
-/* ===== Theme-Matched Highlights (rendered from [[o:...]], [[r:...]], [[b:...]]) ===== */
-.page-body mark,.flip-body mark{
+/* Classic centered bottom page folio (like a real notebook) */
+.page-foot{
+  padding-top:8px;
+  text-align:center;
+  font:500 .68rem var(--font-mono);
+  color:rgba(149,168,205,.52);
+  letter-spacing:.14em;
+  flex-shrink:0;
+  user-select:none;
+}
+.page-foot:empty{min-height:22px}
+
+/* ===== Theme-Matched Highlights (lightweight border-bottom instead of inset box-shadow) ===== */
+.page-lines mark,.flip-lines mark{
   font:inherit;
-  border-radius:5px;
+  border-radius:4px;
   padding:0 5px;
   margin:0 -1px;
   -webkit-box-decoration-break:clone;
   box-decoration-break:clone;
 }
 mark.hl-orange{
-  background:rgba(255,118,40,.24);
+  background:rgba(255,118,40,.22);
   color:#ffe3c2;
-  box-shadow:inset 0 -2px 0 rgba(255,154,68,.78);
+  border-bottom:2px solid rgba(255,154,68,.78);
 }
 mark.hl-red{
-  background:rgba(239,68,84,.27);
+  background:rgba(239,68,84,.25);
   color:#ffd5dc;
-  box-shadow:inset 0 -2px 0 rgba(239,68,84,.82);
+  border-bottom:2px solid rgba(239,68,84,.82);
 }
 mark.hl-blue{
-  background:rgba(59,130,246,.25);
+  background:rgba(59,130,246,.23);
   color:#dbeafe;
-  box-shadow:inset 0 -2px 0 rgba(96,165,250,.82);
+  border-bottom:2px solid rgba(96,165,250,.82);
 }
 
-/* Clickable Corner Curls */
+/* Tactile hoverable page-curl corners */
 .corner-turn{
-  position:absolute;bottom:0;width:42px;height:42px;
-  border:none;background:transparent;cursor:pointer;z-index:7;padding:0;
-  transition:opacity .18s,filter .18s;
+  position:absolute;
+  bottom:0;
+  width:46px;
+  height:46px;
+  border:none;
+  background:transparent;
+  cursor:pointer;
+  z-index:7;
+  padding:0;
+  transform-origin:bottom center;
+  transition:transform .24s var(--spring),opacity .18s;
 }
 .corner-turn.prev{
-  left:0;border-radius:0 0 0 13px;
-  background:linear-gradient(45deg,rgba(255,157,77,.20) 0%,rgba(239,68,84,.12) 38%,transparent 54%);
+  left:0;
+  border-radius:0 0 0 11px;
+  background:linear-gradient(45deg,rgba(255,157,77,.28) 0%,rgba(239,68,84,.16) 36%,rgba(255,255,255,.04) 44%,transparent 52%);
 }
 .corner-turn.next{
-  right:0;border-radius:0 0 13px 0;
-  background:linear-gradient(315deg,rgba(255,157,77,.20) 0%,rgba(239,68,84,.12) 38%,transparent 54%);
+  right:0;
+  border-radius:0 0 11px 0;
+  background:linear-gradient(315deg,rgba(255,157,77,.28) 0%,rgba(239,68,84,.16) 36%,rgba(255,255,255,.04) 44%,transparent 52%);
 }
-.corner-turn:hover:not(:disabled){filter:brightness(1.4)}
-.corner-turn:disabled{opacity:.14;cursor:default}
+.corner-turn:hover:not(:disabled){
+  transform:scale(1.22);
+}
+.corner-turn.prev:hover:not(:disabled){transform-origin:bottom left}
+.corner-turn.next:hover:not(:disabled){transform-origin:bottom right}
+.corner-turn:disabled{opacity:.10;cursor:default}
 
-/* ===== Reusable Single GPU 3D Flip Leaf (Transform + Opacity ONLY) ===== */
+/* =====================================================================
+   Single Reusable GPU 3D Flip Leaf (WAAPI-Synced Rotation + Lighting)
+   ===================================================================== */
 .flip-leaf{
   position:absolute;
-  top:0;bottom:0;left:50%;width:50%;
+  top:0;
+  bottom:0;
+  left:50%;
+  width:50%;
   transform-origin:left center;
   transform-style:preserve-3d;
   -webkit-transform-style:preserve-3d;
@@ -430,328 +634,344 @@ mark.hl-blue{
   z-index:10;
 }
 .flip-leaf.active{display:block}
+
 .flip-face{
-  position:absolute;inset:0;
-  display:flex;flex-direction:column;overflow:hidden;
-  padding:22px 26px 22px 50px;
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  padding:22px 28px 16px 52px;
   backface-visibility:hidden;
   -webkit-backface-visibility:hidden;
   background-color:#0b1427;
 }
 .flip-front{
-  border-radius:0 13px 13px 0;
-  background-image:linear-gradient(270deg,#091021 0%,#0c152a 84%,#070e1d 100%);
+  border-radius:0 11px 11px 0;
+  background-image:linear-gradient(270deg,#091021 0%,#0d172e 42%,#0c1529 82%,#060c19 100%);
   border-left:1px solid rgba(155,184,255,.12);
+  border-right:1px solid rgba(255,222,190,.16);
 }
 .flip-back{
-  border-radius:13px 0 0 13px;
-  background-image:linear-gradient(90deg,#091021 0%,#0b1427 84%,#070e1d 100%);
+  border-radius:11px 0 0 11px;
+  background-image:linear-gradient(90deg,#091021 0%,#0d172e 42%,#0c1529 82%,#060c19 100%);
   border-right:1px solid rgba(155,184,255,.12);
+  border-left:1px solid rgba(255,222,190,.16);
   transform:rotateY(180deg);
 }
 
-.flip-shade{
-  position:absolute;inset:0;pointer-events:none;opacity:0;
-  background:linear-gradient(90deg,rgba(2,5,13,.74) 0%,rgba(2,5,13,.22) 55%,rgba(255,157,77,.05) 100%);
+/* Synchronized opacity-only shading & moonlight sheen sweeps */
+.flip-shade,.flip-sheen{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:0;
+}
+.flip-front .flip-shade{
+  background:linear-gradient(90deg,rgba(1,3,10,.64) 0%,rgba(2,5,13,.38) 54%,rgba(2,5,13,.76) 100%);
 }
 .flip-back .flip-shade{
-  background:linear-gradient(270deg,rgba(2,5,13,.74) 0%,rgba(2,5,13,.22) 55%,rgba(255,157,77,.05) 100%);
+  background:linear-gradient(270deg,rgba(1,3,10,.64) 0%,rgba(2,5,13,.38) 54%,rgba(2,5,13,.76) 100%);
 }
-.flip-leaf.turning-next .flip-front .flip-shade{animation:shadeDarken .48s var(--ease-flip) both}
-.flip-leaf.turning-next .flip-back .flip-shade{animation:shadeLighten .48s var(--ease-flip) both}
-.flip-leaf.turning-prev .flip-back .flip-shade{animation:shadeDarken .48s var(--ease-flip) both}
-.flip-leaf.turning-prev .flip-front .flip-shade{animation:shadeLighten .48s var(--ease-flip) both}
-@keyframes shadeDarken{0%{opacity:0}52%{opacity:.52}100%{opacity:.58}}
-@keyframes shadeLighten{0%{opacity:.58}48%{opacity:.46}100%{opacity:0}}
+.flip-front .flip-sheen{
+  background:linear-gradient(90deg,transparent 8%,rgba(205,226,255,.10) 42%,rgba(255,202,148,.16) 58%,transparent 86%);
+}
+.flip-back .flip-sheen{
+  background:linear-gradient(270deg,transparent 8%,rgba(205,226,255,.10) 42%,rgba(255,202,148,.16) 58%,transparent 86%);
+}
 
-/* ===== Diary Bottom Nav Bar with Spread Jump Dots ===== */
-.diary-nav{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  margin-top:18px;padding:0 4px;
+/* =====================================================================
+   Ultra-Compact Bottom Dock (Nav links + Dots + Folio + Flip buttons)
+   ===================================================================== */
+.diary-dock{
+  width:min(1020px,100%);
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:12px;
+  padding:2px 4px 0;
 }
-.nav-center{
-  display:flex;flex-direction:column;align-items:center;gap:6px;
+
+.dock-left{justify-self:start}
+.dock-right{justify-self:end}
+.dock-center{
+  justify-self:center;
+  display:flex;
+  align-items:center;
+  gap:12px;
 }
-.spread-dots{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center}
+
+.dock-link{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:7px 14px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:rgba(8,14,29,.76);
+  font:500 .75rem var(--font-mono);
+  color:var(--muted);
+  transition:color .18s,border-color .18s,background .18s,transform .22s var(--spring);
+}
+.dock-link:hover{
+  color:var(--text);
+  border-color:var(--line-red);
+  background:rgba(239,68,84,.14);
+  transform:translateY(-1px);
+}
+
+.dock-flip-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  border:1px solid var(--line-strong);
+  background:rgba(8,14,29,.82);
+  color:var(--text);
+  font-size:.9rem;
+  cursor:pointer;
+  transition:border-color .18s,background .18s,opacity .18s;
+}
+.dock-flip-btn:hover:not(:disabled){
+  border-color:var(--line-orange);
+  background:var(--orange-soft);
+}
+.dock-flip-btn:disabled{opacity:.28;cursor:not-allowed}
+
+.dock-mid-info{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+}
+.spread-dots{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  justify-content:center;
+}
 .spread-dot{
-  width:7px;height:7px;border-radius:99px;border:none;padding:0;
-  background:rgba(155,184,255,.28);cursor:pointer;
-  transition:width .24s var(--ease),background .18s;
+  width:7px;
+  height:7px;
+  border-radius:99px;
+  border:none;
+  padding:0;
+  background:rgba(155,184,255,.30);
+  cursor:pointer;
+  transition:width .22s var(--ease),background .18s;
 }
 .spread-dot:hover{background:rgba(255,157,77,.65)}
 .spread-dot.active{
-  width:22px;background:var(--orange-ink);
+  width:20px;
+  background:var(--orange-ink);
   box-shadow:0 0 8px rgba(255,157,77,.55);
 }
-.page-status{font:500 .78rem var(--font-mono);color:var(--muted);letter-spacing:.04em}
+.page-status{
+  font:500 .7rem var(--font-mono);
+  color:var(--muted);
+  letter-spacing:.06em;
+  white-space:nowrap;
+}
 .page-status strong{color:var(--orange-ink)}
-.nav-hint{font:400 .68rem var(--font-mono);color:var(--faint)}
 
-.mini-nav-btn{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:8px 16px;border-radius:999px;
-  border:1px solid var(--line-strong);background:var(--surface);
-  font:500 .78rem var(--font-mono);color:var(--text);cursor:pointer;
-  transition:border-color .18s,background .18s,transform .22s var(--spring);
-}
-.mini-nav-btn:hover:not(:disabled){
-  border-color:var(--line-orange);background:var(--orange-soft);transform:translateY(-1px);
-}
-.mini-nav-btn:disabled{opacity:.32;cursor:not-allowed}
-
-/* ===== Bottom Page Actions ===== */
-.closing-actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:28px 0 64px}
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  padding:13px 26px;border-radius:999px;font-weight:500;font-size:.93rem;
-  border:1px solid var(--line-strong);background:var(--surface);color:var(--text);
-  cursor:pointer;position:relative;overflow:hidden;
-  transition:border-color .22s,background .22s,transform .3s var(--spring);
-}
-.btn:hover{border-color:var(--line-red);background:var(--surface-hover);transform:translateY(-2px)}
-.btn.primary{
-  background:linear-gradient(135deg,var(--red-bright),#d4263b);border-color:transparent;
-  color:#fff;font-weight:600;box-shadow:0 10px 24px rgba(239,68,84,.30);
-}
-.btn.primary::after{
-  content:"";position:absolute;top:0;left:0;width:55%;height:100%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);
-  transform:translateX(-160%) skewX(-20deg);transition:transform .6s var(--ease);
-}
-.btn.primary:hover::after{transform:translateX(260%) skewX(-20deg)}
-
-/* ===== Footer ===== */
-footer{padding:26px 0 42px;color:var(--faint);font:400 .78rem var(--font-mono);border-top:1px solid rgba(155,184,255,.08)}
-footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-footer .heart{color:var(--red-bright)}
-footer a{transition:color .2s}
-footer a:hover{color:var(--red-bright)}
-
-/* ===== Responsive: Single-Page Diary Mode on Tablet/Mobile ===== */
+/* ===== Responsive: Single-Page Pocket Diary on Tablet/Mobile ===== */
 @media(max-width:860px){
-  .side-turn{display:none}
-  .diary-cover{padding:11px 12px 14px;border-radius:22px}
-  .diary-ribbon{right:34px;width:16px;height:30px}
+  .side-turn,.cover-clasp{display:none}
+  .diary-cover{
+    padding:18px 11px 13px;
+    border-radius:20px;
+  }
+  .diary-cover::before{inset:5px;border-radius:16px}
+  .cover-corner.tl{border-radius:20px 0 0 0}
+  .cover-corner.tr{border-radius:0 20px 0 0}
+  .cover-corner.bl{border-radius:0 0 0 20px}
+  .cover-corner.br{border-radius:0 0 20px 0}
+  .diary-ribbon{right:32px;width:16px;height:32px}
   .paper-stack.left,.book-spine,.diary-page.page-right{display:none}
-  .book-shell{padding:0 5px 0 0}
-  .diary-pages{grid-template-columns:1fr;height:490px;border-radius:12px}
+  .book-shell{padding:0 6px 5px 0}
+  .paper-stack-bottom{left:3px;right:6px}
+  .diary-pages{
+    grid-template-columns:1fr;
+    height:clamp(430px,calc(100dvh - 148px),640px);
+    border-radius:11px;
+  }
   .diary-page.page-left{
-    border-radius:11px;border-right:none;
-    padding:18px 18px 20px 42px;
+    border-radius:10px;
+    border-right:none;
+    padding:18px 18px 14px 44px;
   }
   .diary-page::before,.flip-face::before{left:28px}
   .flip-leaf{left:0;width:100%}
-  .flip-front{border-radius:11px;border-left:none}
-  .flip-face{padding:18px 18px 20px 42px}
+  .flip-front{border-radius:10px;border-left:none}
+  .flip-face{padding:18px 18px 14px 44px}
   .flip-back{display:none}
-  .corner-turn.next{border-radius:0 0 11px 0}
-  .corner-turn.prev{border-radius:0 0 0 11px}
-  .page-body,.flip-body{font-size:15.5px}
-  .nav-hint{display:none}
+  .corner-turn.next{border-radius:0 0 10px 0}
+  .corner-turn.prev{border-radius:0 0 0 10px}
+  .page-lines,.flip-lines{font-size:15.5px}
+
+  .diary-dock{
+    grid-template-columns:1fr 1fr;
+    row-gap:10px;
+  }
+  .dock-center{
+    grid-column:1 / -1;
+    order:-1;
+  }
+  .dock-left{justify-self:start}
+  .dock-right{justify-self:end}
 }
 
-@media(max-width:600px){
-  header.pill-nav{gap:10px;width:100%;max-width:440px}
-  .pill-nav nav a.hide-sm{display:none}
-  .moon-wrap{top:9%;right:6%;width:52px;opacity:.55}
-  .hero{padding:94px 0 20px}
-  .diary-pages{height:460px}
+@media(max-width:480px){
+  .desk{padding:10px 8px 12px}
+  .diary-pages{height:clamp(400px,calc(100dvh - 140px),580px)}
+  .cover-emboss{font-size:.54rem;letter-spacing:.2em}
+  .dock-link{padding:6px 12px;font-size:.72rem}
 }
 
 @media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
 </head>
 <body>
 
-<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
-
-<!-- Subtle Hollow Hills Backdrop -->
-<div class="space-bg" id="spaceBg" aria-hidden="true">
-  <canvas id="starfield"></canvas>
-
-  <div class="moon-wrap">
-    <div class="moon-halo"></div>
-    <div class="moon-disc"></div>
-  </div>
-
-  <div class="mtn-layer mtn-far">
-    <svg viewBox="0 0 1440 280" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="ddFarFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#101f3d"/>
-          <stop offset="60%" stop-color="#081124"/>
-          <stop offset="100%" stop-color="#040812"/>
-        </linearGradient>
-      </defs>
-      <path d="M0,158 L110,104 L218,142 L344,68 L468,136 L588,108 L712,172 L836,192 L958,134 L1086,90 L1212,148 L1338,102 L1440,138 L1440,280 L0,280 Z" fill="url(#ddFarFill)"/>
-      <path d="M0,158 L110,104 L218,142 L344,68 L468,136 L588,108 L712,172 L836,192 L958,134 L1086,90 L1212,148 L1338,102 L1440,138" fill="none" stroke="rgba(165,198,255,0.10)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+<!-- Dreamy Blurred Hollow Hills Night Background (Single static blur + 0.45x bokeh canvas) -->
+<div class="bg-scene" aria-hidden="true">
+  <div class="bg-static-blur">
+    <div class="bg-moon"></div>
+    <svg class="bg-mtn bg-mtn-far" viewBox="0 0 1440 300" preserveAspectRatio="none">
+      <path d="M0,170 L108,112 L222,150 L356,72 L486,144 L610,114 L732,184 L856,204 L980,140 L1106,92 L1234,152 L1352,108 L1440,142 L1440,300 L0,300 Z" fill="#0d1c3a"/>
+    </svg>
+    <div class="bg-house-glow"></div>
+    <svg class="bg-mtn bg-mtn-near" viewBox="0 0 1440 210" preserveAspectRatio="none">
+      <path d="M0,118 Q190,68 380,126 T780,152 T1160,104 T1440,98 L1440,210 L0,210 Z" fill="#060d1e"/>
     </svg>
   </div>
-
-  <div class="mtn-layer mtn-near">
-    <svg viewBox="0 0 1440 190" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="ddNearFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#070e1f"/>
-          <stop offset="58%" stop-color="#040813"/>
-          <stop offset="100%" stop-color="#040812"/>
-        </linearGradient>
-      </defs>
-      <path d="M0,108 Q185,62 360,118 T760,144 T1140,102 T1440,94 L1440,190 L0,190 Z" fill="url(#ddNearFill)"/>
-      <path d="M0,108 Q185,62 360,118 T760,144 T1140,102 T1440,94" fill="none" stroke="rgba(255,112,56,0.08)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-    </svg>
-  </div>
-
-  <div class="horizon-mist"></div>
-  <canvas id="fireflies"></canvas>
+  <canvas id="bokehCanvas"></canvas>
+  <div class="bg-vignette"></div>
 </div>
 
-<!-- Floating Rounded Pill Navbar -->
-<div class="nav-shell">
-  <header class="pill-nav" id="pillNav">
-    <a href="hollowhills.html" class="brand" aria-label="Back to Hollow Hills">
-      <span class="brand-dot" aria-hidden="true"></span>
-      <span>← Hollow Hills</span>
-    </a>
-    <nav aria-label="Page sections">
-      <a href="#diary" class="hide-sm active">Diary</a>
-      <a href="frameshh.html" class="hide-sm">Frames</a>
-      <a href="index.html#contact" class="cta">Contact</a>
-    </nav>
-  </header>
-</div>
+<!-- Full-Viewport Hardcover Diary (No Top Bar) -->
+<main class="desk" aria-label="Hollow Hills dev diary">
 
-<!-- Compact Header -->
-<header class="hero wrap" id="top">
-  <div class="tag hero-in" style="--d:0">
-    <span class="dot"></span> HOLLOW HILLS / DEV JOURNAL
-  </div>
-  <h1 class="hero-in" style="--d:1">
-    Dear <span class="accent">Diary.</span>
-  </h1>
-  <p class="subtitle hero-in" style="--d:2">
-    Late-night build logs, lore notes and lessons from building Hollow Hills. Flip through the pages left or right.
-  </p>
-</header>
+  <div class="diary-stage">
+    <button type="button" class="side-turn" id="sidePrev" aria-label="Previous pages" title="Previous (←)">←</button>
 
-<main class="wrap">
-  <section id="diary" class="diary-section" aria-label="Hollow Hills dev diary">
+    <div class="diary-cover">
+      <span class="cover-emboss" aria-hidden="true">Hollow Hills · Dear Diary</span>
+      <span class="cover-corner tl" aria-hidden="true"></span>
+      <span class="cover-corner tr" aria-hidden="true"></span>
+      <span class="cover-corner bl" aria-hidden="true"></span>
+      <span class="cover-corner br" aria-hidden="true"></span>
+      <span class="cover-clasp" aria-hidden="true"></span>
+      <div class="diary-ribbon" aria-hidden="true"></div>
 
-    <div class="diary-stage">
-      <button type="button" class="side-turn" id="sidePrev" aria-label="Previous pages" title="Previous (←)">←</button>
+      <div class="book-shell">
+        <div class="paper-stack left" aria-hidden="true"></div>
+        <div class="paper-stack right" aria-hidden="true"></div>
+        <div class="paper-stack-bottom" aria-hidden="true"></div>
 
-      <div class="diary-cover">
-        <div class="diary-ribbon" aria-hidden="true"></div>
+        <div class="diary-pages" id="diaryPages">
 
-        <div class="book-shell">
-          <div class="paper-stack left" aria-hidden="true"></div>
-          <div class="paper-stack right" aria-hidden="true"></div>
-
-          <div class="diary-pages" id="diaryPages">
-
-            <!-- Left Read-Only Page -->
-            <article class="diary-page page-left" id="leftPage">
-              <div class="page-head">
-                <div class="page-meta-left">
-                  <span class="page-date" id="leftDate"></span>
-                  <span class="page-tag" id="leftTag"></span>
-                </div>
-                <span class="page-no" id="leftNo"></span>
-              </div>
-              <h2 class="page-title" id="leftTitle"></h2>
-              <div class="page-body" id="leftBody"></div>
-              <button type="button" class="corner-turn prev" id="cornerPrev" aria-label="Flip to previous page"></button>
-            </article>
-
-            <!-- Right Read-Only Page -->
-            <article class="diary-page page-right" id="rightPage">
-              <div class="page-head">
-                <div class="page-meta-left">
-                  <span class="page-date" id="rightDate"></span>
-                  <span class="page-tag" id="rightTag"></span>
-                </div>
-                <span class="page-no" id="rightNo"></span>
-              </div>
-              <h2 class="page-title" id="rightTitle"></h2>
-              <div class="page-body" id="rightBody"></div>
-              <button type="button" class="corner-turn next" id="cornerNext" aria-label="Flip to next page"></button>
-            </article>
-
-            <!-- Center Book Spine -->
-            <div class="book-spine" aria-hidden="true">
-              <span class="spine-stitch s1"></span>
-              <span class="spine-stitch s2"></span>
-              <span class="spine-stitch s3"></span>
+          <!-- Left Static Page -->
+          <article class="diary-page page-left" id="leftPage">
+            <div class="page-head">
+              <span class="page-date" id="leftDate"></span>
+              <span class="page-tag" id="leftTag"></span>
             </div>
-
-            <!-- Single Reusable GPU 3D Flip Leaf -->
-            <div class="flip-leaf" id="flipLeaf" aria-hidden="true">
-              <div class="flip-face flip-front">
-                <div class="page-head">
-                  <div class="page-meta-left">
-                    <span class="page-date" id="ffDate"></span>
-                    <span class="page-tag" id="ffTag"></span>
-                  </div>
-                  <span class="page-no" id="ffNo"></span>
-                </div>
-                <div class="flip-title" id="ffTitle"></div>
-                <div class="flip-body" id="ffBody"></div>
-                <div class="flip-shade"></div>
-              </div>
-
-              <div class="flip-face flip-back">
-                <div class="page-head">
-                  <div class="page-meta-left">
-                    <span class="page-date" id="fbDate"></span>
-                    <span class="page-tag" id="fbTag"></span>
-                  </div>
-                  <span class="page-no" id="fbNo"></span>
-                </div>
-                <div class="flip-title" id="fbTitle"></div>
-                <div class="flip-body" id="fbBody"></div>
-                <div class="flip-shade"></div>
-              </div>
+            <h1 class="page-title" id="leftTitle"></h1>
+            <div class="page-body" id="leftBody">
+              <div class="page-lines" id="leftLines"></div>
             </div>
+            <div class="page-foot" id="leftNo"></div>
+            <div class="page-cast left" id="castLeft" aria-hidden="true"></div>
+            <button type="button" class="corner-turn prev" id="cornerPrev" aria-label="Flip to previous page"></button>
+          </article>
 
+          <!-- Right Static Page -->
+          <article class="diary-page page-right" id="rightPage">
+            <div class="page-head">
+              <span class="page-date" id="rightDate"></span>
+              <span class="page-tag" id="rightTag"></span>
+            </div>
+            <h2 class="page-title" id="rightTitle"></h2>
+            <div class="page-body" id="rightBody">
+              <div class="page-lines" id="rightLines"></div>
+            </div>
+            <div class="page-foot" id="rightNo"></div>
+            <div class="page-cast right" id="castRight" aria-hidden="true"></div>
+            <button type="button" class="corner-turn next" id="cornerNext" aria-label="Flip to next page"></button>
+          </article>
+
+          <!-- Stitched Spine Crease -->
+          <div class="book-spine" aria-hidden="true">
+            <span class="spine-stitch s1"></span>
+            <span class="spine-stitch s2"></span>
+            <span class="spine-stitch s3"></span>
+            <span class="spine-stitch s4"></span>
           </div>
+
+          <!-- Single Reusable WAAPI 3D Flip Leaf -->
+          <div class="flip-leaf" id="flipLeaf" aria-hidden="true">
+            <div class="flip-face flip-front">
+              <div class="page-head">
+                <span class="page-date" id="ffDate"></span>
+                <span class="page-tag" id="ffTag"></span>
+              </div>
+              <div class="flip-title" id="ffTitle"></div>
+              <div class="flip-body">
+                <div class="flip-lines" id="ffLines"></div>
+              </div>
+              <div class="page-foot" id="ffNo"></div>
+              <div class="flip-shade" id="ffShade"></div>
+              <div class="flip-sheen" id="ffSheen"></div>
+            </div>
+
+            <div class="flip-face flip-back">
+              <div class="page-head">
+                <span class="page-date" id="fbDate"></span>
+                <span class="page-tag" id="fbTag"></span>
+              </div>
+              <div class="flip-title" id="fbTitle"></div>
+              <div class="flip-body">
+                <div class="flip-lines" id="fbLines"></div>
+              </div>
+              <div class="page-foot" id="fbNo"></div>
+              <div class="flip-shade" id="fbShade"></div>
+              <div class="flip-sheen" id="fbSheen"></div>
+            </div>
+          </div>
+
         </div>
       </div>
-
-      <button type="button" class="side-turn" id="sideNext" aria-label="Next pages" title="Next (→)">→</button>
     </div>
 
-    <!-- Bottom Page Controls + Quick Jump Dots -->
-    <div class="diary-nav">
-      <button type="button" class="mini-nav-btn" id="btnPrev">← Prev</button>
-      <div class="nav-center">
+    <button type="button" class="side-turn" id="sideNext" aria-label="Next pages" title="Next (→)">→</button>
+  </div>
+
+  <!-- Minimal Bottom Dock (Keeps Top 100% Open for the Diary) -->
+  <footer class="diary-dock" aria-label="Diary navigation">
+    <a href="hollowhills.html" class="dock-link dock-left">← Hollow Hills</a>
+
+    <div class="dock-center">
+      <button type="button" class="dock-flip-btn" id="btnPrev" aria-label="Previous">←</button>
+      <div class="dock-mid-info">
         <div class="spread-dots" id="spreadDots" aria-label="Jump to page"></div>
         <div class="page-status" id="pageStatus"></div>
-        <div class="nav-hint">Use ← / → arrow keys or corner curls to flip</div>
       </div>
-      <button type="button" class="mini-nav-btn" id="btnNext">Next →</button>
+      <button type="button" class="dock-flip-btn" id="btnNext" aria-label="Next">→</button>
     </div>
 
-  </section>
+    <a href="frameshh.html" class="dock-link dock-right">Frames →</a>
+  </footer>
 
-  <div class="closing-actions">
-    <a href="hollowhills.html" class="btn primary">← Back to Hollow Hills</a>
-    <a href="frameshh.html" class="btn">🎥 Open Frames</a>
-  </div>
 </main>
-
-<footer>
-  <div class="wrap">
-    <span>Made with <span class="heart">♥</span> by Mehran.</span>
-    <a href="#top">Top ↑</a>
-  </div>
-</footer>
 
 <script>
 /* =====================================================================
-   APNI DIARY ENTRIES YAHAN SE LIKHEIN (Read-only for visitors!)
+   APNI DIARY ENTRIES YAHAN SE LIKHEIN (Read-only for visitors)
    ---------------------------------------------------------------------
    Highlight shortcuts:
      [[o:text]]  -> Orange highlight
@@ -809,231 +1029,135 @@ Built with Unity Particle System, color-matched [[b:Trail Renderer]], real physi
    ENGINE BELOW — Iske neeche kuch edit karne ki zaroorat nahi hai
    ===================================================================== */
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const finePtr = window.matchMedia('(pointer: fine)').matches;
-const FLIP_MS = 480;
+const FLIP_MS = 560;
 const MOBILE_BP = 860;
+const FLIP_EASE = 'cubic-bezier(0.32, 0.08, 0.14, 1)';
 
-/* ===== Single 30 FPS Backdrop Loop: Starfield + Subtle Fireflies ===== */
-let pauseScene = () => {};
-let resumeScene = () => {};
 let isFlipping = false;
+let pauseBg = () => {};
+let resumeBg = () => {};
 
-(function initNightBackdrop() {
-  const starCanvas = document.getElementById('starfield');
-  const ffCanvas = document.getElementById('fireflies');
-  if (!starCanvas) return;
+/* ===== Low-Res 0.45x Pre-Blurred Bokeh Stars & Fireflies (24 FPS, Zero Runtime Blur) ===== */
+(function initBokehBg() {
+  const canvas = document.getElementById('bokehCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d', { alpha: true });
+  const FRAME_MS = 1000 / 24;
+  const SCALE = 0.45;
 
-  const sCtx = starCanvas.getContext('2d');
-  const fCtx = ffCanvas ? ffCanvas.getContext('2d') : null;
-  const FRAME_MS = 1000 / 30;
-  let w = 0, h = 0, ffH = 0;
-  let stars = [], fireflies = [];
-  let meteor = null, meteorTimer = 6;
-  let lastDraw = 0, rafId = null, isPaused = false;
-  let mx = 0, my = 0, tmx = 0, tmy = 0;
+  let cw = 0, ch = 0;
+  let orbs = [];
+  let rafId = null;
+  let lastDraw = 0;
+  let paused = false;
 
-  const layers = [
-    { count: 38, size: 1, speedMin: 7,  speedMax: 13, scrollMul: 0.04, mouseMul: 5,  alphaMin: 0.28, alphaMax: 0.52, sparkle: false, twinkle: false },
-    { count: 20, size: 2, speedMin: 18, speedMax: 28, scrollMul: 0.12, mouseMul: 12, alphaMin: 0.46, alphaMax: 0.76, sparkle: false, twinkle: true },
-    { count: 7,  size: 3, speedMin: 34, speedMax: 52, scrollMul: 0.22, mouseMul: 18, alphaMin: 0.66, alphaMax: 0.90, sparkle: true,  twinkle: true }
-  ];
-
-  function makeSprite(coreHex, midRgba) {
+  function makeBokehSprite(r, g, b, coreAlpha, midAlpha) {
     const c = document.createElement('canvas');
-    c.width = 20; c.height = 20;
+    c.width = 28;
+    c.height = 28;
     const gctx = c.getContext('2d');
-    const g = gctx.createRadialGradient(10, 10, 0, 10, 10, 10);
-    g.addColorStop(0, coreHex);
-    g.addColorStop(0.24, midRgba);
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    gctx.fillStyle = g;
-    gctx.fillRect(0, 0, 20, 20);
+    const grad = gctx.createRadialGradient(14, 14, 0, 14, 14, 14);
+    grad.addColorStop(0, `rgba(${r},${g},${b},${coreAlpha})`);
+    grad.addColorStop(0.38, `rgba(${r},${g},${b},${midAlpha})`);
+    grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    gctx.fillStyle = grad;
+    gctx.fillRect(0, 0, 28, 28);
     return c;
   }
 
-  const ffAmber = makeSprite('#fff0b8', 'rgba(255,157,77,0.38)');
-  const ffRed = makeSprite('#ffccd2', 'rgba(239,68,84,0.30)');
+  const spCool  = makeBokehSprite(195, 220, 255, 0.55, 0.18);
+  const spAmber = makeBokehSprite(255, 178, 92,  0.65, 0.24);
+  const spRed   = makeBokehSprite(239, 82,  98,  0.50, 0.18);
 
-  function pickColor(li) {
-    if (li === 0) return '#dce8ff';
-    const r = Math.random();
-    if (r < 0.74) return '#eef3ff';
-    if (r < 0.89) return '#93c5fd';
-    return '#ff7b88';
-  }
-
-  function seedStars() {
-    stars = [];
-    const scale = w < 640 ? 0.6 : 1;
-    layers.forEach((cfg, li) => {
-      const n = Math.round(cfg.count * scale);
-      for (let i = 0; i < n; i++) {
-        stars.push({
-          x: Math.random() * w, y: Math.random() * h * 0.86, s: cfg.size,
-          speed: cfg.speedMin + Math.random() * (cfg.speedMax - cfg.speedMin),
-          scrollMul: cfg.scrollMul, mouseMul: cfg.mouseMul,
-          alpha: cfg.alphaMin + Math.random() * (cfg.alphaMax - cfg.alphaMin),
-          phase: Math.random() * 6.28, tSpeed: 1 + Math.random() * 1.3,
-          color: pickColor(li), sparkle: cfg.sparkle, twinkle: cfg.twinkle
-        });
-      }
-    });
-  }
-
-  function seedFireflies() {
-    fireflies = [];
-    if (!fCtx) return;
-    const total = w < 640 ? 5 : 9;
+  function seedOrbs() {
+    orbs = [];
+    const total = window.innerWidth < 640 ? 12 : 20;
     for (let i = 0; i < total; i++) {
-      fireflies.push({
-        x: w * (0.04 + Math.random() * 0.92),
-        y: ffH * (0.20 + Math.random() * 0.72),
-        vx: -(4 + Math.random() * 7), vy: -(3 + Math.random() * 6),
-        swayAmp: 6 + Math.random() * 10, swaySpeed: 0.7 + Math.random() * 0.9,
-        pulsePhase: Math.random() * 6.28, pulseSpeed: 1.1 + Math.random() * 1.6,
-        size: 10 + Math.random() * 7, sprite: Math.random() < 0.25 ? ffRed : ffAmber
+      const isStar = i < Math.round(total * 0.55);
+      const r = Math.random();
+      const sprite = isStar ? spCool : (r < 0.72 ? spAmber : spRed);
+      orbs.push({
+        x: Math.random() * cw,
+        y: isStar ? Math.random() * ch * 0.72 : ch * (0.44 + Math.random() * 0.54),
+        vx: -(1.6 + Math.random() * 3.8),
+        vy: isStar ? 0 : -(1.2 + Math.random() * 2.8),
+        size: (isStar ? 7 : 12) + Math.random() * (isStar ? 9 : 14),
+        phase: Math.random() * 6.28,
+        speed: 0.7 + Math.random() * 1.1,
+        sway: isStar ? 0 : 4 + Math.random() * 7,
+        baseA: isStar ? 0.36 : 0.48,
+        sprite
       });
     }
   }
 
   function resize() {
-    w = window.innerWidth;
-    h = window.innerHeight;
-    starCanvas.width = w;
-    starCanvas.height = h;
-    if (ffCanvas) {
-      ffH = Math.max(150, Math.round(h * 0.34));
-      ffCanvas.width = w;
-      ffCanvas.height = ffH;
-    }
-    seedStars();
-    seedFireflies();
-    drawFrame(0);
+    cw = Math.max(240, Math.round(window.innerWidth * SCALE));
+    ch = Math.max(180, Math.round(window.innerHeight * SCALE));
+    canvas.width = cw;
+    canvas.height = ch;
+    seedOrbs();
+    draw(0);
   }
 
-  function wrap(v, max) { v %= max; return v < 0 ? v + max : v; }
-
-  function drawFrame(dt) {
-    sCtx.clearRect(0, 0, w, h);
-    const sy = window.scrollY || window.pageYOffset;
-    mx += (tmx - mx) * 0.1;
-    my += (tmy - my) * 0.1;
-    const spanW = w + 32, spanH = h + 32;
-
-    for (let i = 0; i < stars.length; i++) {
-      const st = stars[i];
+  function draw(dt) {
+    ctx.clearRect(0, 0, cw, ch);
+    for (let i = 0; i < orbs.length; i++) {
+      const o = orbs[i];
       if (!reduced) {
-        st.x -= st.speed * dt;
-        if (st.x < -16) st.x += spanW;
-        if (st.twinkle) st.phase += st.tSpeed * dt;
+        o.x += o.vx * dt;
+        o.y += o.vy * dt;
+        o.phase += o.speed * dt;
+        if (o.x < -o.size) o.x = cw + o.size;
+        if (o.y < -o.size) { o.y = ch + o.size * 0.5; o.x = Math.random() * cw; }
       }
-      const px = (wrap(st.x - mx * st.mouseMul, spanW) - 16) | 0;
-      const py = (wrap(st.y - sy * st.scrollMul - my * st.mouseMul, spanH) - 16) | 0;
-      sCtx.globalAlpha = (!reduced && st.twinkle) ? st.alpha * (0.76 + 0.24 * Math.sin(st.phase)) : st.alpha;
-      sCtx.fillStyle = st.color;
-      if (st.sparkle) {
-        sCtx.fillRect(px - 4, py, 9, 1);
-        sCtx.fillRect(px, py - 4, 1, 9);
-        sCtx.fillRect(px - 1, py - 1, 3, 3);
-      } else {
-        sCtx.fillRect(px, py, st.s, st.s);
-      }
+      const alpha = reduced ? o.baseA : o.baseA * (0.55 + 0.45 * Math.sin(o.phase));
+      if (alpha < 0.04) continue;
+      const sx = o.sway && !reduced ? Math.sin(o.phase * 0.8) * o.sway : 0;
+      const half = o.size * 0.5;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(o.sprite, (o.x + sx - half) | 0, (o.y - half) | 0, o.size, o.size);
     }
-
-    if (!reduced) {
-      if (!meteor) {
-        meteorTimer -= dt;
-        if (meteorTimer <= 0) {
-          meteor = {
-            x: w + 80, y: Math.random() * (h * 0.40),
-            len: 75 + Math.random() * 65, speed: 420 + Math.random() * 180,
-            dy: 0.10, tint: Math.random() > 0.35 ? 'rgba(238,243,255,' : 'rgba(255,157,77,'
-          };
-          meteorTimer = 6 + Math.random() * 5;
-        }
-      } else {
-        meteor.x -= meteor.speed * dt;
-        meteor.y += meteor.speed * meteor.dy * dt;
-        const tx = meteor.x + meteor.len;
-        const ty = meteor.y - meteor.len * meteor.dy;
-        const grad = sCtx.createLinearGradient(meteor.x, meteor.y, tx, ty);
-        grad.addColorStop(0, meteor.tint + '0.60)');
-        grad.addColorStop(1, meteor.tint + '0)');
-        sCtx.globalAlpha = 1;
-        sCtx.strokeStyle = grad;
-        sCtx.lineWidth = 1.4;
-        sCtx.beginPath();
-        sCtx.moveTo(meteor.x, meteor.y);
-        sCtx.lineTo(tx, ty);
-        sCtx.stroke();
-        if (tx < -20 || meteor.y > h * 0.72) meteor = null;
-      }
-    }
-    sCtx.globalAlpha = 1;
-
-    if (!fCtx) return;
-    fCtx.clearRect(0, 0, w, ffH);
-    for (let i = 0; i < fireflies.length; i++) {
-      const f = fireflies[i];
-      if (!reduced) {
-        f.x += f.vx * dt; f.y += f.vy * dt; f.pulsePhase += f.pulseSpeed * dt;
-        if (f.x < -18) f.x = w + 16;
-        if (f.y < -16) { f.y = ffH + 14; f.x = Math.random() * w; }
-      }
-      const swayX = reduced ? 0 : Math.sin(f.pulsePhase * f.swaySpeed) * f.swayAmp;
-      const alpha = reduced ? 0.48 : (0.14 + 0.56 * Math.max(0, Math.sin(f.pulsePhase)));
-      if (alpha < 0.05) continue;
-      const half = f.size * 0.5;
-      fCtx.globalAlpha = alpha;
-      fCtx.drawImage(f.sprite, ((f.x + swayX - half) | 0), ((f.y - half) | 0), f.size, f.size);
-    }
-    fCtx.globalAlpha = 1;
+    ctx.globalAlpha = 1;
   }
 
   function loop(now) {
-    if (isPaused) return;
+    if (paused) return;
     rafId = requestAnimationFrame(loop);
     if (now - lastDraw < FRAME_MS) return;
-    const dt = lastDraw ? Math.min((now - lastDraw) / 1000, 0.1) : 0.033;
+    const dt = lastDraw ? Math.min((now - lastDraw) / 1000, 0.1) : 0.042;
     lastDraw = now;
-    drawFrame(dt);
+    draw(dt);
   }
 
-  pauseScene = () => {
-    isPaused = true;
+  pauseBg = () => {
+    paused = true;
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
   };
 
-  resumeScene = () => {
-    if (reduced || document.hidden || isFlipping || !isPaused) return;
-    isPaused = false;
+  resumeBg = () => {
+    if (reduced || document.hidden || isFlipping || !paused) return;
+    paused = false;
     lastDraw = 0;
     rafId = requestAnimationFrame(loop);
   };
 
-  if (finePtr && !reduced) {
-    window.addEventListener('pointermove', e => {
-      tmx = (e.clientX / w - 0.5) * 2;
-      tmy = (e.clientY / h - 0.5) * 2;
-    }, { passive: true });
-  }
-
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) pauseScene();
-    else resumeScene();
+    if (document.hidden) pauseBg();
+    else resumeBg();
   });
 
-  let resizeTimer = 0;
+  let rTimer = 0;
   window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(resize, 140);
+    clearTimeout(rTimer);
+    rTimer = setTimeout(resize, 160);
   }, { passive: true });
 
   resize();
   if (!reduced) rafId = requestAnimationFrame(loop);
 })();
 
-/* ===== Formatting Helpers ===== */
+/* ===== Safe Formatting Helpers ===== */
 function pad2(n) { return String(n).padStart(2, '0'); }
 
 function escapeHtml(str) {
@@ -1051,53 +1175,67 @@ function formatBody(rawText) {
     const cls = code === 'r' ? 'hl-red' : code === 'b' ? 'hl-blue' : 'hl-orange';
     return '<mark class="' + cls + '">' + content + '</mark>';
   });
-  return withMarks.replace(/\n/g, '<br>');
+  return withMarks.replace(/\n/g, '<br>') + '<span class="entry-end" aria-hidden="true">✦</span>';
 }
 
 function getPage(idx) {
-  if (idx >= 0 && idx < DIARY_ENTRIES.length) return DIARY_ENTRIES[idx];
-  return null;
+  return (idx >= 0 && idx < DIARY_ENTRIES.length) ? DIARY_ENTRIES[idx] : null;
 }
 
 /* ===== DOM Refs ===== */
 const diaryPagesEl = document.getElementById('diaryPages');
-const leftDateEl = document.getElementById('leftDate');
-const leftTagEl = document.getElementById('leftTag');
-const leftNoEl = document.getElementById('leftNo');
-const leftTitleEl = document.getElementById('leftTitle');
-const leftBodyEl = document.getElementById('leftBody');
 
-const rightDateEl = document.getElementById('rightDate');
-const rightTagEl = document.getElementById('rightTag');
-const rightNoEl = document.getElementById('rightNo');
-const rightTitleEl = document.getElementById('rightTitle');
-const rightBodyEl = document.getElementById('rightBody');
+const leftEls = {
+  date:  document.getElementById('leftDate'),
+  tag:   document.getElementById('leftTag'),
+  no:    document.getElementById('leftNo'),
+  title: document.getElementById('leftTitle'),
+  lines: document.getElementById('leftLines'),
+  scroll: document.getElementById('leftBody')
+};
+const rightEls = {
+  date:  document.getElementById('rightDate'),
+  tag:   document.getElementById('rightTag'),
+  no:    document.getElementById('rightNo'),
+  title: document.getElementById('rightTitle'),
+  lines: document.getElementById('rightLines'),
+  scroll: document.getElementById('rightBody')
+};
+const ffEls = {
+  date:  document.getElementById('ffDate'),
+  tag:   document.getElementById('ffTag'),
+  no:    document.getElementById('ffNo'),
+  title: document.getElementById('ffTitle'),
+  lines: document.getElementById('ffLines')
+};
+const fbEls = {
+  date:  document.getElementById('fbDate'),
+  tag:   document.getElementById('fbTag'),
+  no:    document.getElementById('fbNo'),
+  title: document.getElementById('fbTitle'),
+  lines: document.getElementById('fbLines')
+};
 
-const flipLeaf = document.getElementById('flipLeaf');
-const ffDate = document.getElementById('ffDate');
-const ffTag = document.getElementById('ffTag');
-const ffNo = document.getElementById('ffNo');
-const ffTitle = document.getElementById('ffTitle');
-const ffBody = document.getElementById('ffBody');
+const flipLeaf   = document.getElementById('flipLeaf');
+const ffShade    = document.getElementById('ffShade');
+const ffSheen    = document.getElementById('ffSheen');
+const fbShade    = document.getElementById('fbShade');
+const fbSheen    = document.getElementById('fbSheen');
+const castLeft   = document.getElementById('castLeft');
+const castRight  = document.getElementById('castRight');
 
-const fbDate = document.getElementById('fbDate');
-const fbTag = document.getElementById('fbTag');
-const fbNo = document.getElementById('fbNo');
-const fbTitle = document.getElementById('fbTitle');
-const fbBody = document.getElementById('fbBody');
-
-const sidePrev = document.getElementById('sidePrev');
-const sideNext = document.getElementById('sideNext');
-const btnPrev = document.getElementById('btnPrev');
-const btnNext = document.getElementById('btnNext');
-const cornerPrev = document.getElementById('cornerPrev');
-const cornerNext = document.getElementById('cornerNext');
+const sidePrev     = document.getElementById('sidePrev');
+const sideNext     = document.getElementById('sideNext');
+const btnPrev      = document.getElementById('btnPrev');
+const btnNext      = document.getElementById('btnNext');
+const cornerPrev   = document.getElementById('cornerPrev');
+const cornerNext   = document.getElementById('cornerNext');
 const pageStatusEl = document.getElementById('pageStatus');
 const spreadDotsEl = document.getElementById('spreadDots');
 
 let isMobile = window.innerWidth <= MOBILE_BP;
 let currentPage = 0;
-let flipTimer = 0;
+let activeAnims = [];
 
 function renderInto(els, idx) {
   const entry = getPage(idx);
@@ -1107,23 +1245,19 @@ function renderInto(els, idx) {
     els.tag.removeAttribute('data-tag');
     els.no.textContent = '';
     els.title.textContent = '';
-    els.body.innerHTML = '<span class="blank-note">More entries coming soon…</span>';
+    els.lines.innerHTML = '<span class="blank-note">More entries coming soon…</span>';
+    if (els.scroll) els.scroll.scrollTop = 0;
     return;
   }
   els.date.textContent = entry.date || '';
   els.tag.textContent = entry.tag || '';
   if (entry.tag) els.tag.dataset.tag = entry.tag;
   else els.tag.removeAttribute('data-tag');
-  els.no.textContent = 'Page ' + pad2(idx + 1);
+  els.no.textContent = '— ' + pad2(idx + 1) + ' —';
   els.title.textContent = entry.title || '';
-  els.body.innerHTML = formatBody(entry.body || '');
-  els.body.scrollTop = 0;
+  els.lines.innerHTML = formatBody(entry.body || '');
+  if (els.scroll) els.scroll.scrollTop = 0;
 }
-
-const leftEls = { date: leftDateEl, tag: leftTagEl, no: leftNoEl, title: leftTitleEl, body: leftBodyEl };
-const rightEls = { date: rightDateEl, tag: rightTagEl, no: rightNoEl, title: rightTitleEl, body: rightBodyEl };
-const ffEls = { date: ffDate, tag: ffTag, no: ffNo, title: ffTitle, body: ffBody };
-const fbEls = { date: fbDate, tag: fbTag, no: fbNo, title: fbTitle, body: fbBody };
 
 function getMaxStart() {
   const total = Math.max(1, DIARY_ENTRIES.length);
@@ -1190,7 +1324,30 @@ function renderSpread() {
   updateNavUI();
 }
 
-/* ===== Ultra-Smooth GPU-Composited 3D Page Flip ===== */
+function cancelActiveAnims() {
+  activeAnims.forEach(a => { try { a.cancel(); } catch {} });
+  activeAnims = [];
+}
+
+function finishFlip(target) {
+  cancelActiveAnims();
+  currentPage = target;
+  renderSpread();
+  flipLeaf.classList.remove('active');
+  flipLeaf.style.transform = '';
+  flipLeaf.style.opacity = '';
+  flipLeaf.style.willChange = '';
+  castLeft.style.opacity = '0';
+  castRight.style.opacity = '0';
+  ffShade.style.opacity = '0';
+  ffSheen.style.opacity = '0';
+  fbShade.style.opacity = '0';
+  fbSheen.style.opacity = '0';
+  isFlipping = false;
+  resumeBg();
+}
+
+/* ===== Phase-Locked WAAPI 3D Page Flip (Rotation + Moonlight Sheen + Cast Shadows) ===== */
 function flipPageTo(target) {
   if (isFlipping || DIARY_ENTRIES.length === 0) return;
   const maxStart = getMaxStart();
@@ -1199,88 +1356,177 @@ function flipPageTo(target) {
 
   const dir = safeTarget > currentPage ? 1 : -1;
 
-  if (reduced) {
+  if (reduced || typeof flipLeaf.animate !== 'function') {
     currentPage = safeTarget;
     renderSpread();
     return;
   }
 
   isFlipping = true;
-  pauseScene();
-  clearTimeout(flipTimer);
+  pauseBg(); // Full compositor budget handed to the page turn
+  cancelActiveAnims();
 
-  flipLeaf.classList.remove('turning-next', 'turning-prev', 'active');
-  flipLeaf.style.transition = 'none';
-  flipLeaf.style.willChange = 'transform, opacity';
-  flipLeaf.style.opacity = '1';
+  flipLeaf.style.willChange = 'transform';
+  flipLeaf.classList.add('active');
+
+  const opts = { duration: FLIP_MS, easing: FLIP_EASE, fill: 'forwards' };
+  const linOpts = { duration: FLIP_MS, easing: 'linear', fill: 'forwards' };
 
   if (isMobile) {
+    // Pocket diary single-page turn with depth shadow & clean fade near spine
     if (dir > 0) {
       renderInto(ffEls, currentPage);
       renderInto(leftEls, safeTarget);
-      flipLeaf.style.transform = 'rotateY(0deg)';
-      flipLeaf.classList.add('active', 'turning-next');
-      void flipLeaf.offsetWidth;
 
-      requestAnimationFrame(() => {
-        flipLeaf.style.transition = `transform ${FLIP_MS}ms var(--ease-flip), opacity ${FLIP_MS}ms ease`;
-        flipLeaf.style.transform = 'rotateY(-102deg)';
-        flipLeaf.style.opacity = '0.18';
-      });
+      activeAnims.push(
+        flipLeaf.animate([
+          { transform: 'rotateY(0deg)', opacity: 1, offset: 0 },
+          { transform: 'rotateY(-62deg)', opacity: 0.96, offset: 0.56 },
+          { transform: 'rotateY(-104deg)', opacity: 0, offset: 1 }
+        ], { duration: 480, easing: FLIP_EASE, fill: 'forwards' }),
+        ffShade.animate([
+          { opacity: 0, offset: 0 },
+          { opacity: 0.55, offset: 0.65 },
+          { opacity: 0.72, offset: 1 }
+        ], { duration: 480, easing: 'linear', fill: 'forwards' }),
+        ffSheen.animate([
+          { opacity: 0, offset: 0 },
+          { opacity: 0.85, offset: 0.35 },
+          { opacity: 0, offset: 0.8 }
+        ], { duration: 480, easing: 'linear', fill: 'forwards' }),
+        castLeft.animate([
+          { opacity: 0.52, offset: 0 },
+          { opacity: 0.14, offset: 0.65 },
+          { opacity: 0, offset: 1 }
+        ], { duration: 480, easing: 'ease-out', fill: 'forwards' })
+      );
     } else {
       renderInto(ffEls, safeTarget);
-      flipLeaf.style.transform = 'rotateY(-102deg)';
-      flipLeaf.style.opacity = '0.18';
-      flipLeaf.classList.add('active', 'turning-prev');
-      void flipLeaf.offsetWidth;
 
-      requestAnimationFrame(() => {
-        flipLeaf.style.transition = `transform ${FLIP_MS}ms var(--ease-flip), opacity 280ms ease`;
-        flipLeaf.style.transform = 'rotateY(0deg)';
-        flipLeaf.style.opacity = '1';
-      });
+      activeAnims.push(
+        flipLeaf.animate([
+          { transform: 'rotateY(-104deg)', opacity: 0, offset: 0 },
+          { transform: 'rotateY(-46deg)', opacity: 0.95, offset: 0.38 },
+          { transform: 'rotateY(0deg)', opacity: 1, offset: 1 }
+        ], { duration: 480, easing: FLIP_EASE, fill: 'forwards' }),
+        ffShade.animate([
+          { opacity: 0.70, offset: 0 },
+          { opacity: 0.28, offset: 0.6 },
+          { opacity: 0, offset: 1 }
+        ], { duration: 480, easing: 'linear', fill: 'forwards' }),
+        ffSheen.animate([
+          { opacity: 0, offset: 0 },
+          { opacity: 0.75, offset: 0.52 },
+          { opacity: 0, offset: 0.95 }
+        ], { duration: 480, easing: 'linear', fill: 'forwards' }),
+        castLeft.animate([
+          { opacity: 0, offset: 0 },
+          { opacity: 0.38, offset: 0.75 },
+          { opacity: 0, offset: 1 }
+        ], { duration: 480, easing: 'linear', fill: 'forwards' })
+      );
     }
   } else {
+    // Full two-page desktop spread turn around stitched center spine
     if (dir > 0) {
-      // Forward: Right(current+1) flips left showing Left(target) over Right(target+1)
+      // Right(old) flips left revealing Right(new) underneath; back shows Left(new)
       renderInto(ffEls, currentPage + 1);
       renderInto(fbEls, safeTarget);
       renderInto(rightEls, safeTarget + 1);
-      flipLeaf.style.transform = 'rotateY(0deg)';
-      flipLeaf.classList.add('active', 'turning-next');
-      void flipLeaf.offsetWidth;
 
-      requestAnimationFrame(() => {
-        flipLeaf.style.transition = `transform ${FLIP_MS}ms var(--ease-flip)`;
-        flipLeaf.style.transform = 'rotateY(-180deg)';
-      });
+      activeAnims.push(
+        flipLeaf.animate([
+          { transform: 'rotateY(0deg)' },
+          { transform: 'rotateY(-180deg)' }
+        ], opts),
+        ffShade.animate([
+          { opacity: 0, offset: 0 },
+          { opacity: 0.58, offset: 0.5 },
+          { opacity: 0.66, offset: 1 }
+        ], linOpts),
+        ffSheen.animate([
+          { opacity: 0, offset: 0 },
+          { opacity: 0.90, offset: 0.34 },
+          { opacity: 0, offset: 0.54 }
+        ], linOpts),
+        fbShade.animate([
+          { opacity: 0.64, offset: 0 },
+          { opacity: 0.48, offset: 0.5 },
+          { opacity: 0, offset: 1 }
+        ], linOpts),
+        fbSheen.animate([
+          { opacity: 0, offset: 0.48 },
+          { opacity: 0.85, offset: 0.68 },
+          { opacity: 0, offset: 0.96 }
+        ], linOpts),
+        castRight.animate([
+          { opacity: 0.58, offset: 0 },
+          { opacity: 0.24, offset: 0.52 },
+          { opacity: 0, offset: 1 }
+        ], linOpts),
+        castLeft.animate([
+          { opacity: 0, offset: 0 },
+          { opacity: 0.16, offset: 0.54 },
+          { opacity: 0.46, offset: 0.92 },
+          { opacity: 0, offset: 1 }
+        ], linOpts)
+      );
     } else {
-      // Backward: Left(current) flips right showing Right(target+1) over Left(target)
+      // Left(old) flips right revealing Left(new) underneath; front shows Right(new)
       renderInto(fbEls, currentPage);
       renderInto(ffEls, safeTarget + 1);
       renderInto(leftEls, safeTarget);
-      flipLeaf.style.transform = 'rotateY(-180deg)';
-      flipLeaf.classList.add('active', 'turning-prev');
-      void flipLeaf.offsetWidth;
 
-      requestAnimationFrame(() => {
-        flipLeaf.style.transition = `transform ${FLIP_MS}ms var(--ease-flip)`;
-        flipLeaf.style.transform = 'rotateY(0deg)';
-      });
+      activeAnims.push(
+        flipLeaf.animate([
+          { transform: 'rotateY(-180deg)' },
+          { transform: 'rotateY(0deg)' }
+        ], opts),
+        fbShade.animate([
+          { opacity: 0, offset: 0 },
+          { opacity: 0.58, offset: 0.5 },
+          { opacity: 0.66, offset: 1 }
+        ], linOpts),
+        fbSheen.animate([
+          { opacity: 0, offset: 0 },
+          { opacity: 0.90, offset: 0.34 },
+          { opacity: 0, offset: 0.54 }
+        ], linOpts),
+        ffShade.animate([
+          { opacity: 0.64, offset: 0 },
+          { opacity: 0.48, offset: 0.5 },
+          { opacity: 0, offset: 1 }
+        ], linOpts),
+        ffSheen.animate([
+          { opacity: 0, offset: 0.48 },
+          { opacity: 0.85, offset: 0.68 },
+          { opacity: 0, offset: 0.96 }
+        ], linOpts),
+        castLeft.animate([
+          { opacity: 0.58, offset: 0 },
+          { opacity: 0.24, offset: 0.52 },
+          { opacity: 0, offset: 1 }
+        ], linOpts),
+        castRight.animate([
+          { opacity: 0, offset: 0 },
+          { opacity: 0.16, offset: 0.54 },
+          { opacity: 0.46, offset: 0.92 },
+          { opacity: 0, offset: 1 }
+        ], linOpts)
+      );
     }
   }
 
-  flipTimer = setTimeout(() => {
-    currentPage = safeTarget;
-    renderSpread();
-    flipLeaf.classList.remove('active', 'turning-next', 'turning-prev');
-    flipLeaf.style.transition = 'none';
-    flipLeaf.style.transform = '';
-    flipLeaf.style.opacity = '';
-    flipLeaf.style.willChange = '';
-    isFlipping = false;
-    resumeScene();
-  }, FLIP_MS + 32);
+  const mainAnim = activeAnims[0];
+  let done = false;
+  const complete = () => {
+    if (done) return;
+    done = true;
+    finishFlip(safeTarget);
+  };
+  mainAnim.onfinish = complete;
+  mainAnim.oncancel = () => { done = true; };
+  setTimeout(complete, (isMobile ? 480 : FLIP_MS) + 90);
 }
 
 function flipBy(dir) {
@@ -1291,25 +1537,28 @@ function flipBy(dir) {
 [sidePrev, btnPrev, cornerPrev].forEach(b => b.addEventListener('click', () => flipBy(-1)));
 [sideNext, btnNext, cornerNext].forEach(b => b.addEventListener('click', () => flipBy(1)));
 
-/* Swipe left/right cleanly (ignores vertical scroll and text selection) */
-let touchX = 0, touchY = 0;
+/* Safe mobile swipe (never interferes with vertical scrolling or text selection) */
+let touchX = 0, touchY = 0, touchActive = false;
 diaryPagesEl.addEventListener('touchstart', e => {
   if (e.touches.length !== 1) return;
   touchX = e.touches[0].clientX;
   touchY = e.touches[0].clientY;
+  touchActive = true;
 }, { passive: true });
+diaryPagesEl.addEventListener('touchcancel', () => { touchActive = false; }, { passive: true });
 diaryPagesEl.addEventListener('touchend', e => {
-  if (!e.changedTouches.length) return;
+  if (!touchActive || !e.changedTouches.length) return;
+  touchActive = false;
   const sel = window.getSelection();
   if (sel && sel.toString().length > 0) return;
   const dx = e.changedTouches[0].clientX - touchX;
   const dy = e.changedTouches[0].clientY - touchY;
-  if (Math.abs(dx) > 52 && Math.abs(dy) < 42 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+  if (Math.abs(dx) > 68 && Math.abs(dy) < 34 && Math.abs(dx) > Math.abs(dy) * 2) {
     flipBy(dx < 0 ? 1 : -1);
   }
 }, { passive: true });
 
-/* Direct keyboard navigation */
+/* Keyboard shortcuts */
 document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === 'PageDown') {
     e.preventDefault();
@@ -1317,16 +1566,23 @@ document.addEventListener('keydown', e => {
   } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
     e.preventDefault();
     flipBy(-1);
+  } else if (e.key === 'Home') {
+    e.preventDefault();
+    flipPageTo(0);
+  } else if (e.key === 'End') {
+    e.preventDefault();
+    flipPageTo(getMaxStart());
   }
 });
 
-/* Responsive spread/single-page switch */
+/* Sync desktop spread vs mobile single page on resize */
 let bpTimer = 0;
 window.addEventListener('resize', () => {
   clearTimeout(bpTimer);
   bpTimer = setTimeout(() => {
     const nextMobile = window.innerWidth <= MOBILE_BP;
     if (nextMobile !== isMobile) {
+      if (isFlipping) finishFlip(currentPage);
       isMobile = nextMobile;
       if (!isMobile && currentPage % 2 !== 0) currentPage -= 1;
       buildDots();
@@ -1335,29 +1591,8 @@ window.addEventListener('resize', () => {
   }, 150);
 }, { passive: true });
 
-/* Scroll progress hairline & pill navbar */
-const progressBar = document.getElementById('progressBar');
-const pillNav = document.getElementById('pillNav');
-let scrollTick = false;
-
-function updateScroll() {
-  scrollTick = false;
-  const sy = window.scrollY || window.pageYOffset;
-  const maxS = document.documentElement.scrollHeight - window.innerHeight;
-  progressBar.style.transform = `scaleX(${maxS > 0 ? Math.min(1, Math.max(0, sy / maxS)).toFixed(4) : 0})`;
-  pillNav.classList.toggle('scrolled', sy > 32);
-}
-
-window.addEventListener('scroll', () => {
-  if (!scrollTick) {
-    scrollTick = true;
-    requestAnimationFrame(updateScroll);
-  }
-}, { passive: true });
-
 buildDots();
 renderSpread();
-updateScroll();
 </script>
 </body>
 </html>
