@@ -1,1 +1,1838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dear Diary | Hollow Hills — Mehran</title>
+<meta name="description" content="Hollow Hills dev diary — writable hardcover notebook with smooth page flips, handwritten orange ink and theme highlights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Kalam:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#040812;
+  --surface:rgba(10,18,36,.84);
+  --surface-strong:rgba(12,21,40,.94);
+  --surface-hover:rgba(18,30,56,.92);
+  --paper-left:#0b1326;
+  --paper-right:#0c1529;
+  --paper-line:rgba(155,184,255,.10);
+  --paper-margin:rgba(239,68,84,.26);
+  --cover-dark:#070d1c;
+  --cover-edge:#13203d;
+  --line:rgba(155,184,255,.14);
+  --line-strong:rgba(155,184,255,.26);
+  --line-red:rgba(239,68,84,.48);
+  --line-orange:rgba(255,134,58,.48);
+  --text:#eef3ff;
+  --muted:#95a8cd;
+  --faint:#65789e;
+  --red:#ef4454;
+  --red-bright:#ff5e6c;
+  --blue:#2563eb;
+  --blue-soft:#60a5fa;
+  --orange:#ff7a33;
+  --orange-ink:#ff9d4d;
+  --orange-bright:#ffb36b;
+  --orange-soft:rgba(255,122,48,.16);
+  --max:1060px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --ease-flip:cubic-bezier(.26,.72,.24,1);
+  --spring:cubic-bezier(.34,1.38,.64,1);
+  --font-display:'Space Grotesk',system-ui,sans-serif;
+  --font-sans:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  --font-hand:'Kalam','Segoe Print','Bradley Hand',cursive;
+  --rule-h:30px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:104px;scrollbar-gutter:stable}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font:15.5px/1.7 var(--font-sans);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:clip;
+  position:relative;
+  min-height:100vh;
+}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--orange-ink);outline-offset:3px;border-radius:10px}
+.wrap{width:min(var(--max),94%);margin:0 auto;position:relative;z-index:2}
+h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
+
+/* ===== Top Scroll Progress Hairline ===== */
+.progress-track{position:fixed;top:0;left:0;right:0;height:2px;z-index:60;pointer-events:none}
+.progress-bar{
+  height:100%;width:100%;transform-origin:left center;transform:scaleX(0);
+  background:linear-gradient(90deg,var(--blue-soft),var(--red),var(--orange-ink));
+}
+
+/* ===== Lightweight Hollow Hills Backdrop ===== */
+.space-bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  contain:strict;
+  background:
+    radial-gradient(circle at 12% 10%,rgba(37,99,235,.20),transparent 42%),
+    radial-gradient(circle at 88% 82%,rgba(239,68,84,.14),transparent 44%),
+    radial-gradient(ellipse 85% 55% at 50% -10%,rgba(29,59,122,.26),transparent 70%),
+    linear-gradient(180deg,#030711 0%,#060f23 54%,#081227 80%,#040812 100%);
+}
+#starfield{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+
+.moon-wrap{
+  position:absolute;top:9%;right:8%;
+  width:clamp(60px,7vw,92px);aspect-ratio:1;z-index:2;opacity:.68;pointer-events:none;
+}
+.moon-halo{
+  position:absolute;inset:-165%;border-radius:50%;
+  background:radial-gradient(circle,rgba(205,224,255,.16) 0%,rgba(120,165,245,.07) 28%,rgba(59,130,246,.03) 52%,transparent 74%);
+}
+.moon-disc{
+  position:relative;width:100%;height:100%;border-radius:50%;
+  background:
+    radial-gradient(circle at 34% 30%,rgba(124,144,182,.26) 0%,transparent 16%),
+    radial-gradient(circle at 64% 46%,rgba(116,136,174,.22) 0%,transparent 13%),
+    radial-gradient(circle at 68% 24%,#eef4ff 0%,#cddcf9 42%,#93add8 78%,#627dad 100%);
+  box-shadow:inset -10px -10px 20px rgba(10,18,40,.58),0 0 22px rgba(175,205,255,.20);
+}
+
+.mtn-layer{position:absolute;left:0;width:100%;pointer-events:none}
+.mtn-layer svg{display:block;width:100%;height:100%}
+.mtn-far{bottom:-14px;height:clamp(150px,28vh,260px);z-index:3;opacity:.82}
+.mtn-near{bottom:-10px;height:clamp(105px,18vh,175px);z-index:4}
+.horizon-mist{
+  position:absolute;left:0;right:0;bottom:0;height:clamp(100px,20vh,190px);z-index:5;
+  background:
+    radial-gradient(ellipse 46% 62% at 20% 78%,rgba(110,148,218,.11) 0%,transparent 72%),
+    radial-gradient(ellipse 42% 58% at 78% 82%,rgba(255,112,56,.065) 0%,transparent 72%),
+    linear-gradient(180deg,transparent 0%,rgba(4,8,18,.58) 65%,#040812 100%);
+}
+#fireflies{position:absolute;left:0;right:0;bottom:0;width:100%;height:34vh;display:block;z-index:6;pointer-events:none}
+
+main,footer{position:relative;z-index:2}
+
+/* ===== Floating Rounded Pill Navbar ===== */
+.nav-shell{position:fixed;top:18px;left:0;right:0;z-index:30;display:flex;justify-content:center;padding:0 16px;pointer-events:none}
+header.pill-nav{
+  pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:26px;
+  padding:7px 8px 7px 9px;border-radius:999px;background:rgba(8,14,29,.88);
+  border:1px solid var(--line);box-shadow:0 12px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06);
+  transition:border-color .25s,background .25s;animation:navDrop .65s var(--ease) both;
+}
+header.pill-nav.scrolled{background:rgba(6,11,22,.94);border-color:var(--line-strong)}
+@keyframes navDrop{from{opacity:0;transform:translate3d(0,-14px,0) scale(.97)}to{opacity:1;transform:none}}
+
+.brand{
+  display:inline-flex;align-items:center;gap:9px;padding:7px 15px 7px 12px;border-radius:999px;
+  background:rgba(255,255,255,.04);border:1px solid transparent;
+  font:600 .94rem var(--font-display);letter-spacing:-.01em;
+  transition:background .22s,border-color .22s,transform .3s var(--spring);
+}
+.brand:hover{background:rgba(239,68,84,.14);border-color:rgba(239,68,84,.36);transform:translateX(-2px)}
+.brand-dot,.tag .dot,.save-dot{
+  border-radius:50%;background:var(--red);box-shadow:0 0 8px rgba(239,68,84,.65);
+  animation:pulseDot 2.4s ease-in-out infinite;
+}
+.brand-dot{width:8px;height:8px}
+@keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+
+.pill-nav nav{display:flex;align-items:center;gap:4px;font-size:.86rem;color:var(--muted)}
+.pill-nav nav a{padding:7px 14px;border-radius:999px;transition:color .2s,background .2s}
+.pill-nav nav a:hover,.pill-nav nav a.active{color:var(--text);background:rgba(148,179,255,.1)}
+.pill-nav nav a.cta{
+  color:#fff;background:var(--red);font-weight:500;box-shadow:0 4px 14px rgba(239,68,84,.28);
+  transition:background .2s,transform .28s var(--spring);
+}
+.pill-nav nav a.cta:hover{background:var(--red-bright);transform:translateY(-1px)}
+
+/* ===== Compact Header ===== */
+.hero{
+  padding:106px 0 24px;
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+}
+.tag{
+  display:inline-flex;align-items:center;gap:9px;padding:6px 14px;border-radius:999px;margin-bottom:16px;
+  background:var(--surface);border:1px solid var(--line);
+  font:500 .72rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+}
+.tag .dot{width:6px;height:6px;background:var(--orange-ink);box-shadow:0 0 8px rgba(255,157,77,.65)}
+.hero h1{
+  font-size:clamp(2.2rem,5.2vw,3.6rem);font-weight:700;letter-spacing:-.042em;line-height:1.05;
+  margin-bottom:10px;text-shadow:0 4px 20px rgba(4,8,18,.68);
+}
+.hero h1 .accent{color:var(--orange-ink);text-shadow:0 0 26px rgba(255,122,48,.28)}
+.subtitle{color:var(--muted);font-size:clamp(.93rem,1.6vw,1.03rem);max-width:540px;line-height:1.6}
+.hero-in{animation:riseIn .6s var(--ease) backwards;animation-delay:calc(var(--d,0)*80ms + 60ms)}
+@keyframes riseIn{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+
+/* ===== Diary Toolbar ===== */
+.diary-section{padding:4px 0 26px}
+.diary-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:11px 16px;
+  margin-bottom:18px;
+  border-radius:20px;
+  border:1px solid var(--line);
+  background:var(--surface-strong);
+  box-shadow:0 12px 28px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.tb-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tb-label{
+  font:500 .67rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--faint);margin-right:2px;
+}
+
+.hl-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 11px;border-radius:999px;
+  border:1px solid var(--line-strong);
+  background:rgba(255,255,255,.04);
+  font:500 .73rem var(--font-mono);color:var(--text);
+  cursor:pointer;
+  transition:transform .2s var(--spring),border-color .18s,background .18s;
+}
+.hl-btn:hover{transform:translateY(-1px)}
+.hl-swatch{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.hl-btn.orange .hl-swatch{background:#ff9d4d;box-shadow:0 0 6px rgba(255,157,77,.65)}
+.hl-btn.orange:hover{border-color:var(--line-orange);background:rgba(255,122,48,.18)}
+.hl-btn.red .hl-swatch{background:#ef4454;box-shadow:0 0 6px rgba(239,68,84,.65)}
+.hl-btn.red:hover{border-color:var(--line-red);background:rgba(239,68,84,.18)}
+.hl-btn.blue .hl-swatch{background:#60a5fa;box-shadow:0 0 6px rgba(96,165,250,.65)}
+.hl-btn.blue:hover{border-color:rgba(96,165,250,.55);background:rgba(37,99,235,.2)}
+.hl-btn.clear:hover{border-color:var(--line-strong);background:rgba(255,255,255,.1)}
+
+.mode-toggle{
+  display:inline-flex;padding:3px;border-radius:999px;
+  border:1px solid var(--line-strong);background:rgba(4,8,18,.68);
+}
+.mode-btn{
+  padding:4px 12px;border-radius:999px;border:none;background:transparent;
+  font:500 .72rem var(--font-mono);color:var(--muted);cursor:pointer;
+  transition:background .18s,color .18s;
+}
+.mode-btn.active{
+  color:#fff;background:linear-gradient(135deg,var(--red),var(--orange));
+}
+
+.tb-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 12px;border-radius:999px;
+  border:1px solid var(--line-strong);
+  background:rgba(255,255,255,.04);
+  font:500 .73rem var(--font-mono);color:var(--text);
+  cursor:pointer;
+  transition:border-color .18s,background .18s,transform .2s var(--spring);
+}
+.tb-btn:hover{border-color:var(--line-orange);background:var(--orange-soft);transform:translateY(-1px)}
+
+.save-chip{
+  display:inline-flex;align-items:center;gap:7px;
+  font:500 .7rem var(--font-mono);color:var(--muted);
+  padding:4px 10px;border-radius:999px;
+  background:rgba(6,12,26,.65);border:1px solid var(--line);
+}
+.save-dot{width:6px;height:6px;background:var(--orange-ink);box-shadow:0 0 6px rgba(255,157,77,.65);animation:none}
+.save-chip.saving .save-dot{background:var(--blue-soft);box-shadow:0 0 6px rgba(96,165,250,.7)}
+
+/* =====================================================================
+   Hardcover Diary Frame + GPU-Optimized 3D Page Flip
+   ===================================================================== */
+.diary-stage{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+}
+
+.side-turn{
+  width:44px;height:44px;border-radius:50%;flex-shrink:0;
+  border:1px solid var(--line-strong);
+  background:rgba(8,14,29,.88);
+  color:var(--text);font-size:1.15rem;
+  display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 10px 24px rgba(0,0,0,.42);
+  transition:border-color .2s,background .2s,transform .25s var(--spring),opacity .2s;
+}
+.side-turn:hover:not(:disabled){
+  border-color:var(--line-orange);
+  background:linear-gradient(135deg,rgba(239,68,84,.28),rgba(255,122,48,.24));
+  transform:scale(1.07);
+}
+.side-turn:disabled{opacity:.3;cursor:not-allowed}
+
+/* Outer Hardcover Binding */
+.diary-cover{
+  position:relative;
+  flex:1;
+  max-width:940px;
+  min-width:0;
+  padding:14px 18px 18px;
+  border-radius:26px;
+  border:1px solid rgba(255,134,58,.24);
+  background:
+    linear-gradient(180deg,#121d38 0%,#091124 45%,#060b18 100%);
+  box-shadow:
+    0 26px 56px rgba(0,0,0,.62),
+    inset 0 1px 0 rgba(255,255,255,.08),
+    inset 0 -1px 0 rgba(239,68,84,.20);
+}
+
+/* Decorative Crimson-Orange Ribbon Bookmark sticking out the top */
+.diary-ribbon{
+  position:absolute;
+  top:-9px;
+  right:62px;
+  width:20px;
+  height:36px;
+  border-radius:3px 3px 0 0;
+  background:linear-gradient(180deg,#ff7a33 0%,#ef4454 68%,#b82438 100%);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);
+  z-index:12;
+  pointer-events:none;
+  box-shadow:0 4px 10px rgba(0,0,0,.45);
+}
+
+/* Inner Paper Block (holds stacked page edges + 3D perspective) */
+.book-shell{
+  position:relative;
+  padding:0 7px;
+  border-radius:16px;
+}
+.paper-stack{
+  position:absolute;
+  top:6px;bottom:6px;width:9px;
+  pointer-events:none;
+  z-index:1;
+}
+.paper-stack.left{
+  left:0;
+  border-radius:8px 0 0 8px;
+  background:repeating-linear-gradient(90deg,#18233d 0,#18233d 1px,#0d1528 1px,#0d1528 3px);
+  border-left:1px solid rgba(155,184,255,.16);
+}
+.paper-stack.right{
+  right:0;
+  border-radius:0 8px 8px 0;
+  background:repeating-linear-gradient(90deg,#0d1528 0,#0d1528 2px,#18233d 2px,#18233d 3px);
+  border-right:1px solid rgba(155,184,255,.16);
+}
+
+.diary-pages{
+  position:relative;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  height:540px;
+  border-radius:14px;
+  background:#060c1a;
+  perspective:2000px;
+  transform-style:preserve-3d;
+  border:1px solid rgba(155,184,255,.14);
+  z-index:2;
+}
+
+/* Center Book Spine & Stitched Binding */
+.book-spine{
+  position:absolute;
+  top:0;bottom:0;left:50%;
+  width:28px;
+  transform:translateX(-50%);
+  background:linear-gradient(90deg,transparent 0%,rgba(2,5,13,.62) 45%,rgba(2,5,13,.82) 50%,rgba(2,5,13,.62) 55%,transparent 100%);
+  pointer-events:none;
+  z-index:6;
+}
+.spine-stitch{
+  position:absolute;
+  left:50%;transform:translateX(-50%);
+  width:2px;height:28px;border-radius:2px;
+  background:linear-gradient(180deg,rgba(239,68,84,.58),rgba(255,157,77,.42));
+}
+.spine-stitch.s1{top:18%}
+.spine-stitch.s2{top:48%}
+.spine-stitch.s3{top:78%}
+
+/* Static Opaque Notebook Pages */
+.diary-page{
+  position:relative;
+  min-width:0;
+  min-height:0;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  padding:22px 26px 20px 50px;
+  background-color:var(--paper-left);
+  z-index:2;
+}
+.diary-page.page-left{
+  border-radius:13px 0 0 13px;
+  background-image:linear-gradient(90deg,#091021 0%,#0b1427 84%,#070e1d 100%);
+  border-right:1px solid rgba(155,184,255,.08);
+}
+.diary-page.page-right{
+  border-radius:0 13px 13px 0;
+  background-image:linear-gradient(270deg,#091021 0%,#0c152a 84%,#070e1d 100%);
+}
+/* Classic Vertical Crimson Margin Line */
+.diary-page::before{
+  content:"";
+  position:absolute;
+  top:0;bottom:0;left:34px;
+  width:1px;
+  background:var(--paper-margin);
+  pointer-events:none;
+}
+
+/* Page Meta Header (Date + Tag + Page No) */
+.page-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-bottom:10px;
+  margin-bottom:10px;
+  border-bottom:1px solid rgba(155,184,255,.14);
+  flex-shrink:0;
+}
+.page-meta-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.page-date{
+  background:transparent;border:none;border-bottom:1px solid transparent;
+  font:500 .72rem var(--font-mono);color:var(--muted);
+  letter-spacing:.04em;width:118px;padding:2px 0;
+  outline:none;transition:border-color .18s,color .18s;
+}
+.page-date:focus{border-bottom-color:var(--orange-ink);color:var(--text)}
+
+.page-tag{
+  font:600 .62rem var(--font-mono);letter-spacing:.08em;text-transform:uppercase;
+  padding:2px 8px;border-radius:999px;border:1px solid var(--line-orange);
+  background:rgba(255,122,48,.14);color:var(--orange-bright);
+  cursor:pointer;outline:none;max-width:108px;
+}
+.page-tag option{background:#0b1326;color:var(--text)}
+.page-tag[data-tag="Lore"]{border-color:var(--line-red);background:rgba(239,68,84,.16);color:#ff9ba4}
+.page-tag[data-tag="Idea"],.page-tag[data-tag="Code"]{border-color:rgba(96,165,250,.36);background:rgba(37,99,235,.16);color:#93c5fd}
+
+.page-no{
+  font:500 .68rem var(--font-mono);color:var(--faint);letter-spacing:.08em;white-space:nowrap;
+}
+
+/* Editable Title */
+.page-title{
+  background:transparent;border:none;outline:none;
+  width:100%;
+  font:700 1.24rem var(--font-display);
+  letter-spacing:-.025em;
+  color:var(--text);
+  margin-bottom:8px;
+  padding:2px 0 4px;
+  border-bottom:1px dashed rgba(255,157,77,.20);
+  flex-shrink:0;
+}
+.page-title::placeholder{color:rgba(149,168,205,.42)}
+.page-title:focus{border-bottom-color:rgba(255,157,77,.65)}
+
+/* Handwritten Bold Orange Writable Ruled Body */
+.page-editor{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  outline:none;
+  font-family:var(--font-hand);
+  font-weight:700;
+  font-size:16.5px;
+  line-height:var(--rule-h);
+  letter-spacing:.012em;
+  color:var(--orange-ink);
+  caret-color:var(--orange-bright);
+  padding:1px 6px 14px 0;
+  background-image:repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--rule-h) - 1px),
+    var(--paper-line) calc(var(--rule-h) - 1px),
+    var(--paper-line) var(--rule-h)
+  );
+  background-attachment:local;
+  word-wrap:break-word;
+  overflow-wrap:break-word;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(255,157,77,.42) transparent;
+}
+.page-editor::-webkit-scrollbar{width:4px}
+.page-editor::-webkit-scrollbar-thumb{background:rgba(255,157,77,.4);border-radius:99px}
+.page-editor:empty::before{
+  content:attr(data-placeholder);
+  color:rgba(255,157,77,.32);
+  font-weight:400;
+  pointer-events:none;
+}
+
+/* Read mode disables accidental editing while allowing smooth flips */
+.diary-pages.read-mode .page-editor,
+.diary-pages.read-mode .page-title,
+.diary-pages.read-mode .page-date{
+  cursor:default;
+}
+.diary-pages.read-mode .page-tag{pointer-events:none}
+
+/* ===== Theme-Matched Text Highlights ===== */
+.page-editor mark,.flip-body mark{
+  font:inherit;
+  border-radius:5px;
+  padding:0 4px;
+  margin:0 -1px;
+  -webkit-box-decoration-break:clone;
+  box-decoration-break:clone;
+}
+mark.hl-orange{
+  background:rgba(255,118,40,.24);
+  color:#ffe3c2;
+  box-shadow:inset 0 -2px 0 rgba(255,154,68,.78);
+}
+mark.hl-red{
+  background:rgba(239,68,84,.27);
+  color:#ffd5dc;
+  box-shadow:inset 0 -2px 0 rgba(239,68,84,.82);
+}
+mark.hl-blue{
+  background:rgba(59,130,246,.25);
+  color:#dbeafe;
+  box-shadow:inset 0 -2px 0 rgba(96,165,250,.82);
+}
+
+/* Subtle clickable corner turn hints */
+.corner-turn{
+  position:absolute;
+  bottom:0;
+  width:38px;height:38px;
+  border:none;background:transparent;
+  cursor:pointer;
+  z-index:7;
+  padding:0;
+  transition:opacity .18s;
+}
+.corner-turn.prev{
+  left:0;
+  border-radius:0 0 0 13px;
+  background:linear-gradient(45deg,rgba(255,157,77,.18) 0%,rgba(239,68,84,.12) 38%,transparent 52%);
+}
+.corner-turn.next{
+  right:0;
+  border-radius:0 0 13px 0;
+  background:linear-gradient(315deg,rgba(255,157,77,.18) 0%,rgba(239,68,84,.12) 38%,transparent 52%);
+}
+.corner-turn:hover:not(:disabled){opacity:1;filter:brightness(1.35)}
+.corner-turn:disabled{opacity:.18;cursor:default}
+
+/* ===== Reusable Single GPU 3D Flip Leaf (Transform + Opacity ONLY) ===== */
+.flip-leaf{
+  position:absolute;
+  top:0;bottom:0;left:50%;width:50%;
+  transform-origin:left center;
+  transform-style:preserve-3d;
+  -webkit-transform-style:preserve-3d;
+  pointer-events:none;
+  display:none;
+  z-index:10;
+  backface-visibility:hidden;
+}
+.flip-leaf.active{
+  display:block;
+}
+.flip-face{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  padding:22px 26px 20px 50px;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  background-color:#0b1427;
+}
+.flip-face::before{
+  content:"";
+  position:absolute;top:0;bottom:0;left:34px;width:1px;
+  background:var(--paper-margin);pointer-events:none;
+}
+.flip-front{
+  border-radius:0 13px 13px 0;
+  background-image:linear-gradient(270deg,#091021 0%,#0c152a 84%,#070e1d 100%);
+  border-left:1px solid rgba(155,184,255,.12);
+}
+.flip-back{
+  border-radius:13px 0 0 13px;
+  background-image:linear-gradient(90deg,#091021 0%,#0b1427 84%,#070e1d 100%);
+  border-right:1px solid rgba(155,184,255,.12);
+  transform:rotateY(180deg);
+}
+
+.flip-title{
+  font:700 1.24rem var(--font-display);letter-spacing:-.025em;
+  color:var(--text);margin-bottom:8px;padding:2px 0 4px;
+  border-bottom:1px dashed rgba(255,157,77,.20);flex-shrink:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.flip-body{
+  flex:1;min-height:0;overflow:hidden;
+  font-family:var(--font-hand);font-weight:700;
+  font-size:16.5px;line-height:var(--rule-h);letter-spacing:.012em;
+  color:var(--orange-ink);padding:1px 6px 14px 0;
+  background-image:repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--rule-h) - 1px),
+    var(--paper-line) calc(var(--rule-h) - 1px),
+    var(--paper-line) var(--rule-h)
+  );
+  word-wrap:break-word;overflow-wrap:break-word;
+}
+
+/* Pure opacity-animated shadow gradient across turning leaf (zero box-shadow repaint) */
+.flip-shade{
+  position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,rgba(2,5,13,.75) 0%,rgba(2,5,13,.22) 55%,rgba(255,157,77,.05) 100%);
+}
+.flip-back .flip-shade{
+  background:linear-gradient(270deg,rgba(2,5,13,.75) 0%,rgba(2,5,13,.22) 55%,rgba(255,157,77,.05) 100%);
+}
+
+.flip-leaf.turning-next .flip-front .flip-shade{animation:shadeDarken .48s var(--ease-flip) both}
+.flip-leaf.turning-next .flip-back .flip-shade{animation:shadeLighten .48s var(--ease-flip) both}
+.flip-leaf.turning-prev .flip-back .flip-shade{animation:shadeDarken .48s var(--ease-flip) both}
+.flip-leaf.turning-prev .flip-front .flip-shade{animation:shadeLighten .48s var(--ease-flip) both}
+@keyframes shadeDarken{0%{opacity:0}52%{opacity:.52}100%{opacity:.58}}
+@keyframes shadeLighten{0%{opacity:.58}48%{opacity:.46}100%{opacity:0}}
+
+/* ===== Diary Bottom Nav Bar ===== */
+.diary-nav{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-top:16px;padding:0 4px;
+}
+.page-status{
+  font:500 .78rem var(--font-mono);color:var(--muted);letter-spacing:.04em;
+}
+.page-status strong{color:var(--orange-ink)}
+.nav-hint{font:400 .7rem var(--font-mono);color:var(--faint)}
+.mini-nav-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 16px;border-radius:999px;
+  border:1px solid var(--line-strong);
+  background:var(--surface);
+  font:500 .78rem var(--font-mono);color:var(--text);
+  cursor:pointer;
+  transition:border-color .18s,background .18s,transform .22s var(--spring);
+}
+.mini-nav-btn:hover:not(:disabled){
+  border-color:var(--line-orange);background:var(--orange-soft);transform:translateY(-1px);
+}
+.mini-nav-btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* Quick Toast */
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translate3d(-50%,16px,0);
+  padding:8px 18px;border-radius:999px;
+  border:1px solid var(--line-orange);
+  background:rgba(8,14,29,.96);
+  color:var(--text);font:500 .76rem var(--font-mono);
+  box-shadow:0 12px 28px rgba(0,0,0,.55);
+  opacity:0;pointer-events:none;z-index:80;
+  transition:opacity .2s ease,transform .25s var(--ease);
+}
+.toast.show{opacity:1;transform:translate3d(-50%,0,0)}
+
+/* ===== Bottom Page Actions ===== */
+.closing-actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:28px 0 64px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 26px;border-radius:999px;font-weight:500;font-size:.93rem;
+  border:1px solid var(--line-strong);background:var(--surface);color:var(--text);
+  cursor:pointer;position:relative;overflow:hidden;
+  transition:border-color .22s,background .22s,transform .3s var(--spring);
+}
+.btn:hover{border-color:var(--line-red);background:var(--surface-hover);transform:translateY(-2px)}
+.btn.primary{
+  background:linear-gradient(135deg,var(--red-bright),#d4263b);border-color:transparent;
+  color:#fff;font-weight:600;box-shadow:0 10px 24px rgba(239,68,84,.30);
+}
+.btn.primary::after{
+  content:"";position:absolute;top:0;left:0;width:55%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);
+  transform:translateX(-160%) skewX(-20deg);transition:transform .6s var(--ease);
+}
+.btn.primary:hover::after{transform:translateX(260%) skewX(-20deg)}
+
+/* ===== Footer ===== */
+footer{padding:26px 0 42px;color:var(--faint);font:400 .78rem var(--font-mono);border-top:1px solid rgba(155,184,255,.08)}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+footer .heart{color:var(--red-bright)}
+footer a{transition:color .2s}
+footer a:hover{color:var(--red-bright)}
+
+/* ===== Responsive: Single-Page Diary Mode on Tablet/Mobile ===== */
+@media(max-width:860px){
+  .side-turn{display:none}
+  .diary-cover{padding:11px 12px 14px;border-radius:22px}
+  .diary-ribbon{right:34px;width:16px;height:30px}
+  .paper-stack.left,.book-spine,.diary-page.page-right{display:none}
+  .book-shell{padding:0 5px 0 0}
+  .diary-pages{
+    grid-template-columns:1fr;
+    height:500px;
+    border-radius:12px;
+  }
+  .diary-page.page-left{
+    border-radius:11px;
+    border-right:none;
+    padding:18px 18px 18px 42px;
+  }
+  .diary-page::before,.flip-face::before{left:28px}
+  .flip-leaf{left:0;width:100%}
+  .flip-front{border-radius:11px;border-left:none}
+  .flip-face{padding:18px 18px 18px 42px}
+  .flip-back{display:none}
+  .corner-turn.next{border-radius:0 0 11px 0}
+  .corner-turn.prev{border-radius:0 0 0 11px}
+  .page-editor,.flip-body{font-size:15.5px}
+  .nav-hint{display:none}
+}
+
+@media(max-width:600px){
+  header.pill-nav{gap:10px;width:100%;max-width:440px}
+  .pill-nav nav a.hide-sm{display:none}
+  .moon-wrap{top:9%;right:6%;width:52px;opacity:.55}
+  .hero{padding:92px 0 18px}
+  .diary-toolbar{padding:10px 12px;gap:9px;border-radius:18px}
+  .tb-label{display:none}
+  .diary-pages{height:460px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- Subtle Hollow Hills Backdrop -->
+<div class="space-bg" id="spaceBg" aria-hidden="true">
+  <canvas id="starfield"></canvas>
+
+  <div class="moon-wrap">
+    <div class="moon-halo"></div>
+    <div class="moon-disc"></div>
+  </div>
+
+  <div class="mtn-layer mtn-far">
+    <svg viewBox="0 0 1440 280" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="ddFarFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#101f3d"/>
+          <stop offset="60%" stop-color="#081124"/>
+          <stop offset="100%" stop-color="#040812"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,158 L110,104 L218,142 L344,68 L468,136 L588,108 L712,172 L836,192 L958,134 L1086,90 L1212,148 L1338,102 L1440,138 L1440,280 L0,280 Z" fill="url(#ddFarFill)"/>
+      <path d="M0,158 L110,104 L218,142 L344,68 L468,136 L588,108 L712,172 L836,192 L958,134 L1086,90 L1212,148 L1338,102 L1440,138" fill="none" stroke="rgba(165,198,255,0.10)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>
+
+  <div class="mtn-layer mtn-near">
+    <svg viewBox="0 0 1440 190" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="ddNearFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#070e1f"/>
+          <stop offset="58%" stop-color="#040813"/>
+          <stop offset="100%" stop-color="#040812"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,108 Q185,62 360,118 T760,144 T1140,102 T1440,94 L1440,190 L0,190 Z" fill="url(#ddNearFill)"/>
+      <path d="M0,108 Q185,62 360,118 T760,144 T1140,102 T1440,94" fill="none" stroke="rgba(255,112,56,0.08)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>
+
+  <div class="horizon-mist"></div>
+  <canvas id="fireflies"></canvas>
+</div>
+
+<!-- Floating Rounded Pill Navbar -->
+<div class="nav-shell">
+  <header class="pill-nav" id="pillNav">
+    <a href="hollowhills.html" class="brand" aria-label="Back to Hollow Hills">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>← Hollow Hills</span>
+    </a>
+    <nav aria-label="Page sections">
+      <a href="#diary" class="hide-sm active">Diary</a>
+      <a href="frameshh.html" class="hide-sm">Frames</a>
+      <a href="index.html#contact" class="cta">Contact</a>
+    </nav>
+  </header>
+</div>
+
+<!-- Compact Header -->
+<header class="hero wrap" id="top">
+  <div class="tag hero-in" style="--d:0">
+    <span class="dot"></span> HOLLOW HILLS / DEV JOURNAL
+  </div>
+  <h1 class="hero-in" style="--d:1">
+    Dear <span class="accent">Diary.</span>
+  </h1>
+  <p class="subtitle hero-in" style="--d:2">
+    Write build logs, ideas and story notes in orange ink — select any line to highlight it and flip pages left or right.
+  </p>
+</header>
+
+<main class="wrap">
+  <section id="diary" class="diary-section" aria-label="Interactive dev diary">
+
+    <!-- Toolbar: Highlights + Write/Read Mode + Add Page + Export + Save Indicator -->
+    <div class="diary-toolbar" role="toolbar" aria-label="Diary tools">
+      <div class="tb-group">
+        <span class="tb-label">Highlight</span>
+        <button type="button" class="hl-btn orange" data-hl="hl-orange" title="Highlight selected text in orange">
+          <span class="hl-swatch" aria-hidden="true"></span> Orange
+        </button>
+        <button type="button" class="hl-btn red" data-hl="hl-red" title="Highlight selected text in crimson">
+          <span class="hl-swatch" aria-hidden="true"></span> Red
+        </button>
+        <button type="button" class="hl-btn blue" data-hl="hl-blue" title="Highlight selected text in moonlight blue">
+          <span class="hl-swatch" aria-hidden="true"></span> Blue
+        </button>
+        <button type="button" class="hl-btn clear" data-hl="clear" title="Remove highlight from selection">
+          Clear
+        </button>
+      </div>
+
+      <div class="tb-group">
+        <div class="mode-toggle" role="group" aria-label="Diary mode">
+          <button type="button" class="mode-btn active" id="modeWriteBtn" aria-pressed="true">Write</button>
+          <button type="button" class="mode-btn" id="modeReadBtn" aria-pressed="false">Read</button>
+        </div>
+        <button type="button" class="tb-btn" id="addPageBtn">+ Page</button>
+        <button type="button" class="tb-btn" id="exportBtn" title="Download backup as text file">Export ↓</button>
+        <span class="save-chip" id="saveChip" role="status" aria-live="polite">
+          <span class="save-dot" aria-hidden="true"></span>
+          <span id="saveText">Saved</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Book Frame + Side Turn Arrows -->
+    <div class="diary-stage">
+      <button type="button" class="side-turn" id="sidePrev" aria-label="Previous pages" title="Previous (Ctrl+←)">←</button>
+
+      <div class="diary-cover">
+        <div class="diary-ribbon" aria-hidden="true"></div>
+
+        <div class="book-shell">
+          <div class="paper-stack left" aria-hidden="true"></div>
+          <div class="paper-stack right" aria-hidden="true"></div>
+
+          <div class="diary-pages" id="diaryPages">
+
+            <!-- Left Static Page -->
+            <article class="diary-page page-left" id="leftPage">
+              <div class="page-head">
+                <div class="page-meta-left">
+                  <input type="text" class="page-date" id="leftDate" maxlength="20" placeholder="Date / Log" aria-label="Left page date">
+                  <select class="page-tag" id="leftTag" aria-label="Left page tag">
+                    <option value="Dev Log">Dev Log</option>
+                    <option value="Lore">Lore</option>
+                    <option value="Idea">Idea</option>
+                    <option value="Code">Code</option>
+                    <option value="Bug">Bug</option>
+                  </select>
+                </div>
+                <span class="page-no" id="leftNo">Page 01</span>
+              </div>
+              <input type="text" class="page-title" id="leftTitle" maxlength="60" placeholder="Entry title..." aria-label="Left page title">
+              <div class="page-editor" id="leftEditor" contenteditable="true" spellcheck="false" data-placeholder="Click here and start writing in orange ink..." aria-label="Left page entry text"></div>
+              <button type="button" class="corner-turn prev" id="cornerPrev" aria-label="Flip to previous page"></button>
+            </article>
+
+            <!-- Right Static Page -->
+            <article class="diary-page page-right" id="rightPage">
+              <div class="page-head">
+                <div class="page-meta-left">
+                  <input type="text" class="page-date" id="rightDate" maxlength="20" placeholder="Date / Log" aria-label="Right page date">
+                  <select class="page-tag" id="rightTag" aria-label="Right page tag">
+                    <option value="Dev Log">Dev Log</option>
+                    <option value="Lore">Lore</option>
+                    <option value="Idea">Idea</option>
+                    <option value="Code">Code</option>
+                    <option value="Bug">Bug</option>
+                  </select>
+                </div>
+                <span class="page-no" id="rightNo">Page 02</span>
+              </div>
+              <input type="text" class="page-title" id="rightTitle" maxlength="60" placeholder="Entry title..." aria-label="Right page title">
+              <div class="page-editor" id="rightEditor" contenteditable="true" spellcheck="false" data-placeholder="Write your next thought or note here..." aria-label="Right page entry text"></div>
+              <button type="button" class="corner-turn next" id="cornerNext" aria-label="Flip to next page"></button>
+            </article>
+
+            <!-- Center Book Spine -->
+            <div class="book-spine" aria-hidden="true">
+              <span class="spine-stitch s1"></span>
+              <span class="spine-stitch s2"></span>
+              <span class="spine-stitch s3"></span>
+            </div>
+
+            <!-- Single Reusable GPU 3D Flip Leaf -->
+            <div class="flip-leaf" id="flipLeaf" aria-hidden="true">
+              <div class="flip-face flip-front">
+                <div class="page-head">
+                  <div class="page-meta-left">
+                    <span class="page-date" id="ffDate"></span>
+                    <span class="page-tag" id="ffTag"></span>
+                  </div>
+                  <span class="page-no" id="ffNo"></span>
+                </div>
+                <div class="flip-title" id="ffTitle"></div>
+                <div class="flip-body" id="ffBody"></div>
+                <div class="flip-shade"></div>
+              </div>
+
+              <div class="flip-face flip-back">
+                <div class="page-head">
+                  <div class="page-meta-left">
+                    <span class="page-date" id="fbDate"></span>
+                    <span class="page-tag" id="fbTag"></span>
+                  </div>
+                  <span class="page-no" id="fbNo"></span>
+                </div>
+                <div class="flip-title" id="fbTitle"></div>
+                <div class="flip-body" id="fbBody"></div>
+                <div class="flip-shade"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="side-turn" id="sideNext" aria-label="Next pages" title="Next (Ctrl+→)">→</button>
+    </div>
+
+    <!-- Bottom Page Controls -->
+    <div class="diary-nav">
+      <button type="button" class="mini-nav-btn" id="btnPrev">← Prev</button>
+      <div style="text-align:center">
+        <div class="page-status" id="pageStatus">Pages <strong>01–02</strong> / 06</div>
+        <div class="nav-hint">Ctrl + ← / → to flip · Select text to highlight</div>
+      </div>
+      <button type="button" class="mini-nav-btn" id="btnNext">Next →</button>
+    </div>
+
+  </section>
+
+  <div class="closing-actions">
+    <a href="hollowhills.html" class="btn primary">← Back to Hollow Hills</a>
+    <a href="frameshh.html" class="btn">🎥 Open Frames</a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Made with <span class="heart">♥</span> by Mehran.</span>
+    <a href="#top">Top ↑</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePtr = window.matchMedia('(pointer: fine)').matches;
+
+const STORAGE_KEY = 'hollow_hills_dear_diary_v1';
+const FLIP_MS = 480;
+const MOBILE_BP = 860;
+
+/* Starter Hollow Hills diary pages (stored & editable locally) */
+const DEFAULT_PAGES = [
+  {
+    date: 'Entry 01',
+    tag: 'Dev Log',
+    title: 'Welcome to Hollow Hills',
+    html:
+      'Started keeping notes for <mark class="hl-orange">Hollow Hills</mark> right here. ' +
+      'A first-person night defense game built in Unity, C# and Blender.<br><br>' +
+      'You play as <mark class="hl-red">Stitch the scarecrow</mark>, standing near the last burning candles of an abandoned house while shadows crawl out of the surrounding forest.'
+  },
+  {
+    date: 'Entry 02',
+    tag: 'Lore',
+    title: 'Before the Shadows Woke',
+    html:
+      'A grandfather and his granddaughter lived in this quiet house. She was afraid of the dark, so every night he lit <mark class="hl-orange">candles inside pumpkins</mark> all around the grounds.<br><br>' +
+      'One day they left. The house went silent, the darkness grew, and the <mark class="hl-red">shadows woke up</mark>. Stitch found a powerful gun beside the last flames.'
+  },
+  {
+    date: 'Entry 03',
+    tag: 'Idea',
+    title: 'The Grounds & Forest',
+    html:
+      'Moonlight over the house, a <mark class="hl-blue">backyard behind</mark>, a <mark class="hl-blue">farm field in front</mark>, and a fence lined with bushes framing the playable yard.<br><br>' +
+      'Beyond the fence sits a dense forest you can never enter — yet shadows can slip out of the trees from every single side.'
+  },
+  {
+    date: 'Entry 04',
+    tag: 'Code',
+    title: 'Fireballs, Recoil & First Clip',
+    html:
+      'The shotgun-style gun fires <mark class="hl-orange">one glowing fireball per click</mark> with wild recoil, screen shake, no crosshair and arcing drop.<br><br>' +
+      'Built with Unity Particle System, color-matched <mark class="hl-blue">Trail Renderer</mark>, real physics projectiles, <mark class="hl-blue">occlusion culling</mark>, camera tilt and a procedural skybox. ' +
+      'If all candles go out or your <mark class="hl-red">5 hearts</mark> run dry, darkness wins.'
+  },
+  {
+    date: 'Entry 05',
+    tag: 'Dev Log',
+    title: '',
+    html: ''
+  },
+  {
+    date: 'Entry 06',
+    tag: 'Idea',
+    title: '',
+    html: ''
+  }
+];
+
+/* ===== Single 30 FPS Backdrop Loop: Starfield + Subtle Fireflies ===== */
+let pauseScene = () => {};
+let resumeScene = () => {};
+let isFlipping = false;
+
+(function initNightBackdrop() {
+  const starCanvas = document.getElementById('starfield');
+  const ffCanvas = document.getElementById('fireflies');
+  if (!starCanvas) return;
+
+  const sCtx = starCanvas.getContext('2d');
+  const fCtx = ffCanvas ? ffCanvas.getContext('2d') : null;
+  const FRAME_MS = 1000 / 30;
+  let w = 0, h = 0, ffH = 0;
+  let stars = [], fireflies = [];
+  let meteor = null, meteorTimer = 6;
+  let lastDraw = 0, rafId = null, isPaused = false;
+  let mx = 0, my = 0, tmx = 0, tmy = 0;
+
+  const layers = [
+    { count: 38, size: 1, speedMin: 7,  speedMax: 13, scrollMul: 0.04, mouseMul: 5,  alphaMin: 0.28, alphaMax: 0.52, sparkle: false, twinkle: false },
+    { count: 20, size: 2, speedMin: 18, speedMax: 28, scrollMul: 0.12, mouseMul: 12, alphaMin: 0.46, alphaMax: 0.76, sparkle: false, twinkle: true },
+    { count: 7,  size: 3, speedMin: 34, speedMax: 52, scrollMul: 0.22, mouseMul: 18, alphaMin: 0.66, alphaMax: 0.90, sparkle: true,  twinkle: true }
+  ];
+
+  function makeSprite(coreHex, midRgba) {
+    const c = document.createElement('canvas');
+    c.width = 20; c.height = 20;
+    const gctx = c.getContext('2d');
+    const g = gctx.createRadialGradient(10, 10, 0, 10, 10, 10);
+    g.addColorStop(0, coreHex);
+    g.addColorStop(0.24, midRgba);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    gctx.fillStyle = g;
+    gctx.fillRect(0, 0, 20, 20);
+    return c;
+  }
+
+  const ffAmber = makeSprite('#fff0b8', 'rgba(255,157,77,0.38)');
+  const ffRed = makeSprite('#ffccd2', 'rgba(239,68,84,0.30)');
+
+  function pickColor(li) {
+    if (li === 0) return '#dce8ff';
+    const r = Math.random();
+    if (r < 0.74) return '#eef3ff';
+    if (r < 0.89) return '#93c5fd';
+    return '#ff7b88';
+  }
+
+  function seedStars() {
+    stars = [];
+    const scale = w < 640 ? 0.6 : 1;
+    layers.forEach((cfg, li) => {
+      const n = Math.round(cfg.count * scale);
+      for (let i = 0; i < n; i++) {
+        stars.push({
+          x: Math.random() * w, y: Math.random() * h * 0.86, s: cfg.size,
+          speed: cfg.speedMin + Math.random() * (cfg.speedMax - cfg.speedMin),
+          scrollMul: cfg.scrollMul, mouseMul: cfg.mouseMul,
+          alpha: cfg.alphaMin + Math.random() * (cfg.alphaMax - cfg.alphaMin),
+          phase: Math.random() * 6.28, tSpeed: 1 + Math.random() * 1.3,
+          color: pickColor(li), sparkle: cfg.sparkle, twinkle: cfg.twinkle
+        });
+      }
+    });
+  }
+
+  function seedFireflies() {
+    fireflies = [];
+    if (!fCtx) return;
+    const total = w < 640 ? 5 : 9;
+    for (let i = 0; i < total; i++) {
+      fireflies.push({
+        x: w * (0.04 + Math.random() * 0.92),
+        y: ffH * (0.20 + Math.random() * 0.72),
+        vx: -(4 + Math.random() * 7), vy: -(3 + Math.random() * 6),
+        swayAmp: 6 + Math.random() * 10, swaySpeed: 0.7 + Math.random() * 0.9,
+        pulsePhase: Math.random() * 6.28, pulseSpeed: 1.1 + Math.random() * 1.6,
+        size: 10 + Math.random() * 7, sprite: Math.random() < 0.25 ? ffRed : ffAmber
+      });
+    }
+  }
+
+  function resize() {
+    w = window.innerWidth;
+    h = window.innerHeight;
+    starCanvas.width = w;
+    starCanvas.height = h;
+    if (ffCanvas) {
+      ffH = Math.max(150, Math.round(h * 0.34));
+      ffCanvas.width = w;
+      ffCanvas.height = ffH;
+    }
+    seedStars();
+    seedFireflies();
+    drawFrame(0);
+  }
+
+  function wrap(v, max) { v %= max; return v < 0 ? v + max : v; }
+
+  function drawFrame(dt) {
+    sCtx.clearRect(0, 0, w, h);
+    const sy = window.scrollY || window.pageYOffset;
+    mx += (tmx - mx) * 0.1;
+    my += (tmy - my) * 0.1;
+    const spanW = w + 32, spanH = h + 32;
+
+    for (let i = 0; i < stars.length; i++) {
+      const st = stars[i];
+      if (!reduced) {
+        st.x -= st.speed * dt;
+        if (st.x < -16) st.x += spanW;
+        if (st.twinkle) st.phase += st.tSpeed * dt;
+      }
+      const px = (wrap(st.x - mx * st.mouseMul, spanW) - 16) | 0;
+      const py = (wrap(st.y - sy * st.scrollMul - my * st.mouseMul, spanH) - 16) | 0;
+      sCtx.globalAlpha = (!reduced && st.twinkle) ? st.alpha * (0.76 + 0.24 * Math.sin(st.phase)) : st.alpha;
+      sCtx.fillStyle = st.color;
+      if (st.sparkle) {
+        sCtx.fillRect(px - 4, py, 9, 1);
+        sCtx.fillRect(px, py - 4, 1, 9);
+        sCtx.fillRect(px - 1, py - 1, 3, 3);
+      } else {
+        sCtx.fillRect(px, py, st.s, st.s);
+      }
+    }
+
+    if (!reduced) {
+      if (!meteor) {
+        meteorTimer -= dt;
+        if (meteorTimer <= 0) {
+          meteor = {
+            x: w + 80, y: Math.random() * (h * 0.40),
+            len: 75 + Math.random() * 65, speed: 420 + Math.random() * 180,
+            dy: 0.10, tint: Math.random() > 0.35 ? 'rgba(238,243,255,' : 'rgba(255,157,77,'
+          };
+          meteorTimer = 6 + Math.random() * 5;
+        }
+      } else {
+        meteor.x -= meteor.speed * dt;
+        meteor.y += meteor.speed * meteor.dy * dt;
+        const tx = meteor.x + meteor.len;
+        const ty = meteor.y - meteor.len * meteor.dy;
+        const grad = sCtx.createLinearGradient(meteor.x, meteor.y, tx, ty);
+        grad.addColorStop(0, meteor.tint + '0.60)');
+        grad.addColorStop(1, meteor.tint + '0)');
+        sCtx.globalAlpha = 1;
+        sCtx.strokeStyle = grad;
+        sCtx.lineWidth = 1.4;
+        sCtx.beginPath();
+        sCtx.moveTo(meteor.x, meteor.y);
+        sCtx.lineTo(tx, ty);
+        sCtx.stroke();
+        if (tx < -20 || meteor.y > h * 0.72) meteor = null;
+      }
+    }
+    sCtx.globalAlpha = 1;
+
+    if (!fCtx) return;
+    fCtx.clearRect(0, 0, w, ffH);
+    for (let i = 0; i < fireflies.length; i++) {
+      const f = fireflies[i];
+      if (!reduced) {
+        f.x += f.vx * dt; f.y += f.vy * dt; f.pulsePhase += f.pulseSpeed * dt;
+        if (f.x < -18) f.x = w + 16;
+        if (f.y < -16) { f.y = ffH + 14; f.x = Math.random() * w; }
+      }
+      const swayX = reduced ? 0 : Math.sin(f.pulsePhase * f.swaySpeed) * f.swayAmp;
+      const alpha = reduced ? 0.48 : (0.14 + 0.56 * Math.max(0, Math.sin(f.pulsePhase)));
+      if (alpha < 0.05) continue;
+      const half = f.size * 0.5;
+      fCtx.globalAlpha = alpha;
+      fCtx.drawImage(f.sprite, ((f.x + swayX - half) | 0), ((f.y - half) | 0), f.size, f.size);
+    }
+    fCtx.globalAlpha = 1;
+  }
+
+  function loop(now) {
+    if (isPaused) return;
+    rafId = requestAnimationFrame(loop);
+    if (now - lastDraw < FRAME_MS) return;
+    const dt = lastDraw ? Math.min((now - lastDraw) / 1000, 0.1) : 0.033;
+    lastDraw = now;
+    drawFrame(dt);
+  }
+
+  pauseScene = () => {
+    isPaused = true;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  };
+
+  resumeScene = () => {
+    if (reduced || document.hidden || isFlipping || !isPaused) return;
+    isPaused = false;
+    lastDraw = 0;
+    rafId = requestAnimationFrame(loop);
+  };
+
+  if (finePtr && !reduced) {
+    window.addEventListener('pointermove', e => {
+      tmx = (e.clientX / w - 0.5) * 2;
+      tmy = (e.clientY / h - 0.5) * 2;
+    }, { passive: true });
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pauseScene();
+    else resumeScene();
+  });
+
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 140);
+  }, { passive: true });
+
+  resize();
+  if (!reduced) rafId = requestAnimationFrame(loop);
+})();
+
+/* ===== Safe HTML Sanitizer for Highlights inside Diary Pages ===== */
+const ALLOWED_HL = new Set(['hl-orange', 'hl-red', 'hl-blue']);
+
+function sanitizeHtml(rawHtml) {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = String(rawHtml || '');
+  const out = document.createDocumentFragment();
+
+  function walk(node, target) {
+    node.childNodes.forEach(child => {
+      if (child.nodeType === Node.TEXT_NODE) {
+        target.appendChild(document.createTextNode(child.nodeValue));
+      } else if (child.nodeType === Node.ELEMENT_NODE) {
+        const tag = child.tagName;
+        if (tag === 'BR') {
+          target.appendChild(document.createElement('br'));
+        } else if (tag === 'MARK') {
+          const m = document.createElement('mark');
+          const cls = Array.from(child.classList).find(c => ALLOWED_HL.has(c));
+          if (cls) m.className = cls;
+          walk(child, m);
+          target.appendChild(m);
+        } else if (tag === 'DIV' || tag === 'P') {
+          if (target.childNodes.length && target.lastChild.nodeName !== 'BR') {
+            target.appendChild(document.createElement('br'));
+          }
+          walk(child, target);
+        } else {
+          walk(child, target);
+        }
+      }
+    });
+  }
+
+  walk(tpl.content, out);
+  const holder = document.createElement('div');
+  holder.appendChild(out);
+  return holder.innerHTML;
+}
+
+/* ===== Diary State & Local Storage ===== */
+function loadPages() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_PAGES.map(p => ({ ...p }));
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || !parsed.length) return DEFAULT_PAGES.map(p => ({ ...p }));
+    const cleaned = parsed.map((p, i) => ({
+      date: typeof p.date === 'string' ? p.date.slice(0, 20) : 'Entry ' + pad2(i + 1),
+      tag: ['Dev Log', 'Lore', 'Idea', 'Code', 'Bug'].includes(p.tag) ? p.tag : 'Dev Log',
+      title: typeof p.title === 'string' ? p.title.slice(0, 60) : '',
+      html: sanitizeHtml(p.html || '')
+    }));
+    if (cleaned.length % 2 !== 0) {
+      cleaned.push({ date: 'Entry ' + pad2(cleaned.length + 1), tag: 'Dev Log', title: '', html: '' });
+    }
+    return cleaned;
+  } catch {
+    return DEFAULT_PAGES.map(p => ({ ...p }));
+  }
+}
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+let pages = loadPages();
+let isMobile = window.innerWidth <= MOBILE_BP;
+let currentPage = 0; // On desktop always even (left page index of current spread)
+let readMode = false;
+let saveTimer = 0;
+let toastTimer = 0;
+let flipTimer = 0;
+let lastActiveEditor = null;
+
+/* ===== DOM Refs ===== */
+const diaryPagesEl = document.getElementById('diaryPages');
+const leftDateEl = document.getElementById('leftDate');
+const leftTagEl = document.getElementById('leftTag');
+const leftNoEl = document.getElementById('leftNo');
+const leftTitleEl = document.getElementById('leftTitle');
+const leftEditorEl = document.getElementById('leftEditor');
+
+const rightDateEl = document.getElementById('rightDate');
+const rightTagEl = document.getElementById('rightTag');
+const rightNoEl = document.getElementById('rightNo');
+const rightTitleEl = document.getElementById('rightTitle');
+const rightEditorEl = document.getElementById('rightEditor');
+
+const flipLeaf = document.getElementById('flipLeaf');
+const ffDate = document.getElementById('ffDate');
+const ffTag = document.getElementById('ffTag');
+const ffNo = document.getElementById('ffNo');
+const ffTitle = document.getElementById('ffTitle');
+const ffBody = document.getElementById('ffBody');
+
+const fbDate = document.getElementById('fbDate');
+const fbTag = document.getElementById('fbTag');
+const fbNo = document.getElementById('fbNo');
+const fbTitle = document.getElementById('fbTitle');
+const fbBody = document.getElementById('fbBody');
+
+const sidePrev = document.getElementById('sidePrev');
+const sideNext = document.getElementById('sideNext');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+const cornerPrev = document.getElementById('cornerPrev');
+const cornerNext = document.getElementById('cornerNext');
+const pageStatusEl = document.getElementById('pageStatus');
+
+const modeWriteBtn = document.getElementById('modeWriteBtn');
+const modeReadBtn = document.getElementById('modeReadBtn');
+const addPageBtn = document.getElementById('addPageBtn');
+const exportBtn = document.getElementById('exportBtn');
+const saveChip = document.getElementById('saveChip');
+const saveText = document.getElementById('saveText');
+const toastEl = document.getElementById('toast');
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1900);
+}
+
+function persistNow() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(pages));
+    saveChip.classList.remove('saving');
+    saveText.textContent = 'Saved';
+  } catch {
+    saveChip.classList.remove('saving');
+    saveText.textContent = 'Session only';
+  }
+}
+
+function scheduleSave() {
+  saveChip.classList.add('saving');
+  saveText.textContent = 'Saving...';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(persistNow, 350);
+}
+
+/* Flush visible editors directly into pages[] */
+function flushVisible() {
+  const leftIdx = isMobile ? currentPage : currentPage;
+  if (pages[leftIdx]) {
+    pages[leftIdx].date = leftDateEl.value.slice(0, 20);
+    pages[leftIdx].tag = leftTagEl.value;
+    pages[leftIdx].title = leftTitleEl.value.slice(0, 60);
+    pages[leftIdx].html = sanitizeHtml(leftEditorEl.innerHTML);
+  }
+  if (!isMobile && pages[currentPage + 1]) {
+    pages[currentPage + 1].date = rightDateEl.value.slice(0, 20);
+    pages[currentPage + 1].tag = rightTagEl.value;
+    pages[currentPage + 1].title = rightTitleEl.value.slice(0, 60);
+    pages[currentPage + 1].html = sanitizeHtml(rightEditorEl.innerHTML);
+  }
+}
+
+function fillStaticPage(side, idx) {
+  const p = pages[idx] || { date: '', tag: 'Dev Log', title: '', html: '' };
+  if (side === 'left') {
+    leftDateEl.value = p.date;
+    leftTagEl.value = p.tag;
+    leftTagEl.dataset.tag = p.tag;
+    leftNoEl.textContent = 'Page ' + pad2(idx + 1);
+    leftTitleEl.value = p.title;
+    leftEditorEl.innerHTML = sanitizeHtml(p.html);
+    leftEditorEl.dataset.pageIdx = String(idx);
+  } else {
+    rightDateEl.value = p.date;
+    rightTagEl.value = p.tag;
+    rightTagEl.dataset.tag = p.tag;
+    rightNoEl.textContent = 'Page ' + pad2(idx + 1);
+    rightTitleEl.value = p.title;
+    rightEditorEl.innerHTML = sanitizeHtml(p.html);
+    rightEditorEl.dataset.pageIdx = String(idx);
+  }
+}
+
+function fillFlipFace(face, idx) {
+  const p = pages[idx] || { date: '', tag: 'Dev Log', title: '', html: '' };
+  if (face === 'front') {
+    ffDate.textContent = p.date;
+    ffTag.textContent = p.tag;
+    ffTag.dataset.tag = p.tag;
+    ffNo.textContent = 'Page ' + pad2(idx + 1);
+    ffTitle.textContent = p.title || 'Untitled';
+    ffBody.innerHTML = sanitizeHtml(p.html);
+  } else {
+    fbDate.textContent = p.date;
+    fbTag.textContent = p.tag;
+    fbTag.dataset.tag = p.tag;
+    fbNo.textContent = 'Page ' + pad2(idx + 1);
+    fbTitle.textContent = p.title || 'Untitled';
+    fbBody.innerHTML = sanitizeHtml(p.html);
+  }
+}
+
+function updateNavUI() {
+  const total = pages.length;
+  const atStart = currentPage <= 0;
+  const atEnd = isMobile ? currentPage >= total - 1 : currentPage + 2 >= total;
+
+  sidePrev.disabled = atStart;
+  btnPrev.disabled = atStart;
+  cornerPrev.disabled = atStart;
+
+  sideNext.disabled = atEnd;
+  btnNext.disabled = atEnd;
+  cornerNext.disabled = atEnd;
+
+  pageStatusEl.textContent = '';
+  pageStatusEl.appendChild(document.createTextNode(isMobile ? 'Page ' : 'Pages '));
+  const strong = document.createElement('strong');
+  strong.textContent = isMobile
+    ? pad2(currentPage + 1)
+    : pad2(currentPage + 1) + '–' + pad2(currentPage + 2);
+  pageStatusEl.append(strong, document.createTextNode(' / ' + pad2(total)));
+}
+
+function renderSpread() {
+  if (!isMobile && currentPage % 2 !== 0) currentPage -= 1;
+  currentPage = Math.max(0, Math.min(currentPage, isMobile ? pages.length - 1 : pages.length - 2));
+  fillStaticPage('left', currentPage);
+  if (!isMobile) fillStaticPage('right', currentPage + 1);
+  updateNavUI();
+}
+
+/* ===== Ultra-Smooth GPU-Composited 3D Page Flip ===== */
+function flipPage(dir) {
+  if (isFlipping) return;
+  const step = isMobile ? 1 : 2;
+  const target = currentPage + dir * step;
+  if (target < 0 || (isMobile ? target >= pages.length : target >= pages.length)) return;
+
+  flushVisible();
+  scheduleSave();
+
+  if (document.activeElement && diaryPagesEl.contains(document.activeElement)) {
+    document.activeElement.blur();
+  }
+
+  if (reduced) {
+    currentPage = target;
+    renderSpread();
+    return;
+  }
+
+  isFlipping = true;
+  pauseScene(); // Give 100% compositor frame budget to the 3D flip
+
+  clearTimeout(flipTimer);
+  flipLeaf.classList.remove('turning-next', 'turning-prev', 'active');
+  flipLeaf.style.transition = 'none';
+  flipLeaf.style.willChange = 'transform, opacity';
+  flipLeaf.style.opacity = '1';
+
+  if (isMobile) {
+    // Single-page left-hinged flip on mobile/tablet
+    if (dir > 0) {
+      fillFlipFace('front', currentPage);
+      fillStaticPage('left', target);
+      flipLeaf.style.transform = 'rotateY(0deg)';
+      flipLeaf.classList.add('active', 'turning-next');
+      void flipLeaf.offsetWidth;
+
+      requestAnimationFrame(() => {
+        flipLeaf.style.transition = `transform ${FLIP_MS}ms var(--ease-flip), opacity ${FLIP_MS}ms ease`;
+        flipLeaf.style.transform = 'rotateY(-102deg)';
+        flipLeaf.style.opacity = '0.18';
+      });
+    } else {
+      fillFlipFace('front', target);
+      flipLeaf.style.transform = 'rotateY(-102deg)';
+      flipLeaf.style.opacity = '0.18';
+      flipLeaf.classList.add('active', 'turning-prev');
+      void flipLeaf.offsetWidth;
+
+      requestAnimationFrame(() => {
+        flipLeaf.style.transition = `transform ${FLIP_MS}ms var(--ease-flip), opacity 280ms ease`;
+        flipLeaf.style.transform = 'rotateY(0deg)';
+        flipLeaf.style.opacity = '1';
+      });
+    }
+  } else {
+    // Physically accurate 2-page desktop spread flip around center spine
+    if (dir > 0) {
+      // Forward: Right(current+1) -> Left(target) over static Left(current) / Right(target+1)
+      fillFlipFace('front', currentPage + 1);
+      fillFlipFace('back', target);
+      fillStaticPage('right', target + 1);
+      flipLeaf.style.transform = 'rotateY(0deg)';
+      flipLeaf.classList.add('active', 'turning-next');
+      void flipLeaf.offsetWidth;
+
+      requestAnimationFrame(() => {
+        flipLeaf.style.transition = `transform ${FLIP_MS}ms var(--ease-flip)`;
+        flipLeaf.style.transform = 'rotateY(-180deg)';
+      });
+    } else {
+      // Backward: Left(current) swings right showing Right(target+1) over static Left(target) / Right(current+1)
+      fillFlipFace('back', currentPage);
+      fillFlipFace('front', target + 1);
+      fillStaticPage('left', target);
+      flipLeaf.style.transform = 'rotateY(-180deg)';
+      flipLeaf.classList.add('active', 'turning-prev');
+      void flipLeaf.offsetWidth;
+
+      requestAnimationFrame(() => {
+        flipLeaf.style.transition = `transform ${FLIP_MS}ms var(--ease-flip)`;
+        flipLeaf.style.transform = 'rotateY(0deg)';
+      });
+    }
+  }
+
+  flipTimer = setTimeout(() => {
+    currentPage = target;
+    renderSpread();
+    flipLeaf.classList.remove('active', 'turning-next', 'turning-prev');
+    flipLeaf.style.transition = 'none';
+    flipLeaf.style.transform = '';
+    flipLeaf.style.opacity = '';
+    flipLeaf.style.willChange = '';
+    isFlipping = false;
+    resumeScene();
+  }, FLIP_MS + 36);
+}
+
+[sidePrev, btnPrev, cornerPrev].forEach(b => b.addEventListener('click', () => flipPage(-1)));
+[sideNext, btnNext, cornerNext].forEach(b => b.addEventListener('click', () => flipPage(1)));
+
+/* ===== Editing Listeners (Input + Plain-text Paste Guard) ===== */
+[leftDateEl, leftTitleEl, rightDateEl, rightTitleEl].forEach(inp => {
+  inp.addEventListener('input', () => {
+    flushVisible();
+    scheduleSave();
+  });
+});
+
+[leftTagEl, rightTagEl].forEach(sel => {
+  sel.addEventListener('change', () => {
+    sel.dataset.tag = sel.value;
+    flushVisible();
+    scheduleSave();
+  });
+});
+
+[leftEditorEl, rightEditorEl].forEach(ed => {
+  ed.addEventListener('focus', () => { lastActiveEditor = ed; });
+  ed.addEventListener('input', () => {
+    flushVisible();
+    scheduleSave();
+  });
+  ed.addEventListener('paste', e => {
+    e.preventDefault();
+    const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+    if (document.queryCommandSupported && document.queryCommandSupported('insertText')) {
+      document.execCommand('insertText', false, text);
+    } else {
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+      range.deleteContents();
+      range.insertNode(document.createTextNode(text));
+      range.collapse(false);
+    }
+    flushVisible();
+    scheduleSave();
+  });
+});
+
+/* ===== Theme Highlight Tools (mousedown preventDefault keeps selection alive) ===== */
+function unwrapMarksInFragment(fragment) {
+  const marks = fragment.querySelectorAll('mark');
+  marks.forEach(m => {
+    const parent = m.parentNode;
+    while (m.firstChild) parent.insertBefore(m.firstChild, m);
+    parent.removeChild(m);
+  });
+}
+
+function closestMark(node, root) {
+  let cur = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+  while (cur && cur !== root) {
+    if (cur.tagName === 'MARK') return cur;
+    cur = cur.parentElement;
+  }
+  return null;
+}
+
+function applyHighlight(hlClass) {
+  if (readMode) {
+    showToast('Switch to Write mode to highlight text.');
+    return;
+  }
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount || sel.isCollapsed) {
+    showToast('Select text on a page first.');
+    return;
+  }
+  const range = sel.getRangeAt(0);
+  const editor = [leftEditorEl, rightEditorEl].find(ed => ed.contains(range.commonAncestorContainer));
+  if (!editor) {
+    showToast('Select text inside a diary page.');
+    return;
+  }
+
+  const existing = closestMark(range.commonAncestorContainer, editor);
+  if (hlClass === 'clear') {
+    if (existing && existing.textContent.trim() === range.toString().trim()) {
+      const parent = existing.parentNode;
+      while (existing.firstChild) parent.insertBefore(existing.firstChild, existing);
+      parent.removeChild(existing);
+    } else {
+      const frag = range.extractContents();
+      unwrapMarksInFragment(frag);
+      range.insertNode(frag);
+    }
+  } else {
+    if (existing && existing.classList.contains(hlClass) && existing.textContent.trim() === range.toString().trim()) {
+      const parent = existing.parentNode;
+      while (existing.firstChild) parent.insertBefore(existing.firstChild, existing);
+      parent.removeChild(existing);
+    } else if (existing && existing.textContent.trim() === range.toString().trim()) {
+      existing.className = hlClass;
+    } else {
+      const frag = range.extractContents();
+      unwrapMarksInFragment(frag);
+      const mark = document.createElement('mark');
+      mark.className = hlClass;
+      mark.appendChild(frag);
+      range.insertNode(mark);
+      sel.removeAllRanges();
+      const newRange = document.createRange();
+      newRange.selectNodeContents(mark);
+      sel.addRange(newRange);
+    }
+  }
+
+  flushVisible();
+  scheduleSave();
+}
+
+document.querySelectorAll('[data-hl]').forEach(btn => {
+  btn.addEventListener('mousedown', e => e.preventDefault());
+  btn.addEventListener('click', () => applyHighlight(btn.dataset.hl));
+});
+
+/* ===== Write / Read Mode Toggle ===== */
+function setReadMode(on) {
+  readMode = on;
+  diaryPagesEl.classList.toggle('read-mode', on);
+  modeWriteBtn.classList.toggle('active', !on);
+  modeWriteBtn.setAttribute('aria-pressed', !on ? 'true' : 'false');
+  modeReadBtn.classList.toggle('active', on);
+  modeReadBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+
+  [leftEditorEl, rightEditorEl].forEach(ed => ed.setAttribute('contenteditable', on ? 'false' : 'true'));
+  [leftTitleEl, rightTitleEl, leftDateEl, rightDateEl].forEach(inp => { inp.readOnly = on; });
+}
+
+modeWriteBtn.addEventListener('click', () => setReadMode(false));
+modeReadBtn.addEventListener('click', () => setReadMode(true));
+
+/* Swipe gesture in Read mode (won't interfere with text selection in Write mode) */
+let touchX = 0, touchY = 0;
+diaryPagesEl.addEventListener('touchstart', e => {
+  if (!readMode || e.touches.length !== 1) return;
+  touchX = e.touches[0].clientX;
+  touchY = e.touches[0].clientY;
+}, { passive: true });
+diaryPagesEl.addEventListener('touchend', e => {
+  if (!readMode || !e.changedTouches.length) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  const dy = e.changedTouches[0].clientY - touchY;
+  if (Math.abs(dx) > 55 && Math.abs(dy) < 42) {
+    flipPage(dx < 0 ? 1 : -1);
+  }
+}, { passive: true });
+
+/* ===== Add New Blank Spread ===== */
+addPageBtn.addEventListener('click', () => {
+  if (isFlipping) return;
+  flushVisible();
+  const n = pages.length;
+  pages.push(
+    { date: 'Entry ' + pad2(n + 1), tag: 'Dev Log', title: '', html: '' },
+    { date: 'Entry ' + pad2(n + 2), tag: 'Idea', title: '', html: '' }
+  );
+  persistNow();
+  const target = isMobile ? n : n;
+  const old = currentPage;
+  currentPage = target;
+  if (old !== target && !reduced) {
+    currentPage = old;
+    if (isMobile || target === old + 2) {
+      flipPage(1);
+    } else {
+      currentPage = target;
+      renderSpread();
+    }
+  } else {
+    renderSpread();
+  }
+  showToast('Added pages ' + pad2(n + 1) + '–' + pad2(n + 2));
+});
+
+/* ===== Export Diary Backup (.txt) ===== */
+exportBtn.addEventListener('click', () => {
+  flushVisible();
+  persistNow();
+  const lines = ['HOLLOW HILLS — DEAR DIARY BACKUP', '================================', ''];
+  pages.forEach((p, idx) => {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = sanitizeHtml(p.html).replace(/<br\s*\/?>/gi, '\n');
+    const body = (tmp.textContent || '').trim();
+    if (!p.title && !body) return;
+    lines.push(`[Page ${pad2(idx + 1)}] ${p.date || ''} | ${p.tag}`);
+    if (p.title) lines.push(p.title);
+    lines.push(body);
+    lines.push('', '--------------------------------', '');
+  });
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'hollow-hills-diary.txt';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast('Exported hollow-hills-diary.txt');
+});
+
+/* ===== Keyboard Shortcuts ===== */
+document.addEventListener('keydown', e => {
+  const inField = e.target && (e.target.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName));
+
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+    e.preventDefault();
+    flushVisible();
+    persistNow();
+    showToast('Saved locally');
+    return;
+  }
+
+  if ((e.ctrlKey || e.metaKey) && e.key === 'ArrowRight') {
+    e.preventDefault();
+    flipPage(1);
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'ArrowLeft') {
+    e.preventDefault();
+    flipPage(-1);
+    return;
+  }
+  if (!inField) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+      e.preventDefault();
+      flipPage(1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      flipPage(-1);
+    }
+  }
+});
+
+/* ===== Responsive Breakpoint Sync ===== */
+let bpTimer = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(bpTimer);
+  bpTimer = setTimeout(() => {
+    const nextMobile = window.innerWidth <= MOBILE_BP;
+    if (nextMobile !== isMobile) {
+      flushVisible();
+      isMobile = nextMobile;
+      if (!isMobile && currentPage % 2 !== 0) currentPage -= 1;
+      renderSpread();
+    }
+  }, 150);
+}, { passive: true });
+
+/* ===== Scroll progress hairline & pill navbar ===== */
+const progressBar = document.getElementById('progressBar');
+const pillNav = document.getElementById('pillNav');
+let scrollTick = false;
+
+function updateScroll() {
+  scrollTick = false;
+  const sy = window.scrollY || window.pageYOffset;
+  const maxS = document.documentElement.scrollHeight - window.innerHeight;
+  progressBar.style.transform = `scaleX(${maxS > 0 ? Math.min(1, Math.max(0, sy / maxS)).toFixed(4) : 0})`;
+  pillNav.classList.toggle('scrolled', sy > 32);
+}
+
+window.addEventListener('scroll', () => {
+  if (!scrollTick) {
+    scrollTick = true;
+    requestAnimationFrame(updateScroll);
+  }
+}, { passive: true });
+
+window.addEventListener('beforeunload', () => {
+  flushVisible();
+  persistNow();
+});
+
+renderSpread();
+updateScroll();
+</script>
+</body>
+</html>
 
