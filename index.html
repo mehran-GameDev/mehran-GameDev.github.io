@@ -27,6 +27,7 @@
   --blue-soft:#60a5fa;
   --max:920px;
   --ease:cubic-bezier(.22,1,.36,1);
+  --ease-drawer:cubic-bezier(.16,1,.3,1);
   --spring:cubic-bezier(.34,1.38,.64,1);
   --font-display:'Space Grotesk',system-ui,sans-serif;
   --font-sans:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
@@ -34,7 +35,11 @@
 }
 
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:104px}
+html{
+  scroll-behavior:smooth;
+  scroll-padding-top:104px;
+  scrollbar-gutter:stable;
+}
 body{
   background:var(--bg);
   color:var(--text);
@@ -44,6 +49,7 @@ body{
   position:relative;
   min-height:100vh;
 }
+body.drawer-lock{overflow:hidden}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:99px}
@@ -101,10 +107,11 @@ header.pill-nav.scrolled{
   padding:7px 15px 7px 12px;border-radius:999px;
   background:rgba(255,255,255,.04);border:1px solid transparent;
   font:600 .94rem var(--font-display);letter-spacing:-.01em;
+  color:var(--text);cursor:pointer;
   transition:background .22s,border-color .22s,transform .3s var(--spring);
 }
-.brand:hover{
-  background:rgba(239,68,84,.14);border-color:rgba(239,68,84,.36);transform:translateY(-1px);
+.brand:hover,.brand[aria-expanded="true"]{
+  background:rgba(239,68,84,.14);border-color:rgba(239,68,84,.38);transform:translateY(-1px);
 }
 .brand-dot,.tag .dot,.status-dot{
   border-radius:50%;
@@ -112,7 +119,7 @@ header.pill-nav.scrolled{
   box-shadow:0 0 8px rgba(239,68,84,.65);
   animation:pulseDot 2.4s ease-in-out infinite;
 }
-.brand-dot{width:8px;height:8px}
+.brand-dot{width:8px;height:8px;flex-shrink:0}
 @keyframes pulseDot{
   0%,100%{opacity:1;transform:scale(1)}
   50%{opacity:.45;transform:scale(.8)}
@@ -130,6 +137,294 @@ header.pill-nav.scrolled{
 }
 .pill-nav nav a.cta:hover{
   background:var(--red-bright);transform:translateY(-1px);
+}
+
+/* =====================================================================
+   Profile Slide Bar / Left Drawer — Ultra-Smooth GPU-Only Transitions
+   (Static blur radius; ONLY opacity fades — zero per-frame blur reflow)
+   ===================================================================== */
+.drawer-overlay{
+  position:fixed;inset:0;z-index:90;
+  background:rgba(2,5,13,.56);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  will-change:opacity;
+  transform:translateZ(0);
+  transition:
+    opacity .28s var(--ease-drawer),
+    visibility 0s linear .28s;
+}
+.drawer-overlay.open{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+  transition:
+    opacity .28s var(--ease-drawer),
+    visibility 0s;
+}
+
+.profile-drawer{
+  position:fixed;
+  top:14px;left:14px;bottom:14px;
+  width:min(344px,calc(100vw - 28px));
+  z-index:100;
+  border-radius:28px;
+  border:1px solid var(--line-strong);
+  background:
+    radial-gradient(ellipse 92% 44% at 50% 0%,rgba(37,99,235,.22),transparent 70%),
+    radial-gradient(ellipse 76% 42% at 100% 100%,rgba(239,68,84,.16),transparent 70%),
+    #070d1c;
+  box-shadow:0 24px 56px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.08);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  visibility:hidden;
+  contain:layout style paint;
+  backface-visibility:hidden;
+  will-change:transform;
+  transform:translate3d(calc(-100% - 24px),0,0);
+  transition:
+    transform .34s var(--ease-drawer),
+    visibility 0s linear .34s;
+}
+.profile-drawer.open{
+  visibility:visible;
+  transform:translate3d(0,0,0);
+  transition:
+    transform .34s var(--ease-drawer),
+    visibility 0s;
+}
+
+/* Crisp, fast staggered reveal inside drawer */
+.drawer-item{
+  opacity:0;
+  transform:translate3d(0,8px,0);
+  transition:opacity .16s ease,transform .16s ease;
+}
+.profile-drawer.open .drawer-item{
+  opacity:1;
+  transform:translate3d(0,0,0);
+  transition:
+    opacity .28s var(--ease-drawer) calc(var(--di,0)*42ms + 50ms),
+    transform .30s var(--ease-drawer) calc(var(--di,0)*42ms + 50ms);
+}
+
+.drawer-top{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 18px 13px;
+  border-bottom:1px solid var(--line);
+  flex-shrink:0;
+}
+.drawer-label{
+  display:inline-flex;align-items:center;gap:8px;
+  font:600 .7rem var(--font-mono);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted);
+}
+.drawer-label .dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--red);box-shadow:0 0 8px rgba(239,68,84,.72);
+}
+.drawer-close{
+  width:34px;height:34px;border-radius:50%;
+  border:1px solid var(--line-strong);
+  background:rgba(255,255,255,.04);
+  color:var(--text);font-size:1.25rem;line-height:1;
+  display:grid;place-items:center;cursor:pointer;
+  transition:background .2s,border-color .2s,transform .25s var(--spring);
+}
+.drawer-close:hover{
+  background:var(--red);border-color:var(--red-bright);transform:rotate(90deg);
+}
+
+.drawer-scroll{
+  flex:1;overflow-y:auto;padding:18px;
+  display:flex;flex-direction:column;gap:20px;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(239,68,84,.48) rgba(6,12,26,.4);
+}
+.drawer-scroll::-webkit-scrollbar{width:5px}
+.drawer-scroll::-webkit-scrollbar-track{background:transparent}
+.drawer-scroll::-webkit-scrollbar-thumb{background:rgba(239,68,84,.45);border-radius:99px}
+
+/* Profile Card inside Drawer */
+.drawer-profile{
+  padding:22px 18px 20px;
+  border-radius:24px;
+  border:1px solid var(--line);
+  background:
+    radial-gradient(ellipse 84% 72% at 50% 0%,rgba(239,68,84,.14),transparent 70%),
+    radial-gradient(ellipse 80% 55% at 50% 100%,rgba(37,99,235,.12),transparent 72%),
+    rgba(10,18,36,.84);
+  box-shadow:0 12px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05);
+  text-align:center;
+  display:flex;flex-direction:column;align-items:center;
+}
+
+/* Avatar Frame + Bottom-Right Gamepad Emoji Frame Badge */
+.avatar-ring{
+  position:relative;
+  width:90px;height:90px;
+  border-radius:50%;
+  padding:3.5px;
+  background:linear-gradient(135deg,var(--red-bright) 0%,var(--blue-soft) 100%);
+  box-shadow:0 12px 26px rgba(0,0,0,.48),0 0 20px rgba(239,68,84,.24);
+  margin-bottom:16px;
+  transition:transform .3s var(--spring);
+}
+.avatar-ring:hover{transform:scale(1.03)}
+.avatar-inner{
+  width:100%;height:100%;
+  border-radius:50%;
+  overflow:hidden;
+  background:#0a1428;
+  border:2.5px solid #070d1c;
+  display:grid;place-items:center;
+}
+.avatar-inner img{
+  width:100%;height:100%;
+  object-fit:cover;
+  display:block;
+}
+.avatar-fallback{
+  display:none;
+  font:700 1.95rem var(--font-display);
+  color:var(--text);
+  letter-spacing:-.04em;
+}
+.avatar-inner.no-img img{display:none}
+.avatar-inner.no-img .avatar-fallback{display:block}
+
+/* Framed Gamepad Badge sitting on bottom-right rim of photo */
+.avatar-badge{
+  position:absolute;
+  right:-3px;
+  bottom:-3px;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(145deg,#132447 0%,#081124 100%);
+  border:2px solid var(--red-bright);
+  box-shadow:
+    0 0 0 3px #0a1428,
+    0 6px 14px rgba(0,0,0,.62),
+    0 0 12px rgba(239,68,84,.36);
+  font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;
+  font-size:16px;
+  line-height:1;
+  transition:transform .28s var(--spring),border-color .2s;
+}
+.avatar-ring:hover .avatar-badge{
+  transform:scale(1.12) rotate(-8deg);
+  border-color:var(--blue-soft);
+}
+
+.drawer-name{
+  font:700 1.36rem var(--font-display);letter-spacing:-.03em;color:var(--text);
+  line-height:1.15;
+}
+.drawer-handle{
+  font:500 .74rem var(--font-mono);color:var(--red-bright);
+  margin-top:3px;margin-bottom:11px;
+}
+.drawer-bio{
+  font-size:.86rem;color:var(--muted);line-height:1.52;max-width:26ch;
+  margin-bottom:14px;
+}
+.drawer-pills{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:6px;
+}
+.drawer-pills span{
+  font:500 .68rem var(--font-mono);color:var(--text);
+  padding:4px 11px;border-radius:999px;
+  border:1px solid rgba(96,165,250,.26);
+  background:rgba(37,99,235,.14);
+}
+
+/* Section Labels inside Drawer */
+.drawer-sec-title{
+  font:600 .68rem var(--font-mono);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);
+  margin-bottom:9px;
+  padding-left:4px;
+}
+
+/* Featured Project Card inside Drawer */
+.drawer-project{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:15px 16px;border-radius:20px;
+  border:1px solid var(--line-red);
+  background:
+    radial-gradient(ellipse 80% 90% at 90% 0%,rgba(239,68,84,.16),transparent 65%),
+    rgba(10,18,36,.88);
+  box-shadow:0 10px 24px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05);
+  transition:border-color .22s,transform .28s var(--spring),background .22s;
+}
+.drawer-project:hover{
+  border-color:var(--red-bright);transform:translateX(3px);
+}
+.dp-info{min-width:0}
+.dp-head{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.dp-info h4{
+  font:600 1rem var(--font-display);color:var(--text);letter-spacing:-.02em;
+}
+.dp-badge{
+  font:500 .62rem var(--font-mono);letter-spacing:.06em;text-transform:uppercase;
+  padding:2px 7px;border-radius:999px;
+  color:var(--blue-soft);background:rgba(37,99,235,.18);border:1px solid rgba(96,165,250,.3);
+}
+.dp-info p{font-size:.8rem;color:var(--muted);line-height:1.42}
+.dp-arrow{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  display:grid;place-items:center;
+  background:rgba(239,68,84,.18);border:1px solid rgba(239,68,84,.38);
+  color:var(--red-bright);font-size:.98rem;
+  transition:transform .24s var(--spring),background .2s,color .2s;
+}
+.drawer-project:hover .dp-arrow{
+  background:var(--red);color:#fff;transform:translateX(2px);
+}
+
+/* Explore Navigation Links inside Drawer */
+.drawer-nav{display:flex;flex-direction:column;gap:5px}
+.drawer-nav a{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;border-radius:14px;
+  border:1px solid transparent;
+  color:var(--muted);font-size:.92rem;font-weight:500;
+  transition:color .2s,background .2s,border-color .2s,transform .24s var(--spring);
+}
+.drawer-nav a:hover{
+  color:var(--text);
+  background:rgba(148,179,255,.09);
+  border-color:var(--line);
+  transform:translateX(3px);
+}
+.drawer-nav a .nav-arrow{font-size:.84rem;color:var(--faint)}
+.drawer-nav a:hover .nav-arrow{color:var(--red-bright)}
+
+/* Drawer Footer */
+.drawer-footer{
+  padding:14px 18px;
+  border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  flex-shrink:0;
+}
+.drawer-gh{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:8px 16px;border-radius:999px;
+  background:linear-gradient(135deg,var(--red-bright),#e12d44);
+  color:#fff;font:600 .8rem var(--font-display);
+  box-shadow:0 6px 16px rgba(239,68,84,.28);
+  transition:transform .25s var(--spring);
+}
+.drawer-gh:hover{transform:translateY(-1px)}
+.drawer-copy{
+  font:400 .7rem var(--font-mono);color:var(--faint);
 }
 
 /* ===== Hero ===== */
@@ -243,9 +538,7 @@ header.pill-nav.scrolled{
 .spot > *{position:relative;z-index:1}
 
 /* ===== Section Headings ===== */
-.section-block{
-  padding:46px 0;
-}
+.section-block{padding:46px 0}
 .sec-num{
   display:block;font:600 .74rem var(--font-mono);letter-spacing:.1em;
   color:var(--red-bright);margin-bottom:6px;text-transform:uppercase;
@@ -263,9 +556,7 @@ header.pill-nav.scrolled{
   box-shadow:0 16px 34px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05);
   transition:border-color .28s,background .28s,transform .35s var(--spring);
 }
-.project-item:hover{
-  border-color:rgba(155,184,255,.38);
-}
+.project-item:hover{border-color:rgba(155,184,255,.38)}
 .project-item.open{
   border-color:var(--line-red);
   background:
@@ -286,19 +577,14 @@ header.pill-nav.scrolled{
   font-size:clamp(1.28rem,2.4vw,1.5rem);font-weight:600;color:var(--text);
   margin-bottom:4px;letter-spacing:-.02em;
 }
-.project-info p{
-  font-size:.94rem;color:var(--muted);line-height:1.5;
-}
+.project-info p{font-size:.94rem;color:var(--muted);line-height:1.5}
 
-.project-right{
-  display:flex;align-items:center;gap:12px;flex-shrink:0;
-}
+.project-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
 .concept-pill{
   display:inline-flex;align-items:center;gap:7px;
   padding:5px 13px;border-radius:999px;
   font:500 .7rem var(--font-mono);letter-spacing:.08em;text-transform:uppercase;
-  color:var(--blue-soft);
-  background:rgba(37,99,235,.16);
+  color:var(--blue-soft);background:rgba(37,99,235,.16);
   border:1px solid rgba(96,165,250,.32);
 }
 .concept-pill::before{
@@ -306,38 +592,23 @@ header.pill-nav.scrolled{
   background:var(--blue-soft);box-shadow:0 0 8px rgba(96,165,250,.7);
 }
 .plus-circle{
-  width:38px;height:38px;border-radius:50%;
-  display:grid;place-items:center;
-  border:1px solid var(--line-strong);
-  background:rgba(255,255,255,.04);
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid var(--line-strong);background:rgba(255,255,255,.04);
   font-size:1.25rem;line-height:1;color:var(--text);
   transition:transform .32s var(--spring),background .22s,border-color .22s;
 }
-.project-item:hover .plus-circle{
-  border-color:var(--line-red);background:rgba(239,68,84,.14);
-}
+.project-item:hover .plus-circle{border-color:var(--line-red);background:rgba(239,68,84,.14)}
 .project-item.open .plus-circle{
-  transform:rotate(45deg);
-  background:var(--red);
-  border-color:var(--red-bright);
-  color:#fff;
+  transform:rotate(45deg);background:var(--red);border-color:var(--red-bright);color:#fff;
 }
 
-/* Smooth CSS Grid Accordion Panel */
 .project-expand{
-  display:grid;
-  grid-template-rows:0fr;
-  transition:grid-template-rows .36s var(--ease);
+  display:grid;grid-template-rows:0fr;transition:grid-template-rows .36s var(--ease);
 }
-.project-item.open .project-expand{
-  grid-template-rows:1fr;
-}
+.project-item.open .project-expand{grid-template-rows:1fr}
 .project-expand-inner{overflow:hidden}
 .project-expand-body{
-  padding:0 30px 28px;
-  border-top:1px solid var(--line);
-  margin-top:0;
-  padding-top:22px;
+  padding:22px 30px 28px;border-top:1px solid var(--line);
   display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
 }
 .expand-copy{max-width:52ch}
@@ -353,61 +624,37 @@ header.pill-nav.scrolled{
   background:linear-gradient(135deg,var(--red-bright),#e12d44);
   color:#fff;font-family:var(--font-display);font-weight:600;font-size:.92rem;
   box-shadow:0 10px 24px rgba(239,68,84,.34);
-  transition:transform .28s var(--spring),box-shadow .24s;
-  white-space:nowrap;
+  transition:transform .28s var(--spring),box-shadow .24s;white-space:nowrap;
 }
-.view-btn:hover{
-  transform:translateY(-2px);
-  box-shadow:0 14px 30px rgba(239,68,84,.48);
-}
+.view-btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(239,68,84,.48)}
 .view-btn span{transition:transform .24s var(--spring)}
 .view-btn:hover span{transform:translateX(3px)}
 
 /* ===== 02 Skills — 3x2 Bento Grid ===== */
-.skills-grid{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:16px;
-}
+.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .skill-card{
-  border-radius:22px;
-  padding:24px 24px 26px;
-  border:1px solid var(--line);
-  background:var(--surface);
+  border-radius:22px;padding:24px 24px 26px;
+  border:1px solid var(--line);background:var(--surface);
   box-shadow:0 12px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.04);
   transition:border-color .25s,transform .32s var(--spring),background .25s;
 }
 .skill-card:hover{
-  border-color:var(--line-red);
-  background:var(--surface-hover);
-  transform:translateY(-3px);
+  border-color:var(--line-red);background:var(--surface-hover);transform:translateY(-3px);
 }
 .skill-dot{
   width:7px;height:7px;border-radius:50%;
-  background:var(--blue-soft);
-  box-shadow:0 0 8px rgba(96,165,250,.55);
-  margin-bottom:14px;
+  background:var(--blue-soft);box-shadow:0 0 8px rgba(96,165,250,.55);margin-bottom:14px;
 }
 .skill-card:nth-child(2n) .skill-dot{
-  background:var(--red-bright);
-  box-shadow:0 0 8px rgba(239,68,84,.55);
+  background:var(--red-bright);box-shadow:0 0 8px rgba(239,68,84,.55);
 }
-.skill-card h3{
-  font-size:1.08rem;font-weight:600;color:var(--text);
-  margin-bottom:4px;letter-spacing:-.015em;
-}
-.skill-card p{
-  font-size:.88rem;color:var(--muted);line-height:1.5;
-}
+.skill-card h3{font-size:1.08rem;font-weight:600;color:var(--text);margin-bottom:4px;letter-spacing:-.015em}
+.skill-card p{font-size:.88rem;color:var(--muted);line-height:1.5}
 
-/* ===== Contact Card ("Let's build something.") ===== */
-.contact-section{
-  padding:52px 0 24px;
-}
+/* ===== Contact Card ===== */
+.contact-section{padding:52px 0 24px}
 .contact-box{
-  border-radius:34px;
-  padding:clamp(46px,7vw,68px) 28px;
-  text-align:center;
+  border-radius:34px;padding:clamp(46px,7vw,68px) 28px;text-align:center;
   border:1px solid var(--line-strong);
   background:
     radial-gradient(ellipse 68% 72% at 50% 0%,rgba(37,99,235,.16),transparent 68%),
@@ -415,40 +662,21 @@ header.pill-nav.scrolled{
     var(--surface-strong);
   box-shadow:0 22px 50px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.06);
 }
-.contact-box h2{
-  font-size:clamp(2rem,4.6vw,3.15rem);font-weight:700;letter-spacing:-.04em;
-  margin-bottom:10px;
-}
-.contact-box > p{
-  color:var(--muted);font-size:1rem;margin-bottom:28px;
-}
-.contact-actions{
-  display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
-}
-.copy-feedback{
-  min-height:20px;margin-top:14px;
-  font:500 .78rem var(--font-mono);color:var(--blue-soft);
-}
+.contact-box h2{font-size:clamp(2rem,4.6vw,3.15rem);font-weight:700;letter-spacing:-.04em;margin-bottom:10px}
+.contact-box > p{color:var(--muted);font-size:1rem;margin-bottom:28px}
+.contact-actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.copy-feedback{min-height:20px;margin-top:14px;font:500 .78rem var(--font-mono);color:var(--blue-soft)}
 
-/* =====================================================================
-   Closing Quote Section — Personal Philosophy (Just Above Footer)
-   ===================================================================== */
+/* ===== Closing Quote Section (Just Above Footer) ===== */
 .quote-section{
   position:relative;
   padding:clamp(88px,13vh,140px) 0 clamp(78px,11vh,120px);
   text-align:center;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
   isolation:isolate;
 }
 .quote-section::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:-1;
-  pointer-events:none;
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse 60% 52% at 50% 50%,rgba(239,68,84,.08),rgba(37,99,235,.06) 46%,transparent 74%);
 }
 .quote-rule{
@@ -494,9 +722,7 @@ footer{
   padding:26px 0 42px;color:var(--faint);font:400 .78rem var(--font-mono);
   border-top:1px solid rgba(155,184,255,.08);
 }
-footer .wrap{
-  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
-}
+footer .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
 footer .f-left{justify-self:start}
 footer .f-mid{justify-self:center;color:var(--muted)}
 footer .f-right{justify-self:end;transition:color .2s}
@@ -506,6 +732,7 @@ footer .f-right:hover{color:var(--red-bright)}
 @media(max-width:760px){
   header.pill-nav{gap:10px;width:100%;max-width:440px}
   .pill-nav nav a.hide-sm{display:none}
+  .profile-drawer{top:10px;left:10px;bottom:10px;width:min(332px,calc(100vw - 20px));border-radius:24px}
   .hero{min-height:84vh;padding:118px 0 44px}
   .project-trigger{padding:22px 20px;align-items:flex-start}
   .project-right{gap:8px;margin-top:2px}
@@ -526,7 +753,7 @@ footer .f-right:hover{color:var(--red-bright)}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .reveal,.quote-rule,.quote-eyebrow,.closing-quote,.quote-author{
+  .reveal,.quote-rule,.quote-eyebrow,.closing-quote,.quote-author,.drawer-item{
     opacity:1!important;transform:none!important;
   }
 }
@@ -541,13 +768,76 @@ footer .f-right:hover{color:var(--red-bright)}
   <canvas id="starfield"></canvas>
 </div>
 
+<!-- Smooth Opacity-Faded Blur Overlay & Profile Slide Bar -->
+<div class="drawer-overlay" id="drawerOverlay" aria-hidden="true"></div>
+
+<aside class="profile-drawer" id="profileDrawer" aria-label="Mehran profile panel" aria-hidden="true">
+  <div class="drawer-top">
+    <span class="drawer-label"><span class="dot" aria-hidden="true"></span> Profile</span>
+    <button type="button" class="drawer-close" id="drawerClose" aria-label="Close profile menu">×</button>
+  </div>
+
+  <div class="drawer-scroll">
+    <!-- Top Profile Card with luffy.png + Framed Gamepad Badge -->
+    <div class="drawer-profile drawer-item" style="--di:0">
+      <div class="avatar-ring">
+        <div class="avatar-inner" id="avatarInner">
+          <img src="luffy.png" alt="Mehran profile photo" id="profileAvatar">
+          <span class="avatar-fallback" aria-hidden="true">M</span>
+        </div>
+        <span class="avatar-badge" title="Indie Game Developer" aria-hidden="true">🎮</span>
+      </div>
+      <h2 class="drawer-name">Mehran</h2>
+      <span class="drawer-handle">@MehranGameDev</span>
+      <p class="drawer-bio">Indie game dev building atmospheric 3D worlds with Unity, C# &amp; Blender.</p>
+      <div class="drawer-pills">
+        <span>1 Project</span>
+        <span>Unity · C#</span>
+        <span>Blender</span>
+      </div>
+    </div>
+
+    <!-- Project Section -->
+    <div class="drawer-item" style="--di:1">
+      <p class="drawer-sec-title">Project</p>
+      <a href="hollowhills.html" class="drawer-project">
+        <div class="dp-info">
+          <div class="dp-head">
+            <h4>Hollow Hills</h4>
+            <span class="dp-badge">Concept</span>
+          </div>
+          <p>Lantern &amp; stamina survival horror.</p>
+        </div>
+        <span class="dp-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <!-- Quick Navigation -->
+    <div class="drawer-item" style="--di:2">
+      <p class="drawer-sec-title">Explore</p>
+      <nav class="drawer-nav" aria-label="Quick links">
+        <a href="#top" data-drawer-link><span>Home</span><span class="nav-arrow" aria-hidden="true">↗</span></a>
+        <a href="about.html"><span>About Me</span><span class="nav-arrow" aria-hidden="true">→</span></a>
+        <a href="#projects" data-drawer-link><span>Project</span><span class="nav-arrow" aria-hidden="true">↓</span></a>
+        <a href="#skills" data-drawer-link><span>Skills</span><span class="nav-arrow" aria-hidden="true">↓</span></a>
+        <a href="#contact" data-drawer-link><span>Contact</span><span class="nav-arrow" aria-hidden="true">↓</span></a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="drawer-footer drawer-item" style="--di:3">
+    <a href="https://github.com/mehran-GameDev" target="_blank" rel="noopener" class="drawer-gh">GitHub ↗</a>
+    <span class="drawer-copy">© 2026 Mehran</span>
+  </div>
+</aside>
+
 <!-- Floating Rounded Pill Navbar -->
 <div class="nav-shell">
   <header class="pill-nav" id="pillNav">
-    <a href="#top" class="brand" aria-label="Mehran home">
+    <button type="button" class="brand" id="profileToggle" aria-expanded="false" aria-controls="profileDrawer" aria-label="Open profile slide bar">
       <span class="brand-dot" aria-hidden="true"></span>
       <span>Mehran</span>
-    </a>
+    </button>
     <nav aria-label="Main navigation">
       <a href="about.html">About</a>
       <a href="#projects">Project</a>
@@ -708,62 +998,19 @@ footer .f-right:hover{color:var(--red-bright)}
 </footer>
 
 <script>
-/* Apna public contact email yahan daal dein (dono Email me + Copy email buttons auto update ho jayenge) */
+/* Add your public contact email here (updates both Email me and Copy email buttons) */
 const CONTACT_EMAIL = '';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePtr = window.matchMedia('(pointer: fine)').matches;
 
-/* ===== Email Me & Copy Email ===== */
-const emailMeBtn = document.getElementById('emailMeBtn');
-const copyEmailBtn = document.getElementById('copyEmailBtn');
-const copyFeedback = document.getElementById('copyFeedback');
-let feedbackTimer = 0;
-
-function showFeedback(msg) {
-  copyFeedback.textContent = msg;
-  clearTimeout(feedbackTimer);
-  feedbackTimer = setTimeout(() => { copyFeedback.textContent = ''; }, 2400);
-}
-
-if (CONTACT_EMAIL) {
-  emailMeBtn.href = 'mailto:' + CONTACT_EMAIL;
-} else {
-  emailMeBtn.addEventListener('click', e => {
-    e.preventDefault();
-    showFeedback('Script me CONTACT_EMAIL set karein.');
-  });
-}
-
-copyEmailBtn.addEventListener('click', async () => {
-  if (!CONTACT_EMAIL) {
-    showFeedback('Script me CONTACT_EMAIL set karein.');
-    return;
-  }
-  try {
-    await navigator.clipboard.writeText(CONTACT_EMAIL);
-    showFeedback('Email copied!');
-  } catch {
-    const tmp = document.createElement('textarea');
-    tmp.value = CONTACT_EMAIL;
-    document.body.appendChild(tmp);
-    tmp.select();
-    document.execCommand('copy');
-    tmp.remove();
-    showFeedback('Email copied!');
-  }
-});
-
-/* ===== Expandable Hollow Hills Project Card ===== */
-const hollowCard = document.getElementById('hollowCard');
-const hollowToggle = document.getElementById('hollowToggle');
-
-hollowToggle.addEventListener('click', () => {
-  const isOpen = hollowCard.classList.toggle('open');
-  hollowToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-});
-
 /* ===== Ultra-Light 30 FPS Among Us Parallax Starfield ===== */
+let pauseStars = () => {};
+let resumeStars = () => {};
+let drawerOpen = false;
+let resumeTimer = 0;
+let openRaf = 0;
+
 (function initStarfield() {
   const canvas = document.getElementById('starfield');
   if (!canvas) return;
@@ -909,20 +1156,21 @@ hollowToggle.addEventListener('click', () => {
     drawFrame(dt);
   }
 
-  function pauseStars() {
+  pauseStars = () => {
+    clearTimeout(resumeTimer);
     isPaused = true;
     if (rafId) {
       cancelAnimationFrame(rafId);
       rafId = null;
     }
-  }
+  };
 
-  function resumeStars() {
-    if (reduced || document.hidden || !isPaused) return;
+  resumeStars = () => {
+    if (reduced || document.hidden || drawerOpen || !isPaused) return;
     isPaused = false;
     lastDraw = 0;
     rafId = requestAnimationFrame(loop);
-  }
+  };
 
   if (finePtr && !reduced) {
     window.addEventListener('pointermove', e => {
@@ -945,6 +1193,130 @@ hollowToggle.addEventListener('click', () => {
   resize();
   if (!reduced) rafId = requestAnimationFrame(loop);
 })();
+
+/* ===== Profile Slide Bar / Drawer Logic ===== */
+const profileToggle = document.getElementById('profileToggle');
+const profileDrawer = document.getElementById('profileDrawer');
+const drawerOverlay = document.getElementById('drawerOverlay');
+const drawerClose = document.getElementById('drawerClose');
+const avatarInner = document.getElementById('avatarInner');
+const profileAvatar = document.getElementById('profileAvatar');
+
+if (profileAvatar && avatarInner) {
+  const showFallback = () => avatarInner.classList.add('no-img');
+  profileAvatar.addEventListener('error', showFallback);
+  if (profileAvatar.complete && profileAvatar.naturalWidth === 0) showFallback();
+}
+
+function openDrawer() {
+  if (drawerOpen) return;
+  drawerOpen = true;
+  clearTimeout(resumeTimer);
+  cancelAnimationFrame(openRaf);
+
+  // Stop canvas loop first so the opening slide gets 100% frame budget
+  pauseStars();
+  document.body.classList.add('drawer-lock');
+  profileToggle.setAttribute('aria-expanded', 'true');
+  profileDrawer.setAttribute('aria-hidden', 'false');
+  drawerOverlay.setAttribute('aria-hidden', 'false');
+
+  openRaf = requestAnimationFrame(() => {
+    if (!drawerOpen) return;
+    drawerOverlay.classList.add('open');
+    profileDrawer.classList.add('open');
+    setTimeout(() => {
+      if (drawerOpen) drawerClose.focus({ preventScroll: true });
+    }, reduced ? 0 : 120);
+  });
+}
+
+function closeDrawer(restoreFocus = true) {
+  if (!drawerOpen) return;
+  drawerOpen = false;
+  cancelAnimationFrame(openRaf);
+
+  profileDrawer.classList.remove('open');
+  drawerOverlay.classList.remove('open');
+  profileDrawer.setAttribute('aria-hidden', 'true');
+  drawerOverlay.setAttribute('aria-hidden', 'true');
+  profileToggle.setAttribute('aria-expanded', 'false');
+
+  clearTimeout(resumeTimer);
+  resumeTimer = setTimeout(() => {
+    if (!drawerOpen) {
+      document.body.classList.remove('drawer-lock');
+      resumeStars();
+    }
+  }, reduced ? 0 : 350);
+
+  if (restoreFocus) profileToggle.focus({ preventScroll: true });
+}
+
+profileToggle.addEventListener('click', () => {
+  if (drawerOpen) closeDrawer(true);
+  else openDrawer();
+});
+
+drawerClose.addEventListener('click', () => closeDrawer(true));
+drawerOverlay.addEventListener('click', () => closeDrawer(true));
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && drawerOpen) closeDrawer(true);
+});
+
+document.querySelectorAll('[data-drawer-link]').forEach(link => {
+  link.addEventListener('click', () => closeDrawer(false));
+});
+
+/* ===== Email Me & Copy Email ===== */
+const emailMeBtn = document.getElementById('emailMeBtn');
+const copyEmailBtn = document.getElementById('copyEmailBtn');
+const copyFeedback = document.getElementById('copyFeedback');
+let feedbackTimer = 0;
+
+function showFeedback(msg) {
+  copyFeedback.textContent = msg;
+  clearTimeout(feedbackTimer);
+  feedbackTimer = setTimeout(() => { copyFeedback.textContent = ''; }, 2400);
+}
+
+if (CONTACT_EMAIL) {
+  emailMeBtn.href = 'mailto:' + CONTACT_EMAIL;
+} else {
+  emailMeBtn.addEventListener('click', e => {
+    e.preventDefault();
+    showFeedback('Add your email in CONTACT_EMAIL inside the script.');
+  });
+}
+
+copyEmailBtn.addEventListener('click', async () => {
+  if (!CONTACT_EMAIL) {
+    showFeedback('Add your email in CONTACT_EMAIL inside the script.');
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(CONTACT_EMAIL);
+    showFeedback('Email copied!');
+  } catch {
+    const tmp = document.createElement('textarea');
+    tmp.value = CONTACT_EMAIL;
+    document.body.appendChild(tmp);
+    tmp.select();
+    document.execCommand('copy');
+    tmp.remove();
+    showFeedback('Email copied!');
+  }
+});
+
+/* ===== Expandable Hollow Hills Project Card ===== */
+const hollowCard = document.getElementById('hollowCard');
+const hollowToggle = document.getElementById('hollowToggle');
+
+hollowToggle.addEventListener('click', () => {
+  const isOpen = hollowCard.classList.toggle('open');
+  hollowToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+});
 
 /* ===== rAF-throttled card cursor spotlight ===== */
 if (finePtr && !reduced) {
