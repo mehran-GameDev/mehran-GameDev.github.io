@@ -27,6 +27,7 @@
   --blue-soft:#60a5fa;
   --max:920px;
   --ease:cubic-bezier(.22,1,.36,1);
+  --ease-focus:cubic-bezier(.16,1,.3,1);
   --spring:cubic-bezier(.34,1.38,.64,1);
   --font-display:'Space Grotesk',system-ui,sans-serif;
   --font-sans:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
@@ -34,7 +35,11 @@
 }
 
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:104px}
+html{
+  scroll-behavior:smooth;
+  scroll-padding-top:104px;
+  scrollbar-gutter:stable;
+}
 body{
   background:var(--bg);
   color:var(--text);
@@ -44,7 +49,9 @@ body{
   position:relative;
   min-height:100vh;
 }
+body.modal-lock{overflow:hidden}
 a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:99px}
 .wrap{width:min(var(--max),90%);margin:0 auto;position:relative;z-index:2}
 h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
@@ -257,21 +264,110 @@ header.pill-nav.scrolled{background:rgba(6,11,22,.94);border-color:var(--line-st
 .spot{position:relative;overflow:hidden}
 .spot::before{
   content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;
-  background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(239,68,84,.13),rgba(37,99,235,.06) 45%,transparent 72%);
+  background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(239,68,84,.14),rgba(37,99,235,.07) 45%,transparent 72%);
   transition:opacity .3s var(--ease);z-index:0;
 }
 .spot:hover::before{opacity:1}
 .spot > *{position:relative;z-index:1}
 
-/* ===== Content Sections & Glass Cards ===== */
+/* ===== Content Sections & Interactive Glass Palettes ===== */
 .story-stack{display:flex;flex-direction:column;gap:20px;padding:24px 0 36px}
 .bento-two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .glass-card{
   border-radius:28px;padding:34px 36px;border:1px solid var(--line);background:var(--surface);
   box-shadow:0 16px 34px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.05);
-  transition:border-color .25s,transform .35s var(--spring),background .25s;
+  transition:border-color .25s,transform .35s var(--spring),background .25s,box-shadow .28s;
 }
 .glass-card:hover{border-color:var(--line-strong);background:var(--surface-hover);transform:translateY(-3px)}
+
+/* Psychology-Driven Clickable Palette Signifiers */
+.palette-card{
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.palette-card:focus-visible{
+  outline:2px solid var(--red-bright);
+  outline-offset:4px;
+  border-radius:28px;
+}
+.glass-card.palette-card::after{
+  content:"";
+  position:absolute;
+  left:26px;
+  right:26px;
+  bottom:0;
+  height:2px;
+  border-radius:99px;
+  background:linear-gradient(90deg,transparent,rgba(239,68,84,.65),rgba(96,165,250,.55),transparent);
+  opacity:0;
+  transform:scaleX(.35);
+  transition:opacity .28s var(--ease),transform .38s var(--ease);
+  pointer-events:none;
+}
+.glass-card.palette-card:hover{
+  border-color:rgba(239,68,84,.44);
+  transform:translateY(-5px);
+  box-shadow:0 22px 46px rgba(0,0,0,.48),0 0 0 1px rgba(239,68,84,.12) inset,inset 0 1px 0 rgba(255,255,255,.08);
+}
+.glass-card.palette-card:hover::after{
+  opacity:.9;
+  transform:scaleX(1);
+}
+.glass-card.palette-card:active{
+  transform:translateY(-1px) scale(.985);
+  transition-duration:.12s;
+}
+
+/* Faint ghost slot while the physical card is lifted to center focus */
+.glass-card.palette-card.is-expanded-origin{
+  opacity:.18 !important;
+  transform:scale(.975) !important;
+  pointer-events:none;
+  transition:opacity .24s ease,transform .24s ease !important;
+}
+
+.palette-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:12px;
+}
+.palette-top .sec-num{margin-bottom:0}
+
+.expand-cue{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 11px;
+  border-radius:999px;
+  font:500 .68rem var(--font-mono);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--muted);
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--line-strong);
+  pointer-events:none;
+  transition:color .22s,background .22s,border-color .22s,transform .28s var(--spring);
+}
+.expand-cue svg{
+  width:12px;
+  height:12px;
+  flex-shrink:0;
+  transition:transform .28s var(--spring);
+}
+.palette-card:hover .expand-cue,
+.palette-card:focus-visible .expand-cue{
+  color:#fff;
+  background:rgba(239,68,84,.2);
+  border-color:rgba(239,68,84,.58);
+  transform:translateY(-1px);
+}
+.palette-card:hover .expand-cue svg,
+.palette-card:focus-visible .expand-cue svg{
+  transform:scale(1.16);
+}
+
 .sec-num{
   display:inline-block;font:500 .72rem var(--font-mono);letter-spacing:.12em;
   color:var(--red-bright);margin-bottom:10px;text-transform:uppercase;
@@ -288,6 +384,292 @@ header.pill-nav.scrolled{background:rgba(6,11,22,.94);border-color:var(--line-st
   transition:border-color .2s,transform .22s var(--spring);
 }
 .tool-pills span:hover{border-color:var(--line-red);transform:translateY(-1px)}
+
+/* =====================================================================
+   Expanded Palette Focus Modal (FLIP Spatial Zoom, Static Blur Scrim)
+   ===================================================================== */
+.card-overlay{
+  position:fixed;
+  inset:0;
+  z-index:85;
+  background:rgba(2,5,13,.62);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  will-change:opacity;
+  transform:translateZ(0);
+  transition:opacity .28s var(--ease-focus),visibility 0s linear .28s;
+}
+.card-overlay.open{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+  transition:opacity .28s var(--ease-focus),visibility 0s;
+}
+
+.card-modal-wrap{
+  position:fixed;
+  inset:0;
+  z-index:86;
+  padding:20px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  visibility:hidden;
+  pointer-events:none;
+}
+.card-modal-wrap.measuring{
+  visibility:hidden;
+  pointer-events:none;
+}
+.card-modal-wrap.open{
+  visibility:visible;
+  pointer-events:auto;
+}
+
+.card-modal{
+  position:relative;
+  width:min(760px,100%);
+  max-height:min(74vh,650px);
+  display:flex;
+  flex-direction:column;
+  border-radius:30px;
+  border:1px solid var(--line-red);
+  background:
+    radial-gradient(ellipse 72% 48% at 90% 0%,rgba(239,68,84,.16),transparent 62%),
+    radial-gradient(ellipse 68% 52% at 8% 100%,rgba(37,99,235,.18),transparent 66%),
+    #070d1d;
+  box-shadow:
+    0 32px 76px rgba(0,0,0,.76),
+    inset 0 1px 0 rgba(255,255,255,.09);
+  overflow:hidden;
+  opacity:0;
+  transform:translate3d(0,18px,0) scale(.92);
+  will-change:transform,opacity;
+  backface-visibility:hidden;
+  transition:
+    transform .42s var(--ease-focus),
+    opacity .26s var(--ease);
+}
+.card-modal-wrap.open .card-modal{
+  opacity:1;
+  transform:translate3d(0,0,0) scale(1);
+}
+
+.cm-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:20px 26px 14px;
+  border-bottom:1px solid var(--line);
+  flex-shrink:0;
+}
+.cm-head-left{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.cm-head .sec-num{margin-bottom:0}
+.cm-chip{
+  font:500 .66rem var(--font-mono);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--blue-soft);
+  padding:3px 10px;
+  border-radius:999px;
+  background:rgba(37,99,235,.16);
+  border:1px solid rgba(96,165,250,.3);
+}
+.cm-close{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  flex-shrink:0;
+  border:1px solid var(--line-strong);
+  background:rgba(255,255,255,.05);
+  color:var(--text);
+  font-size:1.3rem;
+  line-height:1;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  transition:background .2s,border-color .2s,transform .25s var(--spring);
+}
+.cm-close:hover{
+  background:var(--red);
+  border-color:var(--red-bright);
+  transform:rotate(90deg);
+}
+
+.cm-body{
+  flex:1;
+  overflow-y:auto;
+  padding:24px 28px 26px;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(239,68,84,.5) rgba(6,12,26,.4);
+}
+.cm-body::-webkit-scrollbar{width:5px}
+.cm-body::-webkit-scrollbar-track{background:transparent}
+.cm-body::-webkit-scrollbar-thumb{background:rgba(239,68,84,.48);border-radius:99px}
+
+.cm-body h2{
+  font-size:clamp(1.75rem,3.6vw,2.45rem);
+  font-weight:700;
+  letter-spacing:-.035em;
+  margin-bottom:14px;
+}
+.cm-body h2 span{color:var(--red-bright)}
+.cm-lead{
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+  color:#b9c8e6;
+  font-size:1.01rem;
+  line-height:1.72;
+  margin-bottom:22px;
+}
+
+.cm-extra{
+  opacity:0;
+  transform:translate3d(0,10px,0);
+  transition:opacity .3s var(--ease) .1s,transform .34s var(--ease-focus) .1s;
+}
+.card-modal-wrap.open .cm-extra{
+  opacity:1;
+  transform:translate3d(0,0,0);
+}
+
+.cm-sublabel{
+  display:block;
+  font:600 .68rem var(--font-mono);
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--faint);
+  margin-bottom:12px;
+  padding-top:18px;
+  border-top:1px solid var(--line);
+}
+.cm-pillars{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.cm-pillar{
+  padding:15px 16px;
+  border-radius:18px;
+  border:1px solid var(--line);
+  background:rgba(10,18,36,.72);
+  transition:border-color .22s,background .22s;
+}
+.cm-pillar:hover{
+  border-color:var(--line-strong);
+  background:rgba(18,30,56,.78);
+}
+.cm-pillar h3{
+  font-size:.96rem;
+  font-weight:600;
+  color:var(--text);
+  margin-bottom:4px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  letter-spacing:-.01em;
+}
+.cm-pillar h3::before{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  flex-shrink:0;
+  background:var(--red-bright);
+  box-shadow:0 0 8px rgba(239,68,84,.6);
+}
+.cm-pillar:nth-child(even) h3::before{
+  background:var(--blue-soft);
+  box-shadow:0 0 8px rgba(96,165,250,.6);
+}
+.cm-pillar p{
+  font-size:.87rem;
+  line-height:1.54;
+  color:var(--muted);
+  margin:0;
+}
+
+/* Smooth cross-fade when flipping between the 3 palettes inside modal */
+.cm-swap{animation:cmSwap .28s var(--ease)}
+@keyframes cmSwap{
+  from{opacity:.2;transform:translate3d(10px,0,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+.cm-swap-prev{animation:cmSwapPrev .28s var(--ease)}
+@keyframes cmSwapPrev{
+  from{opacity:.2;transform:translate3d(-10px,0,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+
+.cm-foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:14px 24px;
+  border-top:1px solid var(--line);
+  background:rgba(5,10,22,.64);
+  flex-shrink:0;
+}
+.cm-nav-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:8px 14px;
+  border-radius:999px;
+  border:1px solid var(--line-strong);
+  background:rgba(255,255,255,.04);
+  font:500 .76rem var(--font-mono);
+  color:var(--text);
+  cursor:pointer;
+  transition:border-color .2s,background .2s,transform .22s var(--spring);
+}
+.cm-nav-btn:hover{
+  border-color:var(--line-red);
+  background:rgba(239,68,84,.16);
+  transform:translateY(-1px);
+}
+.cm-center{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+}
+.cm-dots{
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.cm-dot{
+  width:7px;
+  height:7px;
+  border-radius:99px;
+  border:none;
+  padding:0;
+  background:rgba(155,184,255,.28);
+  cursor:pointer;
+  transition:width .26s var(--ease),background .2s;
+}
+.cm-dot.active{
+  width:22px;
+  background:var(--red-bright);
+  box-shadow:0 0 8px rgba(239,68,84,.65);
+}
+.cm-hint{
+  font:400 .64rem var(--font-mono);
+  letter-spacing:.06em;
+  color:var(--faint);
+}
 
 /* ===== Gallery Grid ===== */
 .gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
@@ -459,8 +841,13 @@ footer a:hover{color:var(--red-bright)}
   .mtn-near{height:clamp(145px,24vh,210px)}
   .hill-house{right:4%;width:clamp(94px,24vw,122px);bottom:57%;transform:translateY(21%)}
   .hero{min-height:74vh;padding:120px 0 48px}
-  .bento-two,.gallery-grid{grid-template-columns:1fr}
+  .bento-two,.gallery-grid,.cm-pillars{grid-template-columns:1fr}
   .glass-card{padding:26px 24px;border-radius:24px}
+  .card-modal{max-height:80vh;border-radius:24px}
+  .cm-head{padding:16px 20px 12px}
+  .cm-body{padding:20px 20px 22px}
+  .cm-foot{padding:12px 16px}
+  .cm-hint{display:none}
   .frames-btn{padding:26px 22px;border-radius:26px;gap:14px}
   .frames-icon{width:52px;height:52px;font-size:1.5rem;border-radius:16px}
   .frames-arrow{width:40px;height:40px;font-size:1.1rem}
@@ -469,7 +856,7 @@ footer a:hover{color:var(--red-bright)}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .reveal{opacity:1!important;transform:none!important}
+  .reveal,.cm-extra{opacity:1!important;transform:none!important}
 }
 </style>
 </head>
@@ -665,9 +1052,27 @@ footer a:hover{color:var(--red-bright)}
 <main class="wrap">
   <div class="story-stack">
 
-    <!-- 01 / Overview -->
-    <section id="overview" class="glass-card spot reveal" style="--st:0">
-      <span class="sec-num">01 / Overview</span>
+    <!-- 01 / Overview (Clickable Focus Palette) -->
+    <section
+      id="overview"
+      class="glass-card palette-card spot reveal"
+      style="--st:0"
+      data-card="overview"
+      role="button"
+      tabindex="0"
+      aria-haspopup="dialog"
+      aria-controls="cardModal"
+      aria-label="Open About Hollow Hills details"
+    >
+      <div class="palette-top">
+        <span class="sec-num">01 / Overview</span>
+        <span class="expand-cue" aria-hidden="true">
+          <span>Open</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+          </svg>
+        </span>
+      </div>
       <h2>About Hollow <span>Hills.</span></h2>
       <p>
         Hollow Hills is an atmospheric indie game focused on grounded realism, subtle environmental storytelling and tension over cheap jumpscares. Every space is shaped to pull the player deeper into the mood.
@@ -683,10 +1088,28 @@ footer a:hover{color:var(--red-bright)}
       </div>
     </section>
 
-    <!-- 02 / Core Pillars -->
+    <!-- 02 & 03 / Core Pillars (Clickable Focus Palettes) -->
     <div class="bento-two">
-      <section id="atmosphere" class="glass-card spot reveal" style="--st:1">
-        <span class="sec-num">02 / Gameplay</span>
+      <section
+        id="atmosphere"
+        class="glass-card palette-card spot reveal"
+        style="--st:1"
+        data-card="atmosphere"
+        role="button"
+        tabindex="0"
+        aria-haspopup="dialog"
+        aria-controls="cardModal"
+        aria-label="Open Core Mechanics details"
+      >
+        <div class="palette-top">
+          <span class="sec-num">02 / Gameplay</span>
+          <span class="expand-cue" aria-hidden="true">
+            <span>Open</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+            </svg>
+          </span>
+        </div>
         <h2>Core <span>Mechanics</span></h2>
         <p>
           Designed around slow-burn exploration, tight sightlines and reactive physics that keep every room grounded and believable.
@@ -696,8 +1119,26 @@ footer a:hover{color:var(--red-bright)}
         </p>
       </section>
 
-      <section id="visuals-focus" class="glass-card spot reveal" style="--st:2">
-        <span class="sec-num">03 / Craft</span>
+      <section
+        id="visuals-focus"
+        class="glass-card palette-card spot reveal"
+        style="--st:2"
+        data-card="visuals-focus"
+        role="button"
+        tabindex="0"
+        aria-haspopup="dialog"
+        aria-controls="cardModal"
+        aria-label="Open World & Sound details"
+      >
+        <div class="palette-top">
+          <span class="sec-num">03 / Craft</span>
+          <span class="expand-cue" aria-hidden="true">
+            <span>Open</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+            </svg>
+          </span>
+        </div>
         <h2>World &amp; <span>Sound</span></h2>
         <p>
           Layered lighting, shadowed silhouettes and directional audio cues work together to build atmosphere frame by frame.
@@ -834,7 +1275,40 @@ footer a:hover{color:var(--red-bright)}
   </div>
 </footer>
 
-<!-- Lightbox Modal -->
+<!-- Expanded Palette Focus Modal (FLIP animation + static blur scrim) -->
+<div class="card-overlay" id="cardOverlay" aria-hidden="true"></div>
+<div class="card-modal-wrap" id="cardModalWrap" aria-hidden="true">
+  <div class="card-modal" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+    <div class="cm-head">
+      <div class="cm-head-left">
+        <span class="sec-num" id="cmSecNum"></span>
+        <span class="cm-chip" id="cmChip"></span>
+      </div>
+      <button type="button" class="cm-close" id="cmClose" aria-label="Close expanded panel">×</button>
+    </div>
+
+    <div class="cm-body" id="cmBody">
+      <h2 id="cmTitle"></h2>
+      <div class="cm-lead" id="cmLead"></div>
+      <div class="cm-extra">
+        <span class="cm-sublabel" id="cmSubLabel">Key Breakdown</span>
+        <div class="cm-pillars" id="cmPillars"></div>
+        <div class="tool-pills" id="cmTags"></div>
+      </div>
+    </div>
+
+    <div class="cm-foot">
+      <button type="button" class="cm-nav-btn" id="cmPrev" aria-label="Previous panel">← Prev</button>
+      <div class="cm-center">
+        <div class="cm-dots" id="cmDots" aria-label="Panel switcher"></div>
+        <span class="cm-hint">← → switch · Esc close</span>
+      </div>
+      <button type="button" class="cm-nav-btn" id="cmNext" aria-label="Next panel">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Gallery Lightbox Modal -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Image preview">
   <div class="lightbox-card">
     <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close preview">×</button>
@@ -850,7 +1324,69 @@ const spaceBg = document.getElementById('spaceBg');
 
 let pauseScene = () => {};
 let resumeScene = () => {};
+let cardModalOpen = false;
+const lightbox = document.getElementById('lightbox');
 
+/* ===== Expanded Palette Content Data (easy to customize anytime) ===== */
+const cardOrder = ['overview', 'atmosphere', 'visuals-focus'];
+const cardDetails = {
+  overview: {
+    secNum: '01 / Overview',
+    chip: 'Project Brief',
+    title: 'About Hollow ',
+    accent: 'Hills.',
+    paragraphs: [
+      'Hollow Hills is an atmospheric indie game focused on grounded realism, subtle environmental storytelling and tension over cheap jumpscares. Every space is shaped to pull the player deeper into the mood.',
+      'Built in Unity with C# and custom 3D assets in Blender, the project is a hands-on space to push lighting, sound design and scene pacing.'
+    ],
+    subLabel: 'Inside This Build',
+    pillars: [
+      { title: 'Design Philosophy', text: 'Quiet tension, believable spaces and deliberate pacing rather than relying on loud jump scares.' },
+      { title: 'Lantern & Stamina', text: 'A survival horror rhythm where limited light and stamina guide risk, movement and hesitation.' },
+      { title: 'Environmental Story', text: 'Room layouts, props and lighting carry meaning naturally without breaking immersion.' },
+      { title: 'Current Focus', text: 'Refining lighting contrast, camera feel and lean performance scene by scene.' }
+    ],
+    tags: ['Unity', 'C#', 'Blender', 'Level Design', 'Survival Horror']
+  },
+  atmosphere: {
+    secNum: '02 / Gameplay',
+    chip: 'Core Loop',
+    title: 'Core ',
+    accent: 'Mechanics',
+    paragraphs: [
+      'Designed around slow-burn exploration, tight sightlines and reactive physics that keep every room grounded and believable.',
+      'Simple interactions let the environment carry the tension without cluttering the screen.'
+    ],
+    subLabel: 'How It Plays',
+    pillars: [
+      { title: 'Camera Feel & Tilt', text: 'Subtle movement-synced camera tilt adds physical weight and stronger first-person presence.' },
+      { title: 'Tight Sightlines', text: 'Framing hallways, doorways and shadows so uncertainty stays alive ahead of every turn.' },
+      { title: 'Minimal HUD', text: 'Keeping the interface quiet so light, silence and spatial cues take full center stage.' },
+      { title: 'Physics Feedback', text: 'Reactive movement and physics-based interactions tuned for tactile, grounded response.' }
+    ],
+    tags: ['Exploration', 'Physics Feel', 'Camera Tilt', 'Minimal HUD']
+  },
+  'visuals-focus': {
+    secNum: '03 / Craft',
+    chip: 'Art & Audio',
+    title: 'World & ',
+    accent: 'Sound',
+    paragraphs: [
+      'Layered lighting, shadowed silhouettes and directional audio cues work together to build atmosphere frame by frame.',
+      'Custom props and modular blocks keep iteration fast while maintaining a cohesive visual mood.'
+    ],
+    subLabel: 'Atmosphere Stack',
+    pillars: [
+      { title: 'Moody Lighting Pass', text: 'Deep navy darkness, selective warm highlights and low fog built to hold clarity and tension.' },
+      { title: 'Modular 3D Props', text: 'Reusable Blender assets keep blockouts and scene changes rapid with one unified visual tone.' },
+      { title: 'Spatial Audio Cues', text: 'Directional ambience and distance cues turn faint sounds and silence into tension cues.' },
+      { title: 'Performance First', text: 'Lean scene structure and occlusion culling keep atmospheric frames smooth on modest hardware.' }
+    ],
+    tags: ['Lighting', 'Modular 3D', 'Spatial Audio', 'Occlusion Culling']
+  }
+};
+
+/* ===== Single 30 FPS Night Scene Loop: Stars + Shooting Stars + Fireflies ===== */
 (function initNightScene() {
   const starCanvas = document.getElementById('starfield');
   const ffCanvas = document.getElementById('fireflies');
@@ -1053,6 +1589,7 @@ let resumeScene = () => {};
 
   resumeScene = () => {
     if (reduced || document.hidden || !isPaused) return;
+    if (cardModalOpen || (lightbox && lightbox.classList.contains('open'))) return;
     isPaused = false;
     if (spaceBg) spaceBg.classList.remove('paused');
     lastDraw = 0;
@@ -1081,6 +1618,275 @@ let resumeScene = () => {};
   if (!reduced) rafId = requestAnimationFrame(loop);
 })();
 
+/* ===== Expanded Palette Focus Modal (FLIP Spatial Zoom) ===== */
+const cardOverlay = document.getElementById('cardOverlay');
+const cardModalWrap = document.getElementById('cardModalWrap');
+const cardModal = document.getElementById('cardModal');
+const cmSecNum = document.getElementById('cmSecNum');
+const cmChip = document.getElementById('cmChip');
+const cmTitle = document.getElementById('cmTitle');
+const cmLead = document.getElementById('cmLead');
+const cmSubLabel = document.getElementById('cmSubLabel');
+const cmPillars = document.getElementById('cmPillars');
+const cmTags = document.getElementById('cmTags');
+const cmBody = document.getElementById('cmBody');
+const cmClose = document.getElementById('cmClose');
+const cmPrev = document.getElementById('cmPrev');
+const cmNext = document.getElementById('cmNext');
+const cmDots = document.getElementById('cmDots');
+
+const paletteEls = {};
+cardOrder.forEach(k => {
+  const el = document.querySelector(`[data-card="${k}"]`);
+  if (el) paletteEls[k] = el;
+});
+
+let activeCardKey = null;
+let cardCloseTimer = 0;
+let ghostRestoreTimer = 0;
+let openAnimRaf = 0;
+const dotBtns = [];
+
+// Build navigation dots once
+cardOrder.forEach((key, idx) => {
+  const d = document.createElement('button');
+  d.type = 'button';
+  d.className = 'cm-dot';
+  d.setAttribute('aria-label', 'View panel ' + (idx + 1));
+  d.addEventListener('click', () => {
+    if (!activeCardKey || key === activeCardKey) return;
+    const dir = cardOrder.indexOf(key) > cardOrder.indexOf(activeCardKey) ? 1 : -1;
+    switchCard(key, dir);
+  });
+  cmDots.appendChild(d);
+  dotBtns.push({ key, el: d });
+});
+
+function populateModal(key) {
+  const data = cardDetails[key];
+  if (!data) return;
+
+  cmSecNum.textContent = data.secNum;
+  cmChip.textContent = data.chip;
+
+  cmTitle.textContent = '';
+  cmTitle.appendChild(document.createTextNode(data.title));
+  const span = document.createElement('span');
+  span.textContent = data.accent;
+  cmTitle.appendChild(span);
+
+  cmLead.textContent = '';
+  data.paragraphs.forEach(text => {
+    const p = document.createElement('p');
+    p.textContent = text;
+    cmLead.appendChild(p);
+  });
+
+  cmSubLabel.textContent = data.subLabel;
+
+  cmPillars.textContent = '';
+  data.pillars.forEach(pl => {
+    const box = document.createElement('div');
+    box.className = 'cm-pillar';
+    const h3 = document.createElement('h3');
+    h3.textContent = pl.title;
+    const p = document.createElement('p');
+    p.textContent = pl.text;
+    box.append(h3, p);
+    cmPillars.appendChild(box);
+  });
+
+  cmTags.textContent = '';
+  if (data.tags && data.tags.length) {
+    cmTags.style.display = 'flex';
+    data.tags.forEach(tag => {
+      const s = document.createElement('span');
+      s.textContent = tag;
+      cmTags.appendChild(s);
+    });
+  } else {
+    cmTags.style.display = 'none';
+  }
+
+  dotBtns.forEach(d => d.el.classList.toggle('active', d.key === key));
+  cmBody.scrollTop = 0;
+}
+
+function getFlipTransform(srcRect, dstRect) {
+  const dx = (srcRect.left + srcRect.width / 2) - (dstRect.left + dstRect.width / 2);
+  const dy = (srcRect.top + srcRect.height / 2) - (dstRect.top + dstRect.height / 2);
+  const rw = srcRect.width / Math.max(1, dstRect.width);
+  const rh = srcRect.height / Math.max(1, dstRect.height);
+  const s = Math.max(0.54, Math.min(0.95, Math.min(rw, rh + 0.25)));
+  return `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
+}
+
+function clearOrigins() {
+  cardOrder.forEach(k => {
+    if (paletteEls[k]) paletteEls[k].classList.remove('is-expanded-origin');
+  });
+}
+
+function openCardModal(key) {
+  const srcEl = paletteEls[key];
+  if (!srcEl || !cardDetails[key]) return;
+
+  clearTimeout(cardCloseTimer);
+  clearTimeout(ghostRestoreTimer);
+  cancelAnimationFrame(openAnimRaf);
+
+  activeCardKey = key;
+  cardModalOpen = true;
+  pauseScene();
+  document.body.classList.add('modal-lock');
+
+  populateModal(key);
+  clearOrigins();
+
+  if (reduced) {
+    srcEl.classList.add('is-expanded-origin');
+    cardModalWrap.classList.add('open');
+    cardOverlay.classList.add('open');
+    cardModalWrap.setAttribute('aria-hidden', 'false');
+    cardOverlay.setAttribute('aria-hidden', 'false');
+    cmClose.focus({ preventScroll: true });
+    return;
+  }
+
+  // Step 1: Measure source card and target modal rect
+  const srcRect = srcEl.getBoundingClientRect();
+  cardModal.style.transition = 'none';
+  cardModal.style.transform = 'none';
+  cardModal.style.opacity = '1';
+  cardModalWrap.classList.add('measuring');
+  cardModalWrap.classList.add('open');
+  const dstRect = cardModal.getBoundingClientRect();
+
+  // Step 2: Park modal right over the clicked card
+  cardModal.style.transform = getFlipTransform(srcRect, dstRect);
+  cardModal.style.opacity = '0.35';
+  void cardModal.offsetWidth; // commit starting frame
+
+  // Step 3: Release to center focus on next animation frame
+  cardModalWrap.classList.remove('measuring');
+  srcEl.classList.add('is-expanded-origin');
+  cardModalWrap.setAttribute('aria-hidden', 'false');
+  cardOverlay.setAttribute('aria-hidden', 'false');
+
+  openAnimRaf = requestAnimationFrame(() => {
+    if (!cardModalOpen) return;
+    cardModal.style.transition = '';
+    cardModal.style.transform = '';
+    cardModal.style.opacity = '';
+    cardOverlay.classList.add('open');
+    setTimeout(() => {
+      if (cardModalOpen) cmClose.focus({ preventScroll: true });
+    }, 140);
+  });
+}
+
+function switchCard(nextKey, dir) {
+  if (!cardModalOpen || !cardDetails[nextKey]) return;
+  clearOrigins();
+  activeCardKey = nextKey;
+  if (paletteEls[nextKey]) paletteEls[nextKey].classList.add('is-expanded-origin');
+  populateModal(nextKey);
+
+  if (!reduced) {
+    const cls = dir < 0 ? 'cm-swap-prev' : 'cm-swap';
+    cmBody.classList.remove('cm-swap', 'cm-swap-prev');
+    void cmBody.offsetWidth;
+    cmBody.classList.add(cls);
+  }
+}
+
+function stepCard(dir) {
+  if (!activeCardKey) return;
+  const idx = cardOrder.indexOf(activeCardKey);
+  const nextIdx = (idx + dir + cardOrder.length) % cardOrder.length;
+  switchCard(cardOrder[nextIdx], dir);
+}
+
+function closeCardModal() {
+  if (!cardModalOpen) return;
+  cardModalOpen = false;
+  cancelAnimationFrame(openAnimRaf);
+  clearTimeout(cardCloseTimer);
+  clearTimeout(ghostRestoreTimer);
+
+  const returnKey = activeCardKey;
+  const targetEl = returnKey ? paletteEls[returnKey] : null;
+  cardOverlay.classList.remove('open');
+  cardModalWrap.setAttribute('aria-hidden', 'true');
+  cardOverlay.setAttribute('aria-hidden', 'true');
+
+  if (reduced) {
+    cardModalWrap.classList.remove('open');
+    clearOrigins();
+    document.body.classList.remove('modal-lock');
+    if (targetEl) targetEl.focus({ preventScroll: true });
+    activeCardKey = null;
+    resumeScene();
+    return;
+  }
+
+  // Compute flight path back to the active card if visible in viewport
+  const dstRect = cardModal.getBoundingClientRect();
+  let exitTransform = 'translate3d(0, 18px, 0) scale(0.9)';
+  if (targetEl) {
+    const tr = targetEl.getBoundingClientRect();
+    if (tr.bottom > 0 && tr.top < window.innerHeight) {
+      exitTransform = getFlipTransform(tr, dstRect);
+    }
+  }
+
+  cardModal.style.transition = 'transform .3s cubic-bezier(.32,0,.2,1), opacity .22s ease';
+  cardModal.style.transform = exitTransform;
+  cardModal.style.opacity = '0';
+
+  // Fade the original card back in smoothly as the modal lands
+  ghostRestoreTimer = setTimeout(() => {
+    clearOrigins();
+  }, 110);
+
+  cardCloseTimer = setTimeout(() => {
+    if (cardModalOpen) return;
+    cardModalWrap.classList.remove('open');
+    cardModal.style.transition = '';
+    cardModal.style.transform = '';
+    cardModal.style.opacity = '';
+    document.body.classList.remove('modal-lock');
+    if (targetEl) targetEl.focus({ preventScroll: true });
+    activeCardKey = null;
+    resumeScene();
+  }, 310);
+}
+
+// Bind click & keyboard activation to the 3 palette cards
+cardOrder.forEach(key => {
+  const el = paletteEls[key];
+  if (!el) return;
+  el.addEventListener('click', e => {
+    if (e.target.closest('a, button')) return;
+    openCardModal(key);
+  });
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openCardModal(key);
+    }
+  });
+});
+
+cmClose.addEventListener('click', closeCardModal);
+cardOverlay.addEventListener('click', closeCardModal);
+cardModalWrap.addEventListener('click', e => {
+  if (e.target === cardModalWrap) closeCardModal();
+});
+cmPrev.addEventListener('click', () => stepCard(-1));
+cmNext.addEventListener('click', () => stepCard(1));
+
+/* ===== rAF-throttled card cursor spotlight ===== */
 if (finePtr && !reduced) {
   let spotRaf = 0, spotEl = null, spotX = 0, spotY = 0;
   document.querySelectorAll('.spot').forEach(el => {
@@ -1100,7 +1906,7 @@ if (finePtr && !reduced) {
   });
 }
 
-const lightbox = document.getElementById('lightbox');
+/* ===== Gallery Lightbox Modal ===== */
 const lightboxStage = document.getElementById('lightboxStage');
 const lightboxCap = document.getElementById('lightboxCap');
 const lightboxClose = document.getElementById('lightboxClose');
@@ -1142,10 +1948,19 @@ document.querySelectorAll('.gallery-tile').forEach(tile => {
 
 lightboxClose.addEventListener('click', closeLightbox);
 lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+
+/* Global keyboard shortcuts for modals */
 document.addEventListener('keydown', e => {
+  if (cardModalOpen) {
+    if (e.key === 'Escape') closeCardModal();
+    else if (e.key === 'ArrowRight') stepCard(1);
+    else if (e.key === 'ArrowLeft') stepCard(-1);
+    return;
+  }
   if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
 });
 
+/* ===== Scroll reveals & active nav ===== */
 const reveals = document.querySelectorAll('.reveal');
 if (reduced || !('IntersectionObserver' in window)) {
   reveals.forEach(el => el.classList.add('visible'));
@@ -1169,6 +1984,7 @@ if (reduced || !('IntersectionObserver' in window)) {
   secs.forEach(s => navIO.observe(s));
 }
 
+/* ===== Scroll progress & clamped landscape depth ===== */
 const progressBar = document.getElementById('progressBar');
 const pillNav = document.getElementById('pillNav');
 const pEls = document.querySelectorAll('[data-parallax]');
