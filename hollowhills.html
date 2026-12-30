@@ -58,7 +58,7 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
   background:linear-gradient(90deg,var(--blue-soft),var(--red),var(--red-bright));
 }
 
-/* ===== Atmospheric Night Background: Stars + Moon + Mountains + House + Lite Volumetric Fog ===== */
+/* ===== Night Backdrop: Stars + Moon + Mountains + Closer House + Smoke + Fog + Fireflies ===== */
 .space-bg{
   position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
   background:
@@ -70,11 +70,15 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
 #starfield{
   position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;
 }
+#fireflies{
+  position:absolute;left:0;right:0;bottom:0;width:100%;height:44vh;
+  display:block;z-index:9;pointer-events:none;
+}
 
-/* Moon + soft volumetric halo + faint light shafts (zero heavy blur) */
+/* Moon + soft volumetric halo + faint rays (zero heavy blur) */
 .moon-wrap{
   position:absolute;
-  top:12%;
+  top:11%;
   right:11%;
   width:clamp(88px,11vw,138px);
   aspect-ratio:1;
@@ -138,10 +142,12 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
   width:100%;
   pointer-events:none;
 }
-.mtn-layer svg{
+.mtn-layer > svg{
   display:block;
   width:100%;
   height:100%;
+  position:relative;
+  z-index:2;
 }
 .mtn-far{
   bottom:-52px;
@@ -154,12 +160,30 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
   z-index:5;
 }
 .mtn-near{
-  bottom:-28px;
-  height:clamp(145px,26vh,265px);
+  bottom:-26px;
+  height:clamp(180px,30vh,300px);
   z-index:7;
 }
 
-/* Subtle warm lantern flicker for hilltop house */
+/* ===== Closer Hilltop House (fixed aspect ratio, locked to mtn-near parallax) ===== */
+.hill-house{
+  position:absolute;
+  right:4.2%;
+  bottom:58%;
+  width:clamp(104px,11.2vw,162px);
+  aspect-ratio:160 / 170;
+  transform:translateY(20%);
+  z-index:1;
+  pointer-events:none;
+}
+.house-svg{
+  display:block;
+  width:100%;
+  height:100%;
+  overflow:visible;
+}
+
+/* Subtle warm lantern flicker */
 .house-light{
   animation:lampFlicker 5.5s ease-in-out infinite;
 }
@@ -171,6 +195,52 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
   78%{opacity:.92}
 }
 
+/* ===== Rising Chimney Smoke (pure radial-gradient + GPU transform) ===== */
+.chimney-smoke{
+  position:absolute;
+  left:65%;
+  bottom:82%;
+  width:1px;
+  height:1px;
+  pointer-events:none;
+}
+.smoke-puff{
+  position:absolute;
+  left:-10px;
+  top:-10px;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(205,222,250,.32) 0%,rgba(145,175,228,.13) 44%,transparent 72%);
+  opacity:0;
+  animation:smokeRise 7.6s linear infinite;
+}
+.smoke-puff.p2{animation-delay:-1.9s;animation-duration:8.4s}
+.smoke-puff.p3{animation-delay:-3.8s;animation-duration:7.2s}
+.smoke-puff.p4{animation-delay:-5.7s;animation-duration:8.8s}
+@keyframes smokeRise{
+  0%{
+    opacity:0;
+    transform:translate3d(0,0,0) scale(.45);
+  }
+  16%{
+    opacity:.68;
+    transform:translate3d(-7px,-18px,0) scale(.85);
+  }
+  52%{
+    opacity:.42;
+    transform:translate3d(-22px,-56px,0) scale(1.85);
+  }
+  84%{
+    opacity:.14;
+    transform:translate3d(-34px,-92px,0) scale(2.65);
+  }
+  100%{
+    opacity:0;
+    transform:translate3d(-40px,-112px,0) scale(3.1);
+  }
+}
+
 /* Volumetric Fog Lite (pure CSS gradients + GPU transform only) */
 .fog-band{
   position:absolute;
@@ -179,7 +249,7 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
   pointer-events:none;
 }
 .fog-back{
-  bottom:11%;
+  bottom:12%;
   height:clamp(150px,28vh,280px);
   z-index:4;
   background:
@@ -190,14 +260,14 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
   animation:fogDriftA 52s ease-in-out infinite alternate;
 }
 .fog-front{
-  bottom:2%;
-  height:clamp(120px,22vh,220px);
+  bottom:3%;
+  height:clamp(125px,24vh,235px);
   z-index:6;
   background:
     radial-gradient(ellipse 28% 54% at 24% 68%,rgba(155,186,240,.14) 0%,transparent 72%),
     radial-gradient(ellipse 32% 56% at 62% 62%,rgba(239,68,84,.065) 0%,rgba(110,145,212,.09) 42%,transparent 74%),
-    radial-gradient(ellipse 28% 50% at 84% 70%,rgba(140,172,226,.12) 0%,transparent 70%),
-    linear-gradient(180deg,transparent 0%,rgba(72,102,162,.07) 52%,rgba(4,8,18,.35) 100%);
+    radial-gradient(ellipse 28% 50% at 84% 64%,rgba(170,200,248,.16) 0%,transparent 70%),
+    linear-gradient(180deg,transparent 0%,rgba(72,102,162,.08) 52%,rgba(4,8,18,.35) 100%);
   animation:fogDriftB 68s ease-in-out infinite alternate;
 }
 .fog-ground{
@@ -217,10 +287,11 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
   to{transform:translate3d(-9%,0,0)}
 }
 
-/* Pause background animations when tab hidden or lightbox open */
+/* Pause ALL background CSS animations when tab hidden or lightbox open */
 .space-bg.paused .fog-band,
 .space-bg.paused .moon-rays,
-.space-bg.paused .house-light{
+.space-bg.paused .house-light,
+.space-bg.paused .smoke-puff{
   animation-play-state:paused;
 }
 
@@ -608,6 +679,9 @@ footer a{transition:color .2s}
 footer a:hover{color:var(--red-bright)}
 
 /* ===== Responsive ===== */
+@media(max-width:1380px){
+  .hill-house{right:3.2%;width:clamp(104px,10.5vw,150px)}
+}
 @media(max-width:760px){
   header.pill-nav{gap:10px;width:100%;max-width:440px}
   .pill-nav nav a.hide-sm{display:none}
@@ -615,7 +689,8 @@ footer a:hover{color:var(--red-bright)}
   .moon-rays{width:95vw;height:62vh}
   .mtn-far{height:clamp(190px,34vh,300px)}
   .mtn-mid{height:clamp(150px,27vh,240px)}
-  .mtn-near{height:clamp(115px,20vh,175px)}
+  .mtn-near{height:clamp(145px,24vh,210px)}
+  .hill-house{right:4%;width:clamp(94px,24vw,122px);bottom:57%;transform:translateY(21%)}
   .hero{min-height:74vh;padding:120px 0 48px}
   .bento-two{grid-template-columns:1fr}
   .gallery-grid{grid-template-columns:1fr}
@@ -636,7 +711,7 @@ footer a:hover{color:var(--red-bright)}
 
 <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
 
-<!-- Atmospheric Night Backdrop: Stars + Shooting Stars + Moon + Mountains + Hilltop House + Lite Volumetric Fog -->
+<!-- Atmospheric Night Backdrop: Stars + Shooting Stars + Moon + Mountains + Closer House + Smoke + Fog + Fireflies -->
 <div class="space-bg" id="spaceBg" aria-hidden="true">
   <canvas id="starfield"></canvas>
 
@@ -665,7 +740,7 @@ footer a:hover{color:var(--red-bright)}
   <!-- Back Volumetric Fog Layer (between far & mid ridges) -->
   <div class="fog-band fog-back"></div>
 
-  <!-- Mid Mountain Ridge + Chhota Hilltop House -->
+  <!-- Mid Mountain Ridge -->
   <div class="mtn-layer mtn-mid" id="mtnMid">
     <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
       <defs>
@@ -674,39 +749,116 @@ footer a:hover{color:var(--red-bright)}
           <stop offset="56%" stop-color="#071024"/>
           <stop offset="100%" stop-color="#040812"/>
         </linearGradient>
-        <radialGradient id="houseGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#ffcf85" stop-opacity="0.45"/>
-          <stop offset="45%" stop-color="#ff9f43" stop-opacity="0.15"/>
-          <stop offset="100%" stop-color="#ff9f43" stop-opacity="0"/>
-        </radialGradient>
       </defs>
-
-      <!-- House silhouette (mountain ridge ke peeche se clipped, taaki foundation naturally merge ho) -->
-      <g id="hillHouse">
-        <rect x="1244" y="84" width="4" height="12" fill="#060d1f"/>
-        <path d="M1225,96 L1251,96 L1251,115 L1225,115 Z" fill="#060d1f"/>
-        <path d="M1221,97 L1238,83 L1255,97 Z" fill="#040916"/>
-        <path d="M1221,97 L1238,83 L1255,97" fill="none" stroke="rgba(185,212,255,0.30)" stroke-width="1.1" vector-effect="non-scaling-stroke"/>
-      </g>
-
-      <!-- Mid Mountain Silhouette -->
       <path d="M0,148 L124,96 L236,158 L352,114 L478,186 L614,226 L754,234 L882,192 L1004,132 L1116,168 L1238,104 L1354,144 L1440,122 L1440,320 L0,320 Z" fill="url(#mtnMidFill)"/>
       <path d="M0,148 L124,96 L236,158 L352,114 L478,186 L614,226 L754,234 L882,192 L1004,132 L1116,168 L1238,104 L1354,144 L1440,122" fill="none" stroke="rgba(150,185,245,0.12)" stroke-width="1.1" vector-effect="non-scaling-stroke"/>
-
-      <!-- Warm amber window glow & flickering lit windows -->
-      <circle cx="1237" cy="99" r="24" fill="url(#houseGlow)" class="house-light"/>
-      <rect x="1230" y="98" width="3.5" height="4.2" rx="0.5" fill="#ffd996" class="house-light"/>
-      <rect x="1239.5" y="98" width="3.5" height="4.2" rx="0.5" fill="#ffbe6b" class="house-light" style="animation-delay:-1.9s"/>
-      <rect x="1236.5" y="89.5" width="3" height="3" rx="0.4" fill="#ffcf85" class="house-light" style="animation-delay:-3.4s"/>
     </svg>
   </div>
 
-  <!-- Front Valley Volumetric Fog Layer -->
+  <!-- Front Valley Volumetric Fog Layer (sits right behind foreground hill & house for crisp backlight) -->
   <div class="fog-band fog-front"></div>
 
-  <!-- Foreground Dark Hills -->
+  <!-- Foreground Hill + Closer Hilltop House + Chimney Smoke -->
   <div class="mtn-layer mtn-near" id="mtnNear">
-    <svg viewBox="0 0 1440 240" preserveAspectRatio="none">
+
+    <!-- Hilltop House (fixed aspect-ratio; foundation dips cleanly behind hill SVG) -->
+    <div class="hill-house">
+      <div class="chimney-smoke">
+        <span class="smoke-puff p1"></span>
+        <span class="smoke-puff p2"></span>
+        <span class="smoke-puff p3"></span>
+        <span class="smoke-puff p4"></span>
+      </div>
+
+      <svg class="house-svg" viewBox="0 0 160 170" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="houseBodyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0b152b"/>
+            <stop offset="68%" stop-color="#060c1b"/>
+            <stop offset="100%" stop-color="#040812"/>
+          </linearGradient>
+          <radialGradient id="houseGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffd28a" stop-opacity="0.46"/>
+            <stop offset="44%" stop-color="#ff9f43" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="#ff9f43" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="porchGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffbe6b" stop-opacity="0.52"/>
+            <stop offset="50%" stop-color="#ef6c44" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="#ef6c44" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Soft outer window light halos (zero blur filter) -->
+        <circle cx="78" cy="86" r="56" fill="url(#houseGlow)" class="house-light"/>
+        <circle cx="25" cy="105" r="22" fill="url(#porchGlow)" class="house-light" style="animation-delay:-1.2s"/>
+
+        <!-- Flanking dark pine trees for scale & depth -->
+        <g fill="#050b18">
+          <!-- Left smaller pine -->
+          <rect x="9" y="128" width="3.5" height="24"/>
+          <polygon points="10.7,94 1,116 20.5,116"/>
+          <polygon points="10.7,108 0,132 22,132"/>
+          <!-- Right taller pine -->
+          <rect x="142" y="114" width="4.5" height="38"/>
+          <polygon points="144.2,64 132,92 156.5,92"/>
+          <polygon points="144.2,80 129,112 159.5,112"/>
+          <polygon points="144.2,98 127,130 160,130"/>
+        </g>
+
+        <!-- Chimney -->
+        <rect x="98" y="34" width="12" height="32" fill="#060c1b"/>
+        <rect x="95" y="31" width="18" height="4.5" rx="1" fill="#0b152a"/>
+        <line x1="95.5" y1="31.5" x2="112.5" y2="31.5" stroke="rgba(195,220,255,0.34)" stroke-width="1"/>
+
+        <!-- Porch lean-to roof & pillars -->
+        <polygon points="14,96 36,83 36,90 16,101" fill="#050b19"/>
+        <line x1="14" y1="96" x2="36" y2="83" stroke="rgba(185,212,255,0.28)" stroke-width="1.1"/>
+        <rect x="19" y="99" width="2.8" height="48" fill="#060c1b"/>
+        <rect x="29" y="93" width="2.8" height="54" fill="#060c1b"/>
+        <line x1="17" y1="122" x2="35" y2="122" stroke="#081124" stroke-width="2.2"/>
+
+        <!-- Main cabin body (deep foundation extends below hill crest) -->
+        <path d="M34,79 L78,43 L122,79 L122,170 L34,170 Z" fill="url(#houseBodyGrad)"/>
+
+        <!-- Steep pitched gable roof overhang + moonlight rim -->
+        <polygon points="22,82 78,34 134,82 125,86 78,45 31,86" fill="#040916"/>
+        <path d="M22,82 L78,34 L134,82" fill="none" stroke="rgba(198,222,255,0.42)" stroke-width="1.6" stroke-linejoin="round"/>
+
+        <!-- Attic window (warm amber + crossbars) -->
+        <g class="house-light" style="animation-delay:-3.1s">
+          <rect x="70" y="57" width="16" height="17" rx="1" fill="#060c1b"/>
+          <rect x="71.5" y="58.5" width="13" height="14" rx="0.6" fill="#ffcf85"/>
+          <line x1="78" y1="58.5" x2="78" y2="72.5" stroke="#0a1224" stroke-width="1.3"/>
+          <line x1="71.5" y1="65.5" x2="84.5" y2="65.5" stroke="#0a1224" stroke-width="1.3"/>
+        </g>
+
+        <!-- Downstairs left window (brighter warm amber) -->
+        <g class="house-light">
+          <rect x="44.5" y="92.5" width="21" height="24" rx="1" fill="#060c1b"/>
+          <rect x="46" y="94" width="18" height="21" rx="0.6" fill="#ffd996"/>
+          <line x1="55" y1="94" x2="55" y2="115" stroke="#0a1224" stroke-width="1.5"/>
+          <line x1="46" y1="104.5" x2="64" y2="104.5" stroke="#0a1224" stroke-width="1.5"/>
+          <rect x="43.5" y="115" width="23" height="2.4" rx="0.6" fill="#0b152a"/>
+        </g>
+
+        <!-- Downstairs right window (slightly dimmer staggered flicker) -->
+        <g class="house-light" style="animation-delay:-2.1s">
+          <rect x="90.5" y="92.5" width="21" height="24" rx="1" fill="#060c1b"/>
+          <rect x="92" y="94" width="18" height="21" rx="0.6" fill="#ffbe6b"/>
+          <line x1="101" y1="94" x2="101" y2="115" stroke="#0a1224" stroke-width="1.5"/>
+          <line x1="92" y1="104.5" x2="110" y2="104.5" stroke="#0a1224" stroke-width="1.5"/>
+          <rect x="89.5" y="115" width="23" height="2.4" rx="0.6" fill="#0b152a"/>
+        </g>
+
+        <!-- Tiny hanging porch lantern -->
+        <line x1="25" y1="96" x2="25" y2="102" stroke="#0c1730" stroke-width="1"/>
+        <circle cx="25" cy="104" r="2.4" fill="#ffe1a8" class="house-light" style="animation-delay:-1.2s"/>
+      </svg>
+    </div>
+
+    <!-- Foreground Hilltop Silhouette (level right shoulder plateau for house) -->
+    <svg viewBox="0 0 1440 260" preserveAspectRatio="none">
       <defs>
         <linearGradient id="mtnNearFill" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#070e1f"/>
@@ -714,13 +866,16 @@ footer a:hover{color:var(--red-bright)}
           <stop offset="100%" stop-color="#040812"/>
         </linearGradient>
       </defs>
-      <path d="M0,104 Q165,58 320,124 T650,164 T995,126 T1295,86 L1440,118 L1440,240 L0,240 Z" fill="url(#mtnNearFill)"/>
-      <path d="M0,104 Q165,58 320,124 T650,164 T995,126 T1295,86 L1440,118" fill="none" stroke="rgba(239,68,84,0.10)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      <path d="M0,145 Q140,95 290,140 Q490,198 720,188 Q950,178 1120,124 Q1200,98 1280,99 Q1360,100 1440,128 L1440,260 L0,260 Z" fill="url(#mtnNearFill)"/>
+      <path d="M0,145 Q140,95 290,140 Q490,198 720,188 Q950,178 1120,124 Q1200,98 1280,99 Q1360,100 1440,128" fill="none" stroke="rgba(239,68,84,0.12)" stroke-width="1.1" vector-effect="non-scaling-stroke"/>
     </svg>
   </div>
 
   <!-- Ground Mist Blend -->
   <div class="fog-ground"></div>
+
+  <!-- Foreground Fireflies Canvas (same 30 FPS loop, pre-rendered tiny glow sprites) -->
+  <canvas id="fireflies"></canvas>
 </div>
 
 <!-- Floating Rounded Pill Navbar -->
@@ -938,17 +1093,22 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePtr = window.matchMedia('(pointer: fine)').matches;
 const spaceBg = document.getElementById('spaceBg');
 
-/* ===== Ultra-Light 30 FPS Among Us Parallax Starfield + Shooting Stars ===== */
+/* ===== Single 30 FPS Loop: Starfield + Shooting Stars + Pre-rendered Firefly Sprites ===== */
 let pauseScene = () => {};
 let resumeScene = () => {};
 
-(function initStarfield() {
-  const canvas = document.getElementById('starfield');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
+(function initNightScene() {
+  const starCanvas = document.getElementById('starfield');
+  const ffCanvas = document.getElementById('fireflies');
+  if (!starCanvas) return;
+
+  const sCtx = starCanvas.getContext('2d');
+  const fCtx = ffCanvas ? ffCanvas.getContext('2d') : null;
   const FRAME_MS = 1000 / 30;
-  let w = 0, h = 0;
+
+  let w = 0, h = 0, ffH = 0;
   let stars = [];
+  let fireflies = [];
   let meteor = null;
   let meteorTimer = 3.5;
   let lastDraw = 0;
@@ -962,7 +1122,25 @@ let resumeScene = () => {};
     { count: 10, size: 3, speedMin: 36, speedMax: 56, scrollMul: 0.24, mouseMul: 24, alphaMin: 0.72, alphaMax: 0.96, sparkle: true,  twinkle: true }
   ];
 
-  function pickColor(li) {
+  // Pre-render two tiny 20x20 glow sprites ONCE (zero per-frame gradient/blur cost)
+  function makeSprite(coreHex, midRgba) {
+    const c = document.createElement('canvas');
+    c.width = 20;
+    c.height = 20;
+    const gctx = c.getContext('2d');
+    const g = gctx.createRadialGradient(10, 10, 0, 10, 10, 10);
+    g.addColorStop(0, coreHex);
+    g.addColorStop(0.22, midRgba);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    gctx.fillStyle = g;
+    gctx.fillRect(0, 0, 20, 20);
+    return c;
+  }
+
+  const ffAmber = makeSprite('#fff2bd', 'rgba(255,184,77,0.42)');
+  const ffRed = makeSprite('#ffccd2', 'rgba(239,68,84,0.34)');
+
+  function pickStarColor(li) {
     if (li === 0) return '#dce8ff';
     const r = Math.random();
     if (r < 0.72) return '#eef3ff';
@@ -986,7 +1164,7 @@ let resumeScene = () => {};
           alpha: cfg.alphaMin + Math.random() * (cfg.alphaMax - cfg.alphaMin),
           phase: Math.random() * 6.28,
           tSpeed: 1 + Math.random() * 1.4,
-          color: pickColor(li),
+          color: pickStarColor(li),
           sparkle: cfg.sparkle,
           twinkle: cfg.twinkle
         });
@@ -994,12 +1172,46 @@ let resumeScene = () => {};
     });
   }
 
+  function seedFireflies() {
+    fireflies = [];
+    if (!fCtx) return;
+    const total = w < 640 ? 10 : 15;
+    for (let i = 0; i < total; i++) {
+      // Roughly 40% hover around the right hilltop house side, rest along valley
+      const nearHouse = i < Math.round(total * 0.42);
+      const x = nearHouse
+        ? w * (0.68 + Math.random() * 0.28)
+        : w * (0.04 + Math.random() * 0.92);
+      const y = nearHouse
+        ? ffH * (0.14 + Math.random() * 0.72)
+        : ffH * (0.28 + Math.random() * 0.64);
+      fireflies.push({
+        x,
+        y,
+        vx: -(4 + Math.random() * 9),
+        vy: -(3 + Math.random() * 7),
+        swayAmp: 6 + Math.random() * 12,
+        swaySpeed: 0.7 + Math.random() * 1.1,
+        pulsePhase: Math.random() * 6.28,
+        pulseSpeed: 1.2 + Math.random() * 1.9,
+        size: 10 + Math.random() * 8,
+        sprite: Math.random() < 0.22 ? ffRed : ffAmber
+      });
+    }
+  }
+
   function resize() {
     w = window.innerWidth;
     h = window.innerHeight;
-    canvas.width = w;
-    canvas.height = h;
+    starCanvas.width = w;
+    starCanvas.height = h;
+    if (ffCanvas) {
+      ffH = Math.max(180, Math.round(h * 0.44));
+      ffCanvas.width = w;
+      ffCanvas.height = ffH;
+    }
     seedStars();
+    seedFireflies();
     drawFrame(0);
   }
 
@@ -1009,7 +1221,8 @@ let resumeScene = () => {};
   }
 
   function drawFrame(dt) {
-    ctx.clearRect(0, 0, w, h);
+    /* --- 1. Starfield & Shooting Stars --- */
+    sCtx.clearRect(0, 0, w, h);
     const sy = window.scrollY || window.pageYOffset;
     mx += (tmx - mx) * 0.1;
     my += (tmy - my) * 0.1;
@@ -1028,17 +1241,17 @@ let resumeScene = () => {};
       const px = (wrap(st.x - mx * st.mouseMul, spanW) - 16) | 0;
       const py = (wrap(st.y - sy * st.scrollMul - my * st.mouseMul, spanH) - 16) | 0;
 
-      ctx.globalAlpha = (!reduced && st.twinkle)
+      sCtx.globalAlpha = (!reduced && st.twinkle)
         ? st.alpha * (0.76 + 0.24 * Math.sin(st.phase))
         : st.alpha;
-      ctx.fillStyle = st.color;
+      sCtx.fillStyle = st.color;
 
       if (st.sparkle) {
-        ctx.fillRect(px - 4, py, 9, 1);
-        ctx.fillRect(px, py - 4, 1, 9);
-        ctx.fillRect(px - 1, py - 1, 3, 3);
+        sCtx.fillRect(px - 4, py, 9, 1);
+        sCtx.fillRect(px, py - 4, 1, 9);
+        sCtx.fillRect(px - 1, py - 1, 3, 3);
       } else {
-        ctx.fillRect(px, py, st.s, st.s);
+        sCtx.fillRect(px, py, st.s, st.s);
       }
     }
 
@@ -1048,7 +1261,7 @@ let resumeScene = () => {};
         if (meteorTimer <= 0) {
           meteor = {
             x: w + 80,
-            y: Math.random() * (h * 0.44),
+            y: Math.random() * (h * 0.42),
             len: 82 + Math.random() * 72,
             speed: 440 + Math.random() * 190,
             dy: 0.14 + Math.random() * 0.06,
@@ -1061,21 +1274,45 @@ let resumeScene = () => {};
         meteor.y += meteor.speed * meteor.dy * dt;
         const tx = meteor.x + meteor.len;
         const ty = meteor.y - meteor.len * meteor.dy;
-        const grad = ctx.createLinearGradient(meteor.x, meteor.y, tx, ty);
+        const grad = sCtx.createLinearGradient(meteor.x, meteor.y, tx, ty);
         grad.addColorStop(0, meteor.tint + '0.78)');
         grad.addColorStop(1, meteor.tint + '0)');
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(meteor.x, meteor.y);
-        ctx.lineTo(tx, ty);
-        ctx.stroke();
+        sCtx.globalAlpha = 1;
+        sCtx.strokeStyle = grad;
+        sCtx.lineWidth = 1.5;
+        sCtx.beginPath();
+        sCtx.moveTo(meteor.x, meteor.y);
+        sCtx.lineTo(tx, ty);
+        sCtx.stroke();
         if (tx < -20 || meteor.y > h * 0.72) meteor = null;
       }
     }
+    sCtx.globalAlpha = 1;
 
-    ctx.globalAlpha = 1;
+    /* --- 2. Foreground Fireflies (pre-rendered sprites, zero blur) --- */
+    if (!fCtx) return;
+    fCtx.clearRect(0, 0, w, ffH);
+    for (let i = 0; i < fireflies.length; i++) {
+      const f = fireflies[i];
+      if (!reduced) {
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+        f.pulsePhase += f.pulseSpeed * dt;
+        if (f.x < -20) f.x = w + 18;
+        if (f.y < -18) {
+          f.y = ffH + 14;
+          f.x = Math.random() * w;
+        }
+      }
+      const swayX = reduced ? 0 : Math.sin(f.pulsePhase * f.swaySpeed) * f.swayAmp;
+      const alpha = reduced ? 0.65 : (0.18 + 0.72 * Math.max(0, Math.sin(f.pulsePhase)));
+      if (alpha < 0.05) continue;
+
+      const half = f.size * 0.5;
+      fCtx.globalAlpha = alpha;
+      fCtx.drawImage(f.sprite, ((f.x + swayX - half) | 0), ((f.y - half) | 0), f.size, f.size);
+    }
+    fCtx.globalAlpha = 1;
   }
 
   function loop(now) {
@@ -1148,7 +1385,7 @@ if (finePtr && !reduced) {
   });
 }
 
-/* ===== Lightbox preview (pauses stars, fog & house flicker when open) ===== */
+/* ===== Lightbox preview (pauses stars, fireflies, smoke, fog & flicker) ===== */
 const lightbox = document.getElementById('lightbox');
 const lightboxStage = document.getElementById('lightboxStage');
 const lightboxCap = document.getElementById('lightboxCap');
