@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hollow Hills | Mehran</title>
-<meta name="description" content="Hollow Hills — an indie 3D game project by Mehran built with Unity, C# and Blender.">
+<meta name="description" content="Hollow Hills — a first-person night defense game by Mehran. Play as Stitch the scarecrow and guard the last lights of an abandoned house.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -12,8 +12,9 @@
 :root{
   --bg:#040812;
   --surface:rgba(10,18,36,.82);
-  --surface-strong:rgba(12,21,40,.90);
+  --surface-strong:rgba(12,21,40,.92);
   --surface-hover:rgba(18,30,56,.90);
+  --modal-bg:#080f20;
   --line:rgba(155,184,255,.14);
   --line-strong:rgba(155,184,255,.26);
   --line-red:rgba(239,68,84,.48);
@@ -66,6 +67,7 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
 /* ===== Night Backdrop: Stars + Moon + Mountains + Closer House + Smoke + Fog + Fireflies ===== */
 .space-bg{
   position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  contain:strict;
   background:
     radial-gradient(circle at 12% 10%,rgba(37,99,235,.22),transparent 42%),
     radial-gradient(circle at 88% 82%,rgba(239,68,84,.16),transparent 44%),
@@ -79,6 +81,7 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
 .moon-wrap{
   position:absolute;top:11%;right:11%;
   width:clamp(88px,11vw,138px);aspect-ratio:1;z-index:2;pointer-events:none;
+  will-change:transform;backface-visibility:hidden;
 }
 .moon-halo{
   position:absolute;inset:-155%;border-radius:50%;pointer-events:none;
@@ -106,8 +109,11 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
   box-shadow:inset -14px -12px 26px rgba(10,18,40,.52),inset 4px 4px 12px rgba(255,255,255,.42),0 0 28px rgba(185,214,255,.28);
 }
 
-/* Layered Mountain Silhouettes */
-.mtn-layer{position:absolute;left:0;width:100%;pointer-events:none}
+/* Layered Mountain Silhouettes (compositor-promoted so scroll never repaints SVGs) */
+.mtn-layer{
+  position:absolute;left:0;width:100%;pointer-events:none;
+  will-change:transform;backface-visibility:hidden;
+}
 .mtn-layer > svg{display:block;width:100%;height:100%;position:relative;z-index:2}
 .mtn-far{bottom:-52px;height:clamp(240px,46vh,470px);z-index:3}
 .mtn-mid{bottom:-60px;height:clamp(200px,38vh,390px);z-index:5}
@@ -145,7 +151,7 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
 }
 
 /* Volumetric Fog Lite */
-.fog-band{position:absolute;left:-25%;width:150%;pointer-events:none}
+.fog-band{position:absolute;left:-25%;width:150%;pointer-events:none;will-change:transform}
 .fog-back{
   bottom:12%;height:clamp(150px,28vh,280px);z-index:4;
   background:
@@ -233,7 +239,7 @@ header.pill-nav.scrolled{background:rgba(6,11,22,.94);border-color:var(--line-st
 @keyframes lineUp{from{opacity:0;transform:translate3d(0,100%,0)}to{opacity:1;transform:none}}
 .hero h1 .accent{color:var(--red-bright);text-shadow:0 0 28px rgba(239,68,84,.34),0 6px 22px rgba(4,8,18,.68)}
 .subtitle{
-  color:#c0cee9;font-size:clamp(1rem,1.9vw,1.14rem);max-width:560px;line-height:1.68;
+  color:#c0cee9;font-size:clamp(1rem,1.9vw,1.14rem);max-width:580px;line-height:1.68;
   margin-bottom:32px;text-shadow:0 2px 16px rgba(4,8,18,.82);
 }
 .hero-in{animation:riseIn .65s var(--ease) backwards;animation-delay:calc(var(--d,0)*85ms + 180ms)}
@@ -264,8 +270,8 @@ header.pill-nav.scrolled{background:rgba(6,11,22,.94);border-color:var(--line-st
 .spot{position:relative;overflow:hidden}
 .spot::before{
   content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;
-  background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(239,68,84,.14),rgba(37,99,235,.07) 45%,transparent 72%);
-  transition:opacity .3s var(--ease);z-index:0;
+  background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(239,68,84,.14),rgba(37,99,235,.06) 45%,transparent 72%);
+  transition:opacity .26s var(--ease);z-index:0;
 }
 .spot:hover::before{opacity:1}
 .spot > *{position:relative;z-index:1}
@@ -274,402 +280,232 @@ header.pill-nav.scrolled{background:rgba(6,11,22,.94);border-color:var(--line-st
 .story-stack{display:flex;flex-direction:column;gap:20px;padding:24px 0 36px}
 .bento-two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .glass-card{
-  border-radius:28px;padding:34px 36px;border:1px solid var(--line);background:var(--surface);
-  box-shadow:0 16px 34px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.05);
-  transition:border-color .25s,transform .35s var(--spring),background .25s,box-shadow .28s;
+  border-radius:28px;padding:32px 34px;border:1px solid var(--line);background:var(--surface);
+  box-shadow:0 14px 30px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.05);
+  contain:layout style;
+  transition:border-color .22s,transform .28s var(--ease),background .22s;
 }
 .glass-card:hover{border-color:var(--line-strong);background:var(--surface-hover);transform:translateY(-3px)}
 
-/* Psychology-Driven Clickable Palette Signifiers */
-.palette-card{
-  cursor:pointer;
-  -webkit-tap-highlight-color:transparent;
-}
-.palette-card:focus-visible{
-  outline:2px solid var(--red-bright);
-  outline-offset:4px;
-  border-radius:28px;
-}
+/* Clickable Palette Signifiers */
+.palette-card{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.palette-card:focus-visible{outline:2px solid var(--red-bright);outline-offset:4px;border-radius:28px}
 .glass-card.palette-card::after{
-  content:"";
-  position:absolute;
-  left:26px;
-  right:26px;
-  bottom:0;
-  height:2px;
-  border-radius:99px;
+  content:"";position:absolute;left:26px;right:26px;bottom:0;height:2px;border-radius:99px;
   background:linear-gradient(90deg,transparent,rgba(239,68,84,.65),rgba(96,165,250,.55),transparent);
-  opacity:0;
-  transform:scaleX(.35);
-  transition:opacity .28s var(--ease),transform .38s var(--ease);
-  pointer-events:none;
+  opacity:0;transform:scaleX(.35);
+  transition:opacity .26s var(--ease),transform .34s var(--ease);pointer-events:none;
 }
 .glass-card.palette-card:hover{
-  border-color:rgba(239,68,84,.44);
-  transform:translateY(-5px);
-  box-shadow:0 22px 46px rgba(0,0,0,.48),0 0 0 1px rgba(239,68,84,.12) inset,inset 0 1px 0 rgba(255,255,255,.08);
+  border-color:rgba(239,68,84,.46);
+  transform:translateY(-4px);
 }
-.glass-card.palette-card:hover::after{
-  opacity:.9;
-  transform:scaleX(1);
-}
-.glass-card.palette-card:active{
-  transform:translateY(-1px) scale(.985);
-  transition-duration:.12s;
-}
+.glass-card.palette-card:hover::after{opacity:.9;transform:scaleX(1)}
+.glass-card.palette-card:active{transform:translateY(-1px) scale(.988);transition-duration:.1s}
 
-/* Faint ghost slot while the physical card is lifted to center focus */
+/* Ghost slot while card is lifted into center modal */
 .glass-card.palette-card.is-expanded-origin{
   opacity:.18 !important;
-  transform:scale(.975) !important;
+  transform:scale(.98) !important;
   pointer-events:none;
-  transition:opacity .24s ease,transform .24s ease !important;
+  transition:opacity .2s ease,transform .2s ease !important;
 }
 
 .palette-top{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  margin-bottom:12px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;
 }
 .palette-top .sec-num{margin-bottom:0}
 
 .expand-cue{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  padding:5px 11px;
-  border-radius:999px;
-  font:500 .68rem var(--font-mono);
-  letter-spacing:.08em;
-  text-transform:uppercase;
-  color:var(--muted);
-  background:rgba(255,255,255,.04);
-  border:1px solid var(--line-strong);
-  pointer-events:none;
-  transition:color .22s,background .22s,border-color .22s,transform .28s var(--spring);
+  display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+  font:500 .68rem var(--font-mono);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line-strong);
+  pointer-events:none;transition:color .2s,background .2s,border-color .2s;
 }
-.expand-cue svg{
-  width:12px;
-  height:12px;
-  flex-shrink:0;
-  transition:transform .28s var(--spring);
+.expand-cue svg{width:12px;height:12px;flex-shrink:0;transition:transform .24s var(--spring)}
+.palette-card:hover .expand-cue,.palette-card:focus-visible .expand-cue{
+  color:#fff;background:rgba(239,68,84,.2);border-color:rgba(239,68,84,.58);
 }
-.palette-card:hover .expand-cue,
-.palette-card:focus-visible .expand-cue{
-  color:#fff;
-  background:rgba(239,68,84,.2);
-  border-color:rgba(239,68,84,.58);
-  transform:translateY(-1px);
-}
-.palette-card:hover .expand-cue svg,
-.palette-card:focus-visible .expand-cue svg{
-  transform:scale(1.16);
-}
+.palette-card:hover .expand-cue svg,.palette-card:focus-visible .expand-cue svg{transform:scale(1.14)}
 
 .sec-num{
   display:inline-block;font:500 .72rem var(--font-mono);letter-spacing:.12em;
   color:var(--red-bright);margin-bottom:10px;text-transform:uppercase;
 }
-.glass-card h2{font-size:clamp(1.55rem,3vw,2rem);font-weight:600;margin-bottom:16px}
+.glass-card h2{font-size:clamp(1.52rem,2.9vw,1.98rem);font-weight:600;margin-bottom:14px}
 .glass-card h2 span{color:var(--red-bright)}
-.glass-card p{color:var(--muted);font-size:.96rem;margin-bottom:14px}
+.glass-card p{color:var(--muted);font-size:.96rem;margin-bottom:13px}
 .glass-card p:last-child{margin-bottom:0}
 
 .tool-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .tool-pills span{
   font:500 .74rem var(--font-mono);padding:5px 12px;border-radius:999px;
   color:var(--text);background:rgba(37,99,235,.14);border:1px solid rgba(96,165,250,.28);
-  transition:border-color .2s,transform .22s var(--spring);
 }
-.tool-pills span:hover{border-color:var(--line-red);transform:translateY(-1px)}
+.tool-pills span.warn{
+  color:#ffccd2;background:rgba(239,68,84,.14);border-color:rgba(239,68,84,.34);
+}
+.tool-pills span.ember{
+  color:#ffe2ad;background:rgba(255,154,68,.12);border-color:rgba(255,154,68,.32);
+}
 
 /* =====================================================================
-   Expanded Palette Focus Modal (FLIP Spatial Zoom, Static Blur Scrim)
+   Expanded Palette Focus Modal — Zero Backdrop Blur, Silky 60 FPS Scroll
    ===================================================================== */
 .card-overlay{
-  position:fixed;
-  inset:0;
-  z-index:85;
-  background:rgba(2,5,13,.62);
-  backdrop-filter:blur(6px);
-  -webkit-backdrop-filter:blur(6px);
+  position:fixed;inset:0;z-index:85;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 45%,rgba(16,32,68,.42),rgba(2,5,13,.90) 76%),
+    rgba(2,5,13,.84);
   opacity:0;
   visibility:hidden;
   pointer-events:none;
-  will-change:opacity;
-  transform:translateZ(0);
-  transition:opacity .28s var(--ease-focus),visibility 0s linear .28s;
+  transition:opacity .26s var(--ease-focus),visibility 0s linear .26s;
 }
 .card-overlay.open{
   opacity:1;
   visibility:visible;
   pointer-events:auto;
-  transition:opacity .28s var(--ease-focus),visibility 0s;
+  transition:opacity .26s var(--ease-focus),visibility 0s;
 }
 
 .card-modal-wrap{
-  position:fixed;
-  inset:0;
-  z-index:86;
-  padding:20px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  visibility:hidden;
-  pointer-events:none;
-}
-.card-modal-wrap.measuring{
-  visibility:hidden;
-  pointer-events:none;
+  position:fixed;inset:0;z-index:86;padding:18px;
+  display:flex;align-items:center;justify-content:center;
+  visibility:hidden;pointer-events:none;
 }
 .card-modal-wrap.open{
-  visibility:visible;
-  pointer-events:auto;
+  visibility:visible;pointer-events:auto;
+}
+.card-modal-wrap.measuring{
+  visibility:hidden !important;pointer-events:none !important;
 }
 
 .card-modal{
   position:relative;
-  width:min(760px,100%);
-  max-height:min(74vh,650px);
-  display:flex;
-  flex-direction:column;
-  border-radius:30px;
+  width:min(780px,100%);
+  max-height:min(84vh,740px);
+  display:flex;flex-direction:column;
+  border-radius:28px;
   border:1px solid var(--line-red);
-  background:
-    radial-gradient(ellipse 72% 48% at 90% 0%,rgba(239,68,84,.16),transparent 62%),
-    radial-gradient(ellipse 68% 52% at 8% 100%,rgba(37,99,235,.18),transparent 66%),
-    #070d1d;
-  box-shadow:
-    0 32px 76px rgba(0,0,0,.76),
-    inset 0 1px 0 rgba(255,255,255,.09);
+  background:var(--modal-bg);
+  box-shadow:0 20px 48px rgba(0,0,0,.68);
   overflow:hidden;
   opacity:0;
-  transform:translate3d(0,18px,0) scale(.92);
-  will-change:transform,opacity;
-  backface-visibility:hidden;
-  transition:
-    transform .42s var(--ease-focus),
-    opacity .26s var(--ease);
+  transform:translate3d(0,18px,0) scale(.94);
+  transition:transform .38s var(--ease-focus),opacity .22s var(--ease);
 }
 .card-modal-wrap.open .card-modal{
   opacity:1;
   transform:translate3d(0,0,0) scale(1);
 }
 
+/* Decorative header/footer gradients stay FIXED outside scrollable body */
 .cm-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  padding:20px 26px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:18px 26px 14px;
   border-bottom:1px solid var(--line);
+  background:
+    radial-gradient(ellipse 80% 140% at 92% 0%,rgba(239,68,84,.16),transparent 65%),
+    #0b1428;
   flex-shrink:0;
 }
-.cm-head-left{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  flex-wrap:wrap;
-}
+.cm-head-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cm-head .sec-num{margin-bottom:0}
 .cm-chip{
-  font:500 .66rem var(--font-mono);
-  letter-spacing:.08em;
-  text-transform:uppercase;
-  color:var(--blue-soft);
-  padding:3px 10px;
-  border-radius:999px;
-  background:rgba(37,99,235,.16);
-  border:1px solid rgba(96,165,250,.3);
+  font:500 .66rem var(--font-mono);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--blue-soft);padding:3px 10px;border-radius:999px;
+  background:rgba(37,99,235,.16);border:1px solid rgba(96,165,250,.3);
 }
 .cm-close{
-  width:36px;
-  height:36px;
-  border-radius:50%;
-  flex-shrink:0;
-  border:1px solid var(--line-strong);
-  background:rgba(255,255,255,.05);
-  color:var(--text);
-  font-size:1.3rem;
-  line-height:1;
-  display:grid;
-  place-items:center;
-  cursor:pointer;
-  transition:background .2s,border-color .2s,transform .25s var(--spring);
+  width:34px;height:34px;border-radius:50%;flex-shrink:0;
+  border:1px solid var(--line-strong);background:rgba(255,255,255,.05);
+  color:var(--text);font-size:1.3rem;line-height:1;
+  display:grid;place-items:center;cursor:pointer;
+  transition:background .18s,border-color .18s,transform .22s var(--spring);
 }
-.cm-close:hover{
-  background:var(--red);
-  border-color:var(--red-bright);
-  transform:rotate(90deg);
-}
+.cm-close:hover{background:var(--red);border-color:var(--red-bright);transform:rotate(90deg)}
 
+/* Dedicated solid-background scroll layer (zero alpha-blend/blur repaint cost) */
 .cm-body{
   flex:1;
+  min-height:0;
   overflow-y:auto;
-  padding:24px 28px 26px;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  background:var(--modal-bg);
+  scrollbar-gutter:stable;
   scrollbar-width:thin;
-  scrollbar-color:rgba(239,68,84,.5) rgba(6,12,26,.4);
+  scrollbar-color:rgba(239,68,84,.55) #060b18;
 }
-.cm-body::-webkit-scrollbar{width:5px}
-.cm-body::-webkit-scrollbar-track{background:transparent}
-.cm-body::-webkit-scrollbar-thumb{background:rgba(239,68,84,.48);border-radius:99px}
+.cm-body::-webkit-scrollbar{width:6px}
+.cm-body::-webkit-scrollbar-track{background:#060b18}
+.cm-body::-webkit-scrollbar-thumb{background:rgba(239,68,84,.52);border-radius:99px}
+.cm-body::-webkit-scrollbar-thumb:hover{background:var(--red-bright)}
+
+.cm-body-inner{
+  padding:22px 26px 26px;
+}
 
 .cm-body h2{
-  font-size:clamp(1.75rem,3.6vw,2.45rem);
-  font-weight:700;
-  letter-spacing:-.035em;
-  margin-bottom:14px;
+  font-size:clamp(1.7rem,3.4vw,2.3rem);font-weight:700;
+  letter-spacing:-.035em;margin-bottom:13px;
 }
 .cm-body h2 span{color:var(--red-bright)}
 .cm-lead{
-  display:flex;
-  flex-direction:column;
-  gap:11px;
-  color:#b9c8e6;
-  font-size:1.01rem;
-  line-height:1.72;
-  margin-bottom:22px;
-}
-
-.cm-extra{
-  opacity:0;
-  transform:translate3d(0,10px,0);
-  transition:opacity .3s var(--ease) .1s,transform .34s var(--ease-focus) .1s;
-}
-.card-modal-wrap.open .cm-extra{
-  opacity:1;
-  transform:translate3d(0,0,0);
+  display:flex;flex-direction:column;gap:11px;
+  color:#c2d0ea;font-size:1rem;line-height:1.7;margin-bottom:20px;
 }
 
 .cm-sublabel{
-  display:block;
-  font:600 .68rem var(--font-mono);
-  letter-spacing:.14em;
-  text-transform:uppercase;
-  color:var(--faint);
-  margin-bottom:12px;
-  padding-top:18px;
-  border-top:1px solid var(--line);
+  display:block;font:600 .68rem var(--font-mono);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);margin-bottom:12px;padding-top:16px;border-top:1px solid var(--line);
 }
-.cm-pillars{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
-}
+.cm-pillars{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .cm-pillar{
-  padding:15px 16px;
-  border-radius:18px;
+  padding:15px 16px;border-radius:16px;
   border:1px solid var(--line);
-  background:rgba(10,18,36,.72);
-  transition:border-color .22s,background .22s;
+  background:#0d172c;
+  transition:border-color .18s,background .18s;
 }
-.cm-pillar:hover{
-  border-color:var(--line-strong);
-  background:rgba(18,30,56,.78);
-}
+.cm-pillar:hover{border-color:var(--line-strong);background:#12203b}
 .cm-pillar h3{
-  font-size:.96rem;
-  font-weight:600;
-  color:var(--text);
-  margin-bottom:4px;
-  display:flex;
-  align-items:center;
-  gap:8px;
-  letter-spacing:-.01em;
+  font-size:.95rem;font-weight:600;color:var(--text);margin-bottom:4px;
+  display:flex;align-items:center;gap:8px;letter-spacing:-.01em;
 }
 .cm-pillar h3::before{
-  content:"";
-  width:6px;
-  height:6px;
-  border-radius:50%;
-  flex-shrink:0;
-  background:var(--red-bright);
-  box-shadow:0 0 8px rgba(239,68,84,.6);
+  content:"";width:6px;height:6px;border-radius:50%;flex-shrink:0;background:var(--red-bright);
 }
-.cm-pillar:nth-child(even) h3::before{
-  background:var(--blue-soft);
-  box-shadow:0 0 8px rgba(96,165,250,.6);
-}
-.cm-pillar p{
-  font-size:.87rem;
-  line-height:1.54;
-  color:var(--muted);
-  margin:0;
-}
+.cm-pillar:nth-child(even) h3::before{background:var(--blue-soft)}
+.cm-pillar p{font-size:.87rem;line-height:1.54;color:var(--muted);margin:0}
 
-/* Smooth cross-fade when flipping between the 3 palettes inside modal */
-.cm-swap{animation:cmSwap .28s var(--ease)}
-@keyframes cmSwap{
-  from{opacity:.2;transform:translate3d(10px,0,0)}
-  to{opacity:1;transform:translate3d(0,0,0)}
-}
-.cm-swap-prev{animation:cmSwapPrev .28s var(--ease)}
-@keyframes cmSwapPrev{
-  from{opacity:.2;transform:translate3d(-10px,0,0)}
-  to{opacity:1;transform:translate3d(0,0,0)}
-}
+/* Smooth cross-fade when flipping palettes inside modal */
+.cm-swap{animation:cmSwap .22s var(--ease)}
+@keyframes cmSwap{from{opacity:.35;transform:translate3d(10px,0,0)}to{opacity:1;transform:none}}
+.cm-swap-prev{animation:cmSwapPrev .22s var(--ease)}
+@keyframes cmSwapPrev{from{opacity:.35;transform:translate3d(-10px,0,0)}to{opacity:1;transform:none}}
 
 .cm-foot{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  padding:14px 24px;
-  border-top:1px solid var(--line);
-  background:rgba(5,10,22,.64);
-  flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:13px 24px;border-top:1px solid var(--line);
+  background:#070e1d;flex-shrink:0;
 }
 .cm-nav-btn{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  padding:8px 14px;
-  border-radius:999px;
-  border:1px solid var(--line-strong);
-  background:rgba(255,255,255,.04);
-  font:500 .76rem var(--font-mono);
-  color:var(--text);
-  cursor:pointer;
-  transition:border-color .2s,background .2s,transform .22s var(--spring);
+  display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;
+  border:1px solid var(--line-strong);background:rgba(255,255,255,.04);
+  font:500 .76rem var(--font-mono);color:var(--text);cursor:pointer;
+  transition:border-color .18s,background .18s;
 }
-.cm-nav-btn:hover{
-  border-color:var(--line-red);
-  background:rgba(239,68,84,.16);
-  transform:translateY(-1px);
-}
-.cm-center{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:4px;
-}
-.cm-dots{
-  display:flex;
-  align-items:center;
-  gap:7px;
-}
+.cm-nav-btn:hover{border-color:var(--line-red);background:rgba(239,68,84,.16)}
+.cm-center{display:flex;flex-direction:column;align-items:center;gap:4px}
+.cm-dots{display:flex;align-items:center;gap:7px}
 .cm-dot{
-  width:7px;
-  height:7px;
-  border-radius:99px;
-  border:none;
-  padding:0;
-  background:rgba(155,184,255,.28);
-  cursor:pointer;
-  transition:width .26s var(--ease),background .2s;
+  width:7px;height:7px;border-radius:99px;border:none;padding:0;
+  background:rgba(155,184,255,.28);cursor:pointer;
+  transition:width .22s var(--ease),background .18s;
 }
-.cm-dot.active{
-  width:22px;
-  background:var(--red-bright);
-  box-shadow:0 0 8px rgba(239,68,84,.65);
-}
-.cm-hint{
-  font:400 .64rem var(--font-mono);
-  letter-spacing:.06em;
-  color:var(--faint);
-}
+.cm-dot.active{width:22px;background:var(--red-bright)}
+.cm-hint{font:400 .64rem var(--font-mono);letter-spacing:.06em;color:var(--faint)}
 
 /* ===== Gallery Grid ===== */
 .gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
@@ -843,9 +679,9 @@ footer a:hover{color:var(--red-bright)}
   .hero{min-height:74vh;padding:120px 0 48px}
   .bento-two,.gallery-grid,.cm-pillars{grid-template-columns:1fr}
   .glass-card{padding:26px 24px;border-radius:24px}
-  .card-modal{max-height:80vh;border-radius:24px}
+  .card-modal{max-height:86vh;border-radius:24px}
   .cm-head{padding:16px 20px 12px}
-  .cm-body{padding:20px 20px 22px}
+  .cm-body-inner{padding:18px 20px 22px}
   .cm-foot{padding:12px 16px}
   .cm-hint{display:none}
   .frames-btn{padding:26px 22px;border-radius:26px;gap:14px}
@@ -856,7 +692,7 @@ footer a:hover{color:var(--red-bright)}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .reveal,.cm-extra{opacity:1!important;transform:none!important}
+  .reveal{opacity:1!important;transform:none!important}
 }
 </style>
 </head>
@@ -1024,7 +860,7 @@ footer a:hover{color:var(--red-bright)}
 <!-- Hero -->
 <header class="hero wrap" id="top">
   <div class="tag hero-in" style="--d:0" data-parallax="-0.04">
-    <span class="dot"></span> PROJECT SHOWCASE
+    <span class="dot"></span> FIRST-PERSON NIGHT DEFENSE
   </div>
 
   <h1 data-parallax="-0.08">
@@ -1033,14 +869,14 @@ footer a:hover{color:var(--red-bright)}
   </h1>
 
   <p class="subtitle hero-in" style="--d:2" data-parallax="-0.05">
-    An atmospheric 3D indie game project built around grounded environments, tension-driven exploration and moody lighting.
+    Play as Stitch, a scarecrow guarding the last candles of an abandoned house from shadows crawling out of the forest.
   </p>
 
   <div class="hero-pills hero-in" style="--d:3" data-parallax="-0.03">
     <span>Unity</span>
     <span>C#</span>
     <span>Blender</span>
-    <span>3D Indie</span>
+    <span>Night Defense</span>
   </div>
 
   <a href="#overview" class="scroll-cue hero-in" style="--d:4" aria-label="Scroll to overview">
@@ -1052,7 +888,7 @@ footer a:hover{color:var(--red-bright)}
 <main class="wrap">
   <div class="story-stack">
 
-    <!-- 01 / Overview (Clickable Focus Palette) -->
+    <!-- 01 / About Hollow Hills (Clickable Focus Palette) -->
     <section
       id="overview"
       class="glass-card palette-card spot reveal"
@@ -1075,34 +911,35 @@ footer a:hover{color:var(--red-bright)}
       </div>
       <h2>About Hollow <span>Hills.</span></h2>
       <p>
-        Hollow Hills is an atmospheric indie game focused on grounded realism, subtle environmental storytelling and tension over cheap jumpscares. Every space is shaped to pull the player deeper into the mood.
+        Hollow Hills is a first-person night defense game where you protect the last lights of an abandoned house from shadows crawling out of the forest.
       </p>
       <p>
-        Built in Unity with C# and custom 3D assets in Blender, the project is a hands-on space to push lighting, sound design and scene pacing.
+        You play as <strong>Stitch</strong>, a scarecrow left standing near the last burning flames — keep the candles alive until the final wave falls.
       </p>
       <div class="tool-pills">
         <span>Unity</span>
         <span>C#</span>
         <span>Blender</span>
-        <span>Level Design</span>
+        <span class="ember">Stitch</span>
+        <span class="warn">5 Hearts</span>
       </div>
     </section>
 
-    <!-- 02 & 03 / Core Pillars (Clickable Focus Palettes) -->
+    <!-- 02 / Story & 03 / World (Clickable Focus Palettes) -->
     <div class="bento-two">
       <section
-        id="atmosphere"
+        id="story"
         class="glass-card palette-card spot reveal"
         style="--st:1"
-        data-card="atmosphere"
+        data-card="story"
         role="button"
         tabindex="0"
         aria-haspopup="dialog"
         aria-controls="cardModal"
-        aria-label="Open Core Mechanics details"
+        aria-label="Open The Story details"
       >
         <div class="palette-top">
-          <span class="sec-num">02 / Gameplay</span>
+          <span class="sec-num">02 / Story</span>
           <span class="expand-cue" aria-hidden="true">
             <span>Open</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1110,28 +947,28 @@ footer a:hover{color:var(--red-bright)}
             </svg>
           </span>
         </div>
-        <h2>Core <span>Mechanics</span></h2>
+        <h2>The <span>Story.</span></h2>
         <p>
-          Designed around slow-burn exploration, tight sightlines and reactive physics that keep every room grounded and believable.
+          A grandfather once carved pumpkins and lit candles around this quiet house every night for his granddaughter, who feared the dark.
         </p>
         <p>
-          Simple interactions let the environment carry the tension without cluttering the screen.
+          After they left and shadows awoke, Stitch found a powerful gun beside the last flames — the only thing left holding back the night.
         </p>
       </section>
 
       <section
-        id="visuals-focus"
+        id="world"
         class="glass-card palette-card spot reveal"
         style="--st:2"
-        data-card="visuals-focus"
+        data-card="world"
         role="button"
         tabindex="0"
         aria-haspopup="dialog"
         aria-controls="cardModal"
-        aria-label="Open World & Sound details"
+        aria-label="Open The World details"
       >
         <div class="palette-top">
-          <span class="sec-num">03 / Craft</span>
+          <span class="sec-num">03 / World</span>
           <span class="expand-cue" aria-hidden="true">
             <span>Open</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1139,19 +976,56 @@ footer a:hover{color:var(--red-bright)}
             </svg>
           </span>
         </div>
-        <h2>World &amp; <span>Sound</span></h2>
+        <h2>The <span>World.</span></h2>
         <p>
-          Layered lighting, shadowed silhouettes and directional audio cues work together to build atmosphere frame by frame.
+          The abandoned house sits under the moonlight — a backyard behind it, a farm field out front, and a fence lined with bushes framing the grounds.
         </p>
         <p>
-          Custom props and modular blocks keep iteration fast while maintaining a cohesive visual mood.
+          Beyond the fence waits a dense forest you cannot enter, yet the shadows creep out of it from every side.
         </p>
       </section>
     </div>
 
-    <!-- 04 / Gallery -->
+    <!-- 04 / Core Mechanics (Clickable Focus Palette) -->
+    <section
+      id="mechanics"
+      class="glass-card palette-card spot reveal"
+      style="--st:1"
+      data-card="mechanics"
+      role="button"
+      tabindex="0"
+      aria-haspopup="dialog"
+      aria-controls="cardModal"
+      aria-label="Open Core Mechanics details"
+    >
+      <div class="palette-top">
+        <span class="sec-num">04 / Gameplay</span>
+        <span class="expand-cue" aria-hidden="true">
+          <span>Open</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+          </svg>
+        </span>
+      </div>
+      <h2>Core <span>Mechanics.</span></h2>
+      <p>
+        Your shotgun-style gun fires a single glowing fireball per click with heavy recoil and screen shake. With no crosshair and arcing drop, every shot has to be judged by instinct.
+      </p>
+      <p>
+        Shadows extinguish candles on touch and drain 1 of your 5 hearts per hit. If every candle goes dark, darkness wins — survive smarter enemy waves until the final boss.
+      </p>
+      <div class="tool-pills">
+        <span class="ember">1 Fireball / Click</span>
+        <span>No Crosshair</span>
+        <span>Arcing Shots</span>
+        <span class="warn">Candles &amp; 5 Hearts</span>
+        <span>Waves + Final Boss</span>
+      </div>
+    </section>
+
+    <!-- 05 / Gallery -->
     <section id="gallery" class="glass-card spot reveal" style="--st:1">
-      <span class="sec-num">04 / Gallery</span>
+      <span class="sec-num">05 / Gallery</span>
       <h2>Scene <span>Shots</span></h2>
       <p>
         Click any frame below to preview it full size. Drop your screenshots inside the <code>assets/</code> folder and swap the image tags in this section.
@@ -1179,9 +1053,9 @@ footer a:hover{color:var(--red-bright)}
       </div>
     </section>
 
-    <!-- 05 / Roadmap -->
+    <!-- 06 / Roadmap -->
     <section id="roadmap" class="glass-card spot reveal" style="--st:1">
-      <span class="sec-num">05 / Progress</span>
+      <span class="sec-num">06 / Progress</span>
       <h2>Dev <span>Roadmap</span></h2>
       <div class="roadmap-list">
         <div class="roadmap-item done">
@@ -1189,7 +1063,7 @@ footer a:hover{color:var(--red-bright)}
             <span class="step-dot" aria-hidden="true"></span>
             <div>
               <h3>Concept &amp; Blockout</h3>
-              <p>Mood references, layout scale and base scene structure.</p>
+              <p>Story concept, house &amp; grounds layout scale, and base blockout.</p>
             </div>
           </div>
           <span class="status-badge">Done</span>
@@ -1200,7 +1074,7 @@ footer a:hover{color:var(--red-bright)}
             <span class="step-dot" aria-hidden="true"></span>
             <div>
               <h3>Environment &amp; Lighting</h3>
-              <p>3D Blender assets, materials and atmospheric lighting pass.</p>
+              <p>3D Blender assets, moonlight mood, candles and occlusion culling.</p>
             </div>
           </div>
           <span class="status-badge">Active</span>
@@ -1210,8 +1084,8 @@ footer a:hover{color:var(--red-bright)}
           <div class="roadmap-info">
             <span class="step-dot" aria-hidden="true"></span>
             <div>
-              <h3>Interactions &amp; Audio</h3>
-              <p>Core gameplay triggers, spatial ambience and polish.</p>
+              <h3>Waves, AI &amp; Boss</h3>
+              <p>Smarter shadow waves, candle defense loop and final boss fight.</p>
             </div>
           </div>
           <span class="status-badge">Next</span>
@@ -1222,7 +1096,7 @@ footer a:hover{color:var(--red-bright)}
             <span class="step-dot" aria-hidden="true"></span>
             <div>
               <h3>Playtest &amp; Build</h3>
-              <p>Bug fixes, performance tuning and playable build prep.</p>
+              <p>Bug fixes, recoil tuning, performance pass and playable build prep.</p>
             </div>
           </div>
           <span class="status-badge">Planned</span>
@@ -1230,13 +1104,13 @@ footer a:hover{color:var(--red-bright)}
       </div>
     </section>
 
-    <!-- 06 / Frames -->
+    <!-- 07 / Frames -->
     <section id="frames" class="reveal" style="--st:1" aria-label="Frames">
       <a href="frameshh.html" class="frames-btn spot">
         <div class="frames-left">
           <span class="frames-icon" aria-hidden="true">🎥</span>
           <div class="frames-copy">
-            <span class="sec-num">06 / Video</span>
+            <span class="sec-num">07 / Video</span>
             <h2><span>Frames</span></h2>
             <p>Open dev clips, reels &amp; raw footage</p>
           </div>
@@ -1245,13 +1119,13 @@ footer a:hover{color:var(--red-bright)}
       </a>
     </section>
 
-    <!-- 07 / DEAR DIARY (Last Section -> deardiary.html) -->
+    <!-- 08 / DEAR DIARY -->
     <section id="dear-diary" class="reveal" style="--st:1" aria-label="DEAR DIARY">
       <a href="deardiary.html" class="frames-btn diary-btn spot">
         <div class="frames-left">
           <span class="frames-icon" aria-hidden="true">📓</span>
           <div class="frames-copy">
-            <span class="sec-num">07 / Diary</span>
+            <span class="sec-num">08 / Diary</span>
             <h2><span>DEAR DIARY</span></h2>
             <p>Open logs, notes &amp; hidden entries</p>
           </div>
@@ -1275,7 +1149,7 @@ footer a:hover{color:var(--red-bright)}
   </div>
 </footer>
 
-<!-- Expanded Palette Focus Modal (FLIP animation + static blur scrim) -->
+<!-- Expanded Palette Focus Modal (Zero backdrop blur — buttery 60 FPS scroll) -->
 <div class="card-overlay" id="cardOverlay" aria-hidden="true"></div>
 <div class="card-modal-wrap" id="cardModalWrap" aria-hidden="true">
   <div class="card-modal" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
@@ -1288,9 +1162,9 @@ footer a:hover{color:var(--red-bright)}
     </div>
 
     <div class="cm-body" id="cmBody">
-      <h2 id="cmTitle"></h2>
-      <div class="cm-lead" id="cmLead"></div>
-      <div class="cm-extra">
+      <div class="cm-body-inner" id="cmBodyInner">
+        <h2 id="cmTitle"></h2>
+        <div class="cm-lead" id="cmLead"></div>
         <span class="cm-sublabel" id="cmSubLabel">Key Breakdown</span>
         <div class="cm-pillars" id="cmPillars"></div>
         <div class="tool-pills" id="cmTags"></div>
@@ -1327,62 +1201,104 @@ let resumeScene = () => {};
 let cardModalOpen = false;
 const lightbox = document.getElementById('lightbox');
 
-/* ===== Expanded Palette Content Data (easy to customize anytime) ===== */
-const cardOrder = ['overview', 'atmosphere', 'visuals-focus'];
+/* ===== Customized Hollow Hills Palette Data ===== */
+const cardOrder = ['overview', 'story', 'world', 'mechanics'];
 const cardDetails = {
   overview: {
     secNum: '01 / Overview',
-    chip: 'Project Brief',
+    chip: 'Game Brief',
     title: 'About Hollow ',
     accent: 'Hills.',
     paragraphs: [
-      'Hollow Hills is an atmospheric indie game focused on grounded realism, subtle environmental storytelling and tension over cheap jumpscares. Every space is shaped to pull the player deeper into the mood.',
-      'Built in Unity with C# and custom 3D assets in Blender, the project is a hands-on space to push lighting, sound design and scene pacing.'
+      'Hollow Hills is a first-person night defense game where you protect the last lights of an abandoned house from shadows that crawl out of the forest.',
+      'You play as Stitch, a scarecrow left beside the final flames — keep the candles burning until the last wave falls and darkness loses its hold.'
     ],
-    subLabel: 'Inside This Build',
+    subLabel: 'At a Glance',
     pillars: [
-      { title: 'Design Philosophy', text: 'Quiet tension, believable spaces and deliberate pacing rather than relying on loud jump scares.' },
-      { title: 'Lantern & Stamina', text: 'A survival horror rhythm where limited light and stamina guide risk, movement and hesitation.' },
-      { title: 'Environmental Story', text: 'Room layouts, props and lighting carry meaning naturally without breaking immersion.' },
-      { title: 'Current Focus', text: 'Refining lighting contrast, camera feel and lean performance scene by scene.' }
+      { title: 'Role — Stitch', text: 'You step into the stitched boots of a lone scarecrow standing guard over the abandoned grounds.' },
+      { title: 'The Objective', text: 'Protect every remaining candle around the house until the final wave and boss are defeated.' },
+      { title: 'Fail State', text: 'Shadows snuff out candles on contact and chip away at your 5 hearts. If all lights die, darkness wins.' },
+      { title: 'Indie Craft', text: 'Built in Unity with C# and Blender — tuned for punchy feel, mood and smooth frames.' }
     ],
-    tags: ['Unity', 'C#', 'Blender', 'Level Design', 'Survival Horror']
+    tags: [
+      { text: 'Unity' },
+      { text: 'C#' },
+      { text: 'Blender' },
+      { text: 'Night Defense', cls: 'ember' },
+      { text: 'Stitch', cls: 'warn' }
+    ]
   },
-  atmosphere: {
-    secNum: '02 / Gameplay',
+  story: {
+    secNum: '02 / Story',
+    chip: 'Origin Lore',
+    title: 'The ',
+    accent: 'Story.',
+    paragraphs: [
+      'A grandfather and his granddaughter once lived in this quiet house surrounded by forest. She was afraid of the dark, so every single night he lit candles inside pumpkins and placed warm lights all around their home.',
+      'One day they left, and the house fell silent. As the darkness crept closer and grew heavier, the shadows woke up. Beside the last burning candles, Stitch the scarecrow found a powerful gun — becoming the only one standing between the shadows and the light.'
+    ],
+    subLabel: 'Story Beats',
+    pillars: [
+      { title: 'Warm Memory', text: 'Every pumpkin candle once existed for one simple promise: keeping a little girl safe from the dark.' },
+      { title: 'The Abandonment', text: 'When the family left, silence took over the farm and left the last lights unguarded.' },
+      { title: 'Awakening Shadows', text: 'As the night stretched without anyone left inside, the darkness stirred beyond the fence.' },
+      { title: 'Stitch Takes Stand', text: 'Beside the dying candles, Stitch claims the gun and holds the line against the forest.' }
+    ],
+    tags: [
+      { text: 'Grandfather & Granddaughter' },
+      { text: 'Pumpkin Candles', cls: 'ember' },
+      { text: 'Abandoned House' },
+      { text: 'Stitch the Scarecrow', cls: 'warn' }
+    ]
+  },
+  world: {
+    secNum: '03 / World',
+    chip: 'Environment',
+    title: 'The ',
+    accent: 'World.',
+    paragraphs: [
+      'The abandoned house rests alone under the moonlight. A backyard stretches behind it, a farm field opens across the front, and a fence lined with thick bushes rings the property.',
+      'Beyond that boundary lies a dense forest you can never enter — yet the shadows can spill out of the trees from every single direction.'
+    ],
+    subLabel: 'Map Zones',
+    pillars: [
+      { title: 'Moonlit House', text: 'The central anchor holding the last flickering lights you have to defend through the night.' },
+      { title: 'Backyard Behind', text: 'A shadowed zone behind the house where flankers can slip toward the candles unseen.' },
+      { title: 'Front Farm Field', text: 'Wide open sightlines out front, demanding smart judgment with arcing shots at distance.' },
+      { title: 'Fence & Dense Forest', text: 'Bushes and fencing mark your playable edge while the dark forest feeds shadows from all sides.' }
+    ],
+    tags: [
+      { text: 'Moonlit House' },
+      { text: 'Backyard' },
+      { text: 'Farm Field', cls: 'ember' },
+      { text: 'Fence & Bushes' },
+      { text: 'Dense Forest', cls: 'warn' }
+    ]
+  },
+  mechanics: {
+    secNum: '04 / Gameplay',
     chip: 'Core Loop',
     title: 'Core ',
-    accent: 'Mechanics',
+    accent: 'Mechanics.',
     paragraphs: [
-      'Designed around slow-burn exploration, tight sightlines and reactive physics that keep every room grounded and believable.',
-      'Simple interactions let the environment carry the tension without cluttering the screen.'
+      'Your shotgun-style gun fires one glowing fireball per click, kicking back with strong recoil and screen shake. With no crosshair on screen and shots arcing down as they travel, you have to trust your eyes and lead your aim.',
+      'Shadows rush in to extinguish candles on touch and steal one of your 5 hearts whenever they hit you. If all the candles go out, darkness wins. Each wave gets smarter than the last — building up to a final boss.'
     ],
-    subLabel: 'How It Plays',
+    subLabel: 'Combat & Rules',
     pillars: [
-      { title: 'Camera Feel & Tilt', text: 'Subtle movement-synced camera tilt adds physical weight and stronger first-person presence.' },
-      { title: 'Tight Sightlines', text: 'Framing hallways, doorways and shadows so uncertainty stays alive ahead of every turn.' },
-      { title: 'Minimal HUD', text: 'Keeping the interface quiet so light, silence and spatial cues take full center stage.' },
-      { title: 'Physics Feedback', text: 'Reactive movement and physics-based interactions tuned for tactile, grounded response.' }
+      { title: 'Fireball Shotgun', text: 'One heavy, glowing fireball per click — paired with raw recoil and punchy screen shake.' },
+      { title: 'No Crosshair + Arc Drop', text: 'Zero HUD crutches. Projectiles fall along an arc, rewarding intuition, timing and practice.' },
+      { title: 'Candles & 5 Hearts', text: 'Shadows snuff out candles when they reach them and cost you 1 of your 5 hearts on contact.' },
+      { title: 'Smart Waves & Final Boss', text: 'Every wave escalates with sharper shadow behavior, ending in a decisive final boss fight.' }
     ],
-    tags: ['Exploration', 'Physics Feel', 'Camera Tilt', 'Minimal HUD']
-  },
-  'visuals-focus': {
-    secNum: '03 / Craft',
-    chip: 'Art & Audio',
-    title: 'World & ',
-    accent: 'Sound',
-    paragraphs: [
-      'Layered lighting, shadowed silhouettes and directional audio cues work together to build atmosphere frame by frame.',
-      'Custom props and modular blocks keep iteration fast while maintaining a cohesive visual mood.'
-    ],
-    subLabel: 'Atmosphere Stack',
-    pillars: [
-      { title: 'Moody Lighting Pass', text: 'Deep navy darkness, selective warm highlights and low fog built to hold clarity and tension.' },
-      { title: 'Modular 3D Props', text: 'Reusable Blender assets keep blockouts and scene changes rapid with one unified visual tone.' },
-      { title: 'Spatial Audio Cues', text: 'Directional ambience and distance cues turn faint sounds and silence into tension cues.' },
-      { title: 'Performance First', text: 'Lean scene structure and occlusion culling keep atmospheric frames smooth on modest hardware.' }
-    ],
-    tags: ['Lighting', 'Modular 3D', 'Spatial Audio', 'Occlusion Culling']
+    tags: [
+      { text: '1 Fireball / Click', cls: 'ember' },
+      { text: 'Strong Recoil' },
+      { text: 'No Crosshair' },
+      { text: 'Projectile Arc' },
+      { text: '5 Hearts', cls: 'warn' },
+      { text: 'Final Boss', cls: 'warn' }
+    ]
   }
 };
 
@@ -1618,7 +1534,7 @@ const cardDetails = {
   if (!reduced) rafId = requestAnimationFrame(loop);
 })();
 
-/* ===== Expanded Palette Focus Modal (FLIP Spatial Zoom) ===== */
+/* ===== Expanded Palette Focus Modal (FLIP Spatial Zoom, Zero Blur Lag) ===== */
 const cardOverlay = document.getElementById('cardOverlay');
 const cardModalWrap = document.getElementById('cardModalWrap');
 const cardModal = document.getElementById('cardModal');
@@ -1630,6 +1546,7 @@ const cmSubLabel = document.getElementById('cmSubLabel');
 const cmPillars = document.getElementById('cmPillars');
 const cmTags = document.getElementById('cmTags');
 const cmBody = document.getElementById('cmBody');
+const cmBodyInner = document.getElementById('cmBodyInner');
 const cmClose = document.getElementById('cmClose');
 const cmPrev = document.getElementById('cmPrev');
 const cmNext = document.getElementById('cmNext');
@@ -1644,10 +1561,10 @@ cardOrder.forEach(k => {
 let activeCardKey = null;
 let cardCloseTimer = 0;
 let ghostRestoreTimer = 0;
+let willChangeTimer = 0;
 let openAnimRaf = 0;
 const dotBtns = [];
 
-// Build navigation dots once
 cardOrder.forEach((key, idx) => {
   const d = document.createElement('button');
   d.type = 'button';
@@ -1701,7 +1618,12 @@ function populateModal(key) {
     cmTags.style.display = 'flex';
     data.tags.forEach(tag => {
       const s = document.createElement('span');
-      s.textContent = tag;
+      if (typeof tag === 'string') {
+        s.textContent = tag;
+      } else {
+        s.textContent = tag.text;
+        if (tag.cls) s.className = tag.cls;
+      }
       cmTags.appendChild(s);
     });
   } else {
@@ -1717,7 +1639,7 @@ function getFlipTransform(srcRect, dstRect) {
   const dy = (srcRect.top + srcRect.height / 2) - (dstRect.top + dstRect.height / 2);
   const rw = srcRect.width / Math.max(1, dstRect.width);
   const rh = srcRect.height / Math.max(1, dstRect.height);
-  const s = Math.max(0.54, Math.min(0.95, Math.min(rw, rh + 0.25)));
+  const s = Math.max(0.56, Math.min(0.95, Math.min(rw, rh + 0.25)));
   return `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
 }
 
@@ -1733,6 +1655,7 @@ function openCardModal(key) {
 
   clearTimeout(cardCloseTimer);
   clearTimeout(ghostRestoreTimer);
+  clearTimeout(willChangeTimer);
   cancelAnimationFrame(openAnimRaf);
 
   activeCardKey = key;
@@ -1753,21 +1676,19 @@ function openCardModal(key) {
     return;
   }
 
-  // Step 1: Measure source card and target modal rect
+  // Promote ONLY for the FLIP animation, then clear so scrolling stays razor-sharp
   const srcRect = srcEl.getBoundingClientRect();
+  cardModal.style.willChange = 'transform, opacity';
   cardModal.style.transition = 'none';
   cardModal.style.transform = 'none';
   cardModal.style.opacity = '1';
-  cardModalWrap.classList.add('measuring');
-  cardModalWrap.classList.add('open');
+  cardModalWrap.classList.add('measuring', 'open');
   const dstRect = cardModal.getBoundingClientRect();
 
-  // Step 2: Park modal right over the clicked card
   cardModal.style.transform = getFlipTransform(srcRect, dstRect);
   cardModal.style.opacity = '0.35';
-  void cardModal.offsetWidth; // commit starting frame
+  void cardModal.offsetWidth;
 
-  // Step 3: Release to center focus on next animation frame
   cardModalWrap.classList.remove('measuring');
   srcEl.classList.add('is-expanded-origin');
   cardModalWrap.setAttribute('aria-hidden', 'false');
@@ -1779,9 +1700,10 @@ function openCardModal(key) {
     cardModal.style.transform = '';
     cardModal.style.opacity = '';
     cardOverlay.classList.add('open');
-    setTimeout(() => {
+    willChangeTimer = setTimeout(() => {
+      cardModal.style.willChange = '';
       if (cardModalOpen) cmClose.focus({ preventScroll: true });
-    }, 140);
+    }, 400);
   });
 }
 
@@ -1794,9 +1716,9 @@ function switchCard(nextKey, dir) {
 
   if (!reduced) {
     const cls = dir < 0 ? 'cm-swap-prev' : 'cm-swap';
-    cmBody.classList.remove('cm-swap', 'cm-swap-prev');
-    void cmBody.offsetWidth;
-    cmBody.classList.add(cls);
+    cmBodyInner.classList.remove('cm-swap', 'cm-swap-prev');
+    void cmBodyInner.offsetWidth;
+    cmBodyInner.classList.add(cls);
   }
 }
 
@@ -1813,6 +1735,7 @@ function closeCardModal() {
   cancelAnimationFrame(openAnimRaf);
   clearTimeout(cardCloseTimer);
   clearTimeout(ghostRestoreTimer);
+  clearTimeout(willChangeTimer);
 
   const returnKey = activeCardKey;
   const targetEl = returnKey ? paletteEls[returnKey] : null;
@@ -1830,9 +1753,9 @@ function closeCardModal() {
     return;
   }
 
-  // Compute flight path back to the active card if visible in viewport
+  cardModal.style.willChange = 'transform, opacity';
   const dstRect = cardModal.getBoundingClientRect();
-  let exitTransform = 'translate3d(0, 18px, 0) scale(0.9)';
+  let exitTransform = 'translate3d(0, 18px, 0) scale(0.92)';
   if (targetEl) {
     const tr = targetEl.getBoundingClientRect();
     if (tr.bottom > 0 && tr.top < window.innerHeight) {
@@ -1840,14 +1763,11 @@ function closeCardModal() {
     }
   }
 
-  cardModal.style.transition = 'transform .3s cubic-bezier(.32,0,.2,1), opacity .22s ease';
+  cardModal.style.transition = 'transform .28s cubic-bezier(.32,0,.2,1), opacity .2s ease';
   cardModal.style.transform = exitTransform;
   cardModal.style.opacity = '0';
 
-  // Fade the original card back in smoothly as the modal lands
-  ghostRestoreTimer = setTimeout(() => {
-    clearOrigins();
-  }, 110);
+  ghostRestoreTimer = setTimeout(() => { clearOrigins(); }, 100);
 
   cardCloseTimer = setTimeout(() => {
     if (cardModalOpen) return;
@@ -1855,14 +1775,14 @@ function closeCardModal() {
     cardModal.style.transition = '';
     cardModal.style.transform = '';
     cardModal.style.opacity = '';
+    cardModal.style.willChange = '';
     document.body.classList.remove('modal-lock');
     if (targetEl) targetEl.focus({ preventScroll: true });
     activeCardKey = null;
     resumeScene();
-  }, 310);
+  }, 290);
 }
 
-// Bind click & keyboard activation to the 3 palette cards
 cardOrder.forEach(key => {
   const el = paletteEls[key];
   if (!el) return;
@@ -1886,11 +1806,12 @@ cardModalWrap.addEventListener('click', e => {
 cmPrev.addEventListener('click', () => stepCard(-1));
 cmNext.addEventListener('click', () => stepCard(1));
 
-/* ===== rAF-throttled card cursor spotlight ===== */
+/* ===== rAF-throttled card cursor spotlight (skipped while modal is open) ===== */
 if (finePtr && !reduced) {
   let spotRaf = 0, spotEl = null, spotX = 0, spotY = 0;
   document.querySelectorAll('.spot').forEach(el => {
     el.addEventListener('pointermove', e => {
+      if (cardModalOpen) return;
       const r = el.getBoundingClientRect();
       spotEl = el; spotX = e.clientX - r.left; spotY = e.clientY - r.top;
       if (!spotRaf) {
