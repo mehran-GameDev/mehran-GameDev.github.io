@@ -58,19 +58,157 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
   background:linear-gradient(90deg,var(--blue-soft),var(--red),var(--red-bright));
 }
 
-/* ===== Lightweight Static Space Background + Starfield ===== */
+/* ===== Atmospheric Space Background: Stars + Moon + Mountains + Lite Volumetric Fog ===== */
 .space-bg{
   position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
   background:
-    radial-gradient(circle at 10% 8%,rgba(37,99,235,.22),transparent 42%),
-    radial-gradient(circle at 90% 84%,rgba(239,68,84,.17),transparent 44%),
-    radial-gradient(ellipse 85% 55% at 50% -12%,rgba(29,59,122,.28),transparent 70%),
-    radial-gradient(ellipse 65% 48% at 88% 72%,rgba(153,27,45,.16),transparent 72%),
-    radial-gradient(ellipse 60% 50% at 10% 88%,rgba(30,64,175,.14),transparent 72%),
-    #040812;
+    radial-gradient(circle at 12% 10%,rgba(37,99,235,.22),transparent 42%),
+    radial-gradient(circle at 88% 82%,rgba(239,68,84,.16),transparent 44%),
+    radial-gradient(ellipse 85% 55% at 50% -10%,rgba(29,59,122,.28),transparent 70%),
+    linear-gradient(180deg,#030711 0%,#060f23 48%,#0a162e 76%,#040812 100%);
 }
 #starfield{
-  position:absolute;inset:0;width:100%;height:100%;display:block;
+  position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;
+}
+
+/* Moon + soft volumetric halo + faint light shafts (zero heavy blur) */
+.moon-wrap{
+  position:absolute;
+  top:12%;
+  right:11%;
+  width:clamp(88px,11vw,138px);
+  aspect-ratio:1;
+  z-index:2;
+  pointer-events:none;
+}
+.moon-halo{
+  position:absolute;
+  inset:-155%;
+  border-radius:50%;
+  background:
+    radial-gradient(circle,
+      rgba(210,228,255,.22) 0%,
+      rgba(130,175,255,.11) 24%,
+      rgba(59,130,246,.045) 48%,
+      rgba(239,68,84,.02) 64%,
+      transparent 74%);
+  pointer-events:none;
+}
+.moon-rays{
+  position:absolute;
+  top:35%;
+  left:42%;
+  width:min(68vw,780px);
+  height:min(76vh,680px);
+  transform-origin:top right;
+  transform:translate(-92%,-12%) rotate(-24deg);
+  background:
+    linear-gradient(180deg,rgba(195,220,255,.075) 0%,rgba(120,165,245,.028) 42%,transparent 82%),
+    linear-gradient(164deg,transparent 14%,rgba(215,232,255,.065) 28%,transparent 42%,rgba(170,205,255,.04) 56%,transparent 72%);
+  clip-path:polygon(92% 0%,100% 0%,56% 100%,4% 100%);
+  opacity:.85;
+  animation:rayBreathe 12s ease-in-out infinite alternate;
+}
+@keyframes rayBreathe{
+  from{opacity:.58}
+  to{opacity:.95}
+}
+.moon-disc{
+  position:relative;
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 30% 28%,rgba(132,152,190,.32) 0%,rgba(132,152,190,.10) 14%,transparent 16%),
+    radial-gradient(circle at 62% 38%,rgba(120,140,178,.26) 0%,transparent 12%),
+    radial-gradient(circle at 46% 64%,rgba(116,136,174,.24) 0%,transparent 17%),
+    radial-gradient(circle at 72% 68%,rgba(112,130,165,.20) 0%,transparent 10%),
+    radial-gradient(circle at 24% 58%,rgba(126,144,180,.18) 0%,transparent 9%),
+    radial-gradient(circle at 68% 24%,#f6f9ff 0%,#dde8ff 36%,#b5caf2 70%,#7993c7 100%);
+  box-shadow:
+    inset -14px -12px 26px rgba(10,18,40,.52),
+    inset 4px 4px 12px rgba(255,255,255,.42),
+    0 0 28px rgba(185,214,255,.28);
+}
+
+/* Layered Mountain Silhouettes */
+.mtn-layer{
+  position:absolute;
+  left:0;
+  width:100%;
+  pointer-events:none;
+}
+.mtn-layer svg{
+  display:block;
+  width:100%;
+  height:100%;
+}
+.mtn-far{
+  bottom:-52px;
+  height:clamp(240px,46vh,470px);
+  z-index:3;
+}
+.mtn-mid{
+  bottom:-60px;
+  height:clamp(200px,38vh,390px);
+  z-index:5;
+}
+.mtn-near{
+  bottom:-28px;
+  height:clamp(145px,26vh,265px);
+  z-index:7;
+}
+
+/* Volumetric Fog Lite (pure CSS gradients + GPU transform only) */
+.fog-band{
+  position:absolute;
+  left:-25%;
+  width:150%;
+  pointer-events:none;
+}
+.fog-back{
+  bottom:11%;
+  height:clamp(150px,28vh,280px);
+  z-index:4;
+  background:
+    radial-gradient(ellipse 32% 58% at 18% 66%,rgba(130,170,235,.16) 0%,transparent 72%),
+    radial-gradient(ellipse 36% 62% at 50% 56%,rgba(165,196,248,.13) 0%,transparent 74%),
+    radial-gradient(ellipse 30% 56% at 80% 62%,rgba(120,160,228,.15) 0%,transparent 72%),
+    linear-gradient(180deg,transparent 0%,rgba(86,125,196,.08) 48%,rgba(18,32,62,.16) 100%);
+  animation:fogDriftA 52s ease-in-out infinite alternate;
+}
+.fog-front{
+  bottom:2%;
+  height:clamp(120px,22vh,220px);
+  z-index:6;
+  background:
+    radial-gradient(ellipse 28% 54% at 24% 68%,rgba(155,186,240,.14) 0%,transparent 72%),
+    radial-gradient(ellipse 32% 56% at 62% 62%,rgba(239,68,84,.065) 0%,rgba(110,145,212,.09) 42%,transparent 74%),
+    radial-gradient(ellipse 28% 50% at 84% 70%,rgba(140,172,226,.12) 0%,transparent 70%),
+    linear-gradient(180deg,transparent 0%,rgba(72,102,162,.07) 52%,rgba(4,8,18,.35) 100%);
+  animation:fogDriftB 68s ease-in-out infinite alternate;
+}
+.fog-ground{
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:clamp(70px,13vh,130px);
+  z-index:8;
+  background:linear-gradient(180deg,transparent 0%,rgba(4,8,18,.68) 62%,#040812 100%);
+  pointer-events:none;
+}
+@keyframes fogDriftA{
+  from{transform:translate3d(-10%,0,0)}
+  to{transform:translate3d(10%,0,0)}
+}
+@keyframes fogDriftB{
+  from{transform:translate3d(9%,0,0)}
+  to{transform:translate3d(-9%,0,0)}
+}
+
+/* Pause background animations when tab hidden or lightbox open */
+.space-bg.paused .fog-band,
+.space-bg.paused .moon-rays{
+  animation-play-state:paused;
 }
 
 main,footer{position:relative;z-index:2}
@@ -150,6 +288,7 @@ header.pill-nav.scrolled{
 .hero h1{
   font-size:clamp(2.8rem,7.2vw,5.2rem);font-weight:700;letter-spacing:-.042em;line-height:1.03;
   margin-bottom:22px;
+  text-shadow:0 6px 26px rgba(4,8,18,.68);
 }
 .hero h1 .line{display:block;overflow:hidden;padding-bottom:.06em}
 .hero h1 .line > span{
@@ -163,12 +302,13 @@ header.pill-nav.scrolled{
 }
 .hero h1 .accent{
   color:var(--red-bright);
-  text-shadow:0 0 28px rgba(239,68,84,.28);
+  text-shadow:0 0 28px rgba(239,68,84,.34),0 6px 22px rgba(4,8,18,.68);
 }
 
 .subtitle{
-  color:var(--muted);font-size:clamp(1rem,1.9vw,1.14rem);
+  color:#c0cee9;font-size:clamp(1rem,1.9vw,1.14rem);
   max-width:560px;line-height:1.68;margin-bottom:32px;
+  text-shadow:0 2px 16px rgba(4,8,18,.82);
 }
 .hero-in{animation:riseIn .65s var(--ease) backwards;animation-delay:calc(var(--d,0)*85ms + 180ms)}
 @keyframes riseIn{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:none}}
@@ -177,14 +317,14 @@ header.pill-nav.scrolled{
   display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
 }
 .hero-pills span{
-  font:500 .76rem var(--font-mono);color:var(--muted);
-  padding:6px 14px;border-radius:999px;border:1px solid var(--line);
+  font:500 .76rem var(--font-mono);color:var(--text);
+  padding:6px 14px;border-radius:999px;border:1px solid var(--line-strong);
   background:rgba(10,18,36,.78);
 }
 
 .scroll-cue{
   margin-top:58px;display:inline-flex;flex-direction:column;align-items:center;gap:8px;
-  color:var(--faint);font:500 .66rem var(--font-mono);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted);font:500 .66rem var(--font-mono);letter-spacing:.16em;text-transform:uppercase;
 }
 .scroll-line{
   width:1px;height:36px;
@@ -225,7 +365,7 @@ header.pill-nav.scrolled{
   border-radius:28px;padding:34px 36px;
   border:1px solid var(--line);
   background:var(--surface);
-  box-shadow:0 16px 34px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05);
+  box-shadow:0 16px 34px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.05);
   transition:border-color .25s,transform .35s var(--spring),background .25s;
 }
 .glass-card:hover{
@@ -337,7 +477,7 @@ header.pill-nav.scrolled{
     radial-gradient(ellipse 70% 90% at 15% 0%,rgba(239,68,84,.18),transparent 65%),
     radial-gradient(ellipse 65% 80% at 88% 100%,rgba(37,99,235,.22),transparent 68%),
     var(--surface-strong);
-  box-shadow:0 18px 40px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.06);
+  box-shadow:0 18px 40px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06);
   color:var(--text);cursor:pointer;
   transition:transform .35s var(--spring),border-color .25s;
 }
@@ -458,6 +598,11 @@ footer a:hover{color:var(--red-bright)}
 @media(max-width:760px){
   header.pill-nav{gap:10px;width:100%;max-width:440px}
   .pill-nav nav a.hide-sm{display:none}
+  .moon-wrap{top:11%;right:7%;width:clamp(68px,18vw,96px);opacity:.9}
+  .moon-rays{width:95vw;height:62vh}
+  .mtn-far{height:clamp(190px,34vh,300px)}
+  .mtn-mid{height:clamp(150px,27vh,240px)}
+  .mtn-near{height:clamp(115px,20vh,175px)}
   .hero{min-height:74vh;padding:120px 0 48px}
   .bento-two{grid-template-columns:1fr}
   .gallery-grid{grid-template-columns:1fr}
@@ -478,9 +623,70 @@ footer a:hover{color:var(--red-bright)}
 
 <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
 
-<!-- Lightweight Space Background + Optimized Starfield -->
-<div class="space-bg" aria-hidden="true">
+<!-- Atmospheric Night Backdrop: Stars + Shooting Stars + Moon + Mountains + Lite Volumetric Fog -->
+<div class="space-bg" id="spaceBg" aria-hidden="true">
   <canvas id="starfield"></canvas>
+
+  <!-- Moon with soft volumetric glow & faint rays -->
+  <div class="moon-wrap" id="moonLayer">
+    <div class="moon-halo"></div>
+    <div class="moon-rays"></div>
+    <div class="moon-disc"></div>
+  </div>
+
+  <!-- Far Mountain Ridge -->
+  <div class="mtn-layer mtn-far" id="mtnFar">
+    <svg viewBox="0 0 1440 360" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="mtnFarFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#14264a"/>
+          <stop offset="52%" stop-color="#0b1730"/>
+          <stop offset="100%" stop-color="#050b19"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,185 L88,128 L176,162 L286,78 L392,148 L488,118 L592,196 L706,222 L808,186 L916,134 L1032,172 L1148,70 L1264,142 L1362,108 L1440,152 L1440,360 L0,360 Z" fill="url(#mtnFarFill)"/>
+      <path d="M0,185 L88,128 L176,162 L286,78 L392,148 L488,118 L592,196 L706,222 L808,186 L916,134 L1032,172 L1148,70 L1264,142 L1362,108 L1440,152" fill="none" stroke="rgba(175,205,255,0.16)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>
+
+  <!-- Back Volumetric Fog Layer (between far & mid ridges) -->
+  <div class="fog-band fog-back"></div>
+
+  <!-- Mid Mountain Ridge -->
+  <div class="mtn-layer mtn-mid" id="mtnMid">
+    <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="mtnMidFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0e1b36"/>
+          <stop offset="56%" stop-color="#071024"/>
+          <stop offset="100%" stop-color="#040812"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,148 L124,96 L236,158 L352,114 L478,186 L614,226 L754,234 L882,192 L1004,132 L1116,168 L1238,104 L1354,144 L1440,122 L1440,320 L0,320 Z" fill="url(#mtnMidFill)"/>
+      <path d="M0,148 L124,96 L236,158 L352,114 L478,186 L614,226 L754,234 L882,192 L1004,132 L1116,168 L1238,104 L1354,144 L1440,122" fill="none" stroke="rgba(150,185,245,0.12)" stroke-width="1.1" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>
+
+  <!-- Front Valley Volumetric Fog Layer -->
+  <div class="fog-band fog-front"></div>
+
+  <!-- Foreground Dark Hills -->
+  <div class="mtn-layer mtn-near" id="mtnNear">
+    <svg viewBox="0 0 1440 240" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="mtnNearFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#070e1f"/>
+          <stop offset="48%" stop-color="#040813"/>
+          <stop offset="100%" stop-color="#040812"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,104 Q165,58 320,124 T650,164 T995,126 T1295,86 L1440,118 L1440,240 L0,240 Z" fill="url(#mtnNearFill)"/>
+      <path d="M0,104 Q165,58 320,124 T650,164 T995,126 T1295,86 L1440,118" fill="none" stroke="rgba(239,68,84,0.10)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>
+
+  <!-- Ground Mist Blend -->
+  <div class="fog-ground"></div>
 </div>
 
 <!-- Floating Rounded Pill Navbar -->
@@ -696,10 +902,11 @@ footer a:hover{color:var(--red-bright)}
 <script>
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePtr = window.matchMedia('(pointer: fine)').matches;
+const spaceBg = document.getElementById('spaceBg');
 
-/* ===== Ultra-Light 30 FPS Among Us Parallax Starfield ===== */
-let pauseStars = () => {};
-let resumeStars = () => {};
+/* ===== Ultra-Light 30 FPS Among Us Parallax Starfield + Shooting Stars ===== */
+let pauseScene = () => {};
+let resumeScene = () => {};
 
 (function initStarfield() {
   const canvas = document.getElementById('starfield');
@@ -709,15 +916,15 @@ let resumeStars = () => {};
   let w = 0, h = 0;
   let stars = [];
   let meteor = null;
-  let meteorTimer = 5;
+  let meteorTimer = 3.5;
   let lastDraw = 0;
   let rafId = null;
   let isPaused = false;
   let mx = 0, my = 0, tmx = 0, tmy = 0;
 
   const layers = [
-    { count: 44, size: 1, speedMin: 7,  speedMax: 14, scrollMul: 0.04, mouseMul: 5,  alphaMin: 0.30, alphaMax: 0.56, sparkle: false, twinkle: false },
-    { count: 24, size: 2, speedMin: 18, speedMax: 30, scrollMul: 0.12, mouseMul: 14, alphaMin: 0.50, alphaMax: 0.80, sparkle: false, twinkle: true },
+    { count: 48, size: 1, speedMin: 7,  speedMax: 14, scrollMul: 0.04, mouseMul: 5,  alphaMin: 0.32, alphaMax: 0.58, sparkle: false, twinkle: false },
+    { count: 26, size: 2, speedMin: 18, speedMax: 30, scrollMul: 0.12, mouseMul: 14, alphaMin: 0.50, alphaMax: 0.82, sparkle: false, twinkle: true },
     { count: 10, size: 3, speedMin: 36, speedMax: 56, scrollMul: 0.24, mouseMul: 24, alphaMin: 0.72, alphaMax: 0.96, sparkle: true,  twinkle: true }
   ];
 
@@ -737,7 +944,7 @@ let resumeStars = () => {};
       for (let i = 0; i < n; i++) {
         stars.push({
           x: Math.random() * w,
-          y: Math.random() * h,
+          y: Math.random() * h * 0.88,
           s: cfg.size,
           speed: cfg.speedMin + Math.random() * (cfg.speedMax - cfg.speedMin),
           scrollMul: cfg.scrollMul,
@@ -807,13 +1014,13 @@ let resumeStars = () => {};
         if (meteorTimer <= 0) {
           meteor = {
             x: w + 80,
-            y: Math.random() * (h * 0.65),
-            len: 75 + Math.random() * 65,
-            speed: 420 + Math.random() * 180,
-            dy: 0.06,
+            y: Math.random() * (h * 0.44),
+            len: 82 + Math.random() * 72,
+            speed: 440 + Math.random() * 190,
+            dy: 0.14 + Math.random() * 0.06,
             tint: Math.random() > 0.35 ? 'rgba(238,243,255,' : 'rgba(255,94,108,'
           };
-          meteorTimer = 5 + Math.random() * 5;
+          meteorTimer = 3.8 + Math.random() * 4.2;
         }
       } else {
         meteor.x -= meteor.speed * dt;
@@ -821,16 +1028,16 @@ let resumeStars = () => {};
         const tx = meteor.x + meteor.len;
         const ty = meteor.y - meteor.len * meteor.dy;
         const grad = ctx.createLinearGradient(meteor.x, meteor.y, tx, ty);
-        grad.addColorStop(0, meteor.tint + '0.68)');
+        grad.addColorStop(0, meteor.tint + '0.78)');
         grad.addColorStop(1, meteor.tint + '0)');
         ctx.globalAlpha = 1;
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(meteor.x, meteor.y);
         ctx.lineTo(tx, ty);
         ctx.stroke();
-        if (tx < -20 || meteor.y > h + 20) meteor = null;
+        if (tx < -20 || meteor.y > h * 0.72) meteor = null;
       }
     }
 
@@ -846,17 +1053,19 @@ let resumeStars = () => {};
     drawFrame(dt);
   }
 
-  pauseStars = () => {
+  pauseScene = () => {
     isPaused = true;
+    if (spaceBg) spaceBg.classList.add('paused');
     if (rafId) {
       cancelAnimationFrame(rafId);
       rafId = null;
     }
   };
 
-  resumeStars = () => {
+  resumeScene = () => {
     if (reduced || document.hidden || !isPaused) return;
     isPaused = false;
+    if (spaceBg) spaceBg.classList.remove('paused');
     lastDraw = 0;
     rafId = requestAnimationFrame(loop);
   };
@@ -869,8 +1078,8 @@ let resumeStars = () => {};
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) pauseStars();
-    else resumeStars();
+    if (document.hidden) pauseScene();
+    else resumeScene();
   });
 
   let resizeTimer = 0;
@@ -905,7 +1114,7 @@ if (finePtr && !reduced) {
   });
 }
 
-/* ===== Lightbox preview (pauses starfield when open) ===== */
+/* ===== Lightbox preview (pauses stars + fog when open) ===== */
 const lightbox = document.getElementById('lightbox');
 const lightboxStage = document.getElementById('lightboxStage');
 const lightboxCap = document.getElementById('lightboxCap');
@@ -914,7 +1123,7 @@ const lightboxClose = document.getElementById('lightboxClose');
 function closeLightbox() {
   lightbox.classList.remove('open');
   lightbox.setAttribute('aria-hidden', 'true');
-  resumeStars();
+  resumeScene();
 }
 
 document.querySelectorAll('.gallery-tile').forEach(tile => {
@@ -944,7 +1153,7 @@ document.querySelectorAll('.gallery-tile').forEach(tile => {
     lightboxCap.textContent = caption || title;
     lightbox.classList.add('open');
     lightbox.setAttribute('aria-hidden', 'false');
-    pauseStars();
+    pauseScene();
   });
 });
 
@@ -983,10 +1192,14 @@ if (reduced || !('IntersectionObserver' in window)) {
   secs.forEach(s => navIO.observe(s));
 }
 
-/* ===== Scroll progress & hero parallax ===== */
+/* ===== Scroll progress, hero parallax & clamped landscape depth ===== */
 const progressBar = document.getElementById('progressBar');
 const pillNav = document.getElementById('pillNav');
 const pEls = document.querySelectorAll('[data-parallax]');
+const moonLayer = document.getElementById('moonLayer');
+const mtnFar = document.getElementById('mtnFar');
+const mtnMid = document.getElementById('mtnMid');
+const mtnNear = document.getElementById('mtnNear');
 let ticking = false;
 
 function updateScroll() {
@@ -996,11 +1209,19 @@ function updateScroll() {
   progressBar.style.transform = `scaleX(${maxS > 0 ? Math.min(1, Math.max(0, sy / maxS)).toFixed(4) : 0})`;
   pillNav.classList.toggle('scrolled', sy > 32);
 
-  if (reduced || sy > window.innerHeight) return;
-  pEls.forEach(el => {
-    const sp = parseFloat(el.dataset.parallax) || 0;
-    el.style.transform = `translate3d(0, ${(sy * sp).toFixed(1)}px, 0)`;
-  });
+  if (reduced) return;
+
+  if (moonLayer) moonLayer.style.transform = `translate3d(0, ${Math.min(sy * 0.04, 42).toFixed(1)}px, 0)`;
+  if (mtnFar) mtnFar.style.transform = `translate3d(0, ${-Math.min(sy * 0.03, 40).toFixed(1)}px, 0)`;
+  if (mtnMid) mtnMid.style.transform = `translate3d(0, ${-Math.min(sy * 0.055, 50).toFixed(1)}px, 0)`;
+  if (mtnNear) mtnNear.style.transform = `translate3d(0, ${-Math.min(sy * 0.02, 22).toFixed(1)}px, 0)`;
+
+  if (sy <= window.innerHeight) {
+    pEls.forEach(el => {
+      const sp = parseFloat(el.dataset.parallax) || 0;
+      el.style.transform = `translate3d(0, ${(sy * sp).toFixed(1)}px, 0)`;
+    });
+  }
 }
 
 function queueScroll() {
