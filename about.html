@@ -3,32 +3,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>About Mehran | Indie Game Developer</title>
-<meta name="description" content="Get to know Mehran — a student, creative thinker and aspiring Indie Game Developer.">
+<title>Mehran | Aspiring Game Developer</title>
+<meta name="description" content="Mehran — a student and aspiring game developer exploring Unity 2022.3, C#, Blender, gameplay systems, and interactive experiences.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Kalam:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#040812;
-  --surface:rgba(10,18,36,.82);
-  --surface-strong:rgba(12,21,40,.90);
-  --surface-hover:rgba(18,30,56,.90);
+  --surface:rgba(10,18,36,.84);
+  --surface-strong:rgba(12,21,40,.92);
+  --surface-hover:rgba(18,30,56,.92);
+  --paper:#0a1326;
+  --paper-line:rgba(255,157,77,.09);
   --line:rgba(155,184,255,.14);
-  --line-strong:rgba(155,184,255,.26);
-  --line-red:rgba(239,68,84,.48);
-  --text:#eef3ff;
-  --muted:#9db0d4;
-  --faint:#6b7fa6;
-  --red:#ef4454;
-  --red-bright:#ff5e6c;
+  --line-strong:rgba(155,184,255,.24);
+  --line-orange:rgba(255,138,61,.46);
+  --line-orange-soft:rgba(255,138,61,.24);
+  --text:#f0f4ff;
+  --muted:#a1b2d4;
+  --faint:#6e81a8;
+  --orange:#ff7a29;
+  --orange-bright:#ff9d4d;
+  --orange-light:#ffc085;
+  --orange-deep:#c24b10;
+  --orange-glow:rgba(255,122,41,.28);
+  --orange-soft:rgba(255,122,41,.13);
   --blue-soft:#60a5fa;
-  --max:920px;
+  --blue-bg:rgba(37,99,235,.14);
+  --blue-line:rgba(96,165,250,.28);
+  --max:940px;
   --ease:cubic-bezier(.22,1,.36,1);
   --spring:cubic-bezier(.34,1.38,.64,1);
   --font-display:'Space Grotesk',system-ui,sans-serif;
   --font-sans:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
   --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  --font-hand:'Kalam','Segoe Print','Bradley Hand',cursive;
 }
 
 *{margin:0;padding:0;box-sizing:border-box}
@@ -47,9 +57,10 @@ body{
   min-height:100vh;
 }
 a{color:inherit;text-decoration:none}
-:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:99px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--orange-bright);outline-offset:3px;border-radius:12px}
 .wrap{width:min(var(--max),90%);margin:0 auto;position:relative;z-index:2}
-h1,h2{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
+h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.14}
 
 /* ===== Top Scroll Progress Hairline ===== */
 .progress-track{
@@ -57,18 +68,18 @@ h1,h2{font-family:var(--font-display);letter-spacing:-.03em;line-height:1.12}
 }
 .progress-bar{
   height:100%;width:100%;transform-origin:left center;transform:scaleX(0);
-  background:linear-gradient(90deg,var(--blue-soft),var(--red),var(--red-bright));
+  background:linear-gradient(90deg,var(--blue-soft),var(--orange),var(--orange-light));
 }
 
-/* ===== Zero-Blur Static Nebula Background + 30 FPS Starfield ===== */
+/* ===== Zero-Blur Static Space Background + 30 FPS Starfield ===== */
 .space-bg{
   position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
   contain:strict;
   background:
-    radial-gradient(circle at 14% 72%,rgba(37,99,235,.30),transparent 48%),
-    radial-gradient(circle at 86% 24%,rgba(153,27,45,.22),transparent 44%),
+    radial-gradient(circle at 14% 72%,rgba(37,99,235,.26),transparent 48%),
+    radial-gradient(circle at 86% 22%,rgba(255,122,41,.17),transparent 44%),
     radial-gradient(ellipse 85% 55% at 50% -12%,rgba(29,59,122,.28),transparent 70%),
-    radial-gradient(ellipse 65% 48% at 88% 82%,rgba(153,27,45,.18),transparent 70%),
+    radial-gradient(ellipse 64% 46% at 88% 84%,rgba(194,75,16,.16),transparent 70%),
     #040812;
 }
 #starfield{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -82,16 +93,16 @@ main,footer{position:relative;z-index:2}
 }
 header.pill-nav{
   pointer-events:auto;
-  display:flex;align-items:center;justify-content:space-between;gap:26px;
+  display:flex;align-items:center;justify-content:space-between;gap:22px;
   padding:7px 8px 7px 9px;border-radius:999px;
-  background:rgba(8,14,29,.88);
+  background:rgba(8,14,29,.90);
   border:1px solid var(--line);
-  box-shadow:0 12px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06);
+  box-shadow:0 12px 28px rgba(0,0,0,.44),inset 0 1px 0 rgba(255,255,255,.06);
   transition:border-color .22s,background .22s;
   animation:navDrop .65s var(--ease) both;
 }
 header.pill-nav.scrolled{
-  background:rgba(6,11,22,.95);
+  background:rgba(6,11,22,.96);
   border-color:var(--line-strong);
 }
 @keyframes navDrop{from{opacity:0;transform:translate3d(0,-14px,0) scale(.97)}to{opacity:1;transform:none}}
@@ -99,38 +110,49 @@ header.pill-nav.scrolled{
 .brand{
   display:inline-flex;align-items:center;gap:9px;
   padding:7px 15px 7px 12px;border-radius:999px;
-  background:rgba(255,255,255,.04);border:1px solid transparent;
-  font:600 .94rem var(--font-display);letter-spacing:-.01em;
+  background:rgba(255,122,41,.10);
+  border:1px solid var(--line-orange-soft);
+  font:700 .94rem var(--font-display);letter-spacing:.02em;
+  color:var(--orange-bright);
   transition:background .2s,border-color .2s,transform .28s var(--spring);
 }
 .brand:hover{
-  background:rgba(239,68,84,.14);border-color:rgba(239,68,84,.38);transform:translateX(-2px);
+  background:rgba(255,122,41,.18);
+  border-color:var(--orange-bright);
+  transform:translateX(-2px);
 }
-.brand-dot,.tag .dot{
+.brand-dot,.tag .dot,.status-dot{
   border-radius:50%;
-  background:var(--red);
-  box-shadow:0 0 8px rgba(239,68,84,.65);
+  background:var(--orange-bright);
+  box-shadow:0 0 8px rgba(255,122,41,.72);
   animation:pulseDot 2.4s ease-in-out infinite;
 }
 .brand-dot{width:8px;height:8px;flex-shrink:0}
 body.bg-paused .brand-dot,
-body.bg-paused .tag .dot{animation-play-state:paused}
+body.bg-paused .tag .dot,
+body.bg-paused .status-dot{animation-play-state:paused}
 @keyframes pulseDot{
   0%,100%{opacity:1;transform:scale(1)}
   50%{opacity:.45;transform:scale(.82)}
 }
 
-.pill-nav nav{display:flex;align-items:center;gap:4px;font-size:.86rem;color:var(--muted)}
-.pill-nav nav a{padding:7px 14px;border-radius:999px;transition:color .2s,background .2s}
-.pill-nav nav a:hover,.pill-nav nav a.active{color:var(--text);background:rgba(148,179,255,.12)}
+.pill-nav nav{display:flex;align-items:center;gap:3px;font-size:.85rem;color:var(--muted)}
+.pill-nav nav a{padding:7px 13px;border-radius:999px;white-space:nowrap;transition:color .2s,background .2s}
+.pill-nav nav a:hover,.pill-nav nav a.active{color:var(--text);background:rgba(148,179,255,.11)}
 .pill-nav nav a.cta{
-  color:#fff;background:var(--red);font-weight:500;
-  box-shadow:0 4px 14px rgba(239,68,84,.28);
-  transition:background .2s,transform .25s var(--spring);
+  color:#110700;
+  background:linear-gradient(135deg,var(--orange-bright),var(--orange));
+  font-weight:700;
+  box-shadow:0 4px 14px rgba(255,122,41,.32);
+  transition:filter .2s,transform .25s var(--spring);
 }
-.pill-nav nav a.cta:hover{background:var(--red-bright);transform:translateY(-1px)}
+.pill-nav nav a.cta:hover{
+  color:#110700;
+  background:linear-gradient(135deg,var(--orange-light),var(--orange-bright));
+  transform:translateY(-1px);
+}
 
-/* ===== Hero ===== */
+/* ===== 1. Hero / Introduction ===== */
 .hero{
   min-height:88vh;padding:132px 0 54px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -139,17 +161,17 @@ body.bg-paused .tag .dot{animation-play-state:paused}
 .tag{
   display:inline-flex;align-items:center;gap:9px;
   padding:7px 15px;border-radius:999px;margin-bottom:26px;
-  background:var(--surface);border:1px solid var(--line);
+  background:var(--surface);border:1px solid var(--line-orange-soft);
   font:500 .72rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;
-  color:var(--muted);
+  color:var(--orange-light);
 }
 .tag .dot{width:6px;height:6px;flex-shrink:0}
 
 .hero h1{
-  font-size:clamp(2.9rem,7.2vw,5.25rem);font-weight:700;letter-spacing:-.042em;line-height:1.05;
+  font-size:clamp(3rem,7.6vw,5.4rem);font-weight:700;letter-spacing:-.042em;line-height:1.05;
   margin-bottom:20px;
 }
-.hero h1 .line{display:block;overflow:hidden;padding-bottom:.08em}
+.hero h1 .line{display:block;overflow:hidden;padding-bottom:.06em}
 .hero h1 .line > span{
   display:inline-block;
   animation:lineUp .72s var(--ease) backwards;
@@ -159,32 +181,37 @@ body.bg-paused .tag .dot{animation-play-state:paused}
   from{opacity:0;transform:translate3d(0,100%,0)}
   to{opacity:1;transform:none}
 }
-.hero h1 .accent{
-  color:#ffeff2;
-  text-shadow:0 0 26px rgba(239,68,84,.68),0 0 48px rgba(239,68,84,.34);
+.brand-name{
+  color:var(--orange-bright);
+  letter-spacing:-.02em;
+  text-shadow:0 0 28px rgba(255,122,41,.52),0 0 52px rgba(255,122,41,.22);
 }
 
 .subtitle{
-  color:#c0cee9;font-size:clamp(.98rem,1.85vw,1.12rem);
-  max-width:540px;line-height:1.68;margin-bottom:30px;
+  color:#c5d2eb;font-size:clamp(1rem,1.85vw,1.14rem);
+  max-width:580px;line-height:1.68;margin-bottom:30px;
 }
 .hero-in{animation:riseIn .62s var(--ease) backwards;animation-delay:calc(var(--d,0)*80ms + 160ms)}
 @keyframes riseIn{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
 
+.hero-actions{
+  display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
+  margin-bottom:24px;
+}
 .hero-pills{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .hero-pills span{
-  font:500 .76rem var(--font-mono);color:var(--text);
+  font:500 .74rem var(--font-mono);color:var(--muted);
   padding:6px 14px;border-radius:999px;border:1px solid var(--line-strong);
-  background:rgba(10,18,36,.76);
+  background:rgba(10,18,36,.78);
 }
 
 .scroll-cue{
-  margin-top:52px;display:inline-flex;flex-direction:column;align-items:center;gap:8px;
+  margin-top:46px;display:inline-flex;flex-direction:column;align-items:center;gap:8px;
   color:var(--faint);font:500 .66rem var(--font-mono);letter-spacing:.16em;text-transform:uppercase;
 }
 .scroll-line{
   width:1px;height:34px;
-  background:linear-gradient(to bottom,var(--red),transparent);
+  background:linear-gradient(to bottom,var(--orange-bright),transparent);
   animation:cuePulse 2.2s ease-in-out infinite;transform-origin:top;
 }
 @keyframes cuePulse{
@@ -193,77 +220,417 @@ body.bg-paused .tag .dot{animation-play-state:paused}
   100%{transform:scaleY(1) translateY(10px);opacity:0}
 }
 
+/* ===== Shared Buttons ===== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 24px;border-radius:999px;font-weight:600;font-size:.92rem;
+  border:1px solid var(--line-strong);
+  background:rgba(10,18,36,.84);
+  color:var(--text);cursor:pointer;position:relative;overflow:hidden;
+  transition:border-color .2s,background .2s,transform .26s var(--spring);
+}
+.btn:hover{border-color:var(--line-orange);background:var(--surface-hover);transform:translateY(-2px)}
+.btn.primary{
+  background:linear-gradient(135deg,var(--orange-bright),var(--orange));
+  border-color:transparent;color:#110700;
+  box-shadow:0 10px 26px rgba(255,122,41,.34);
+}
+.btn.primary::after{
+  content:"";position:absolute;top:0;left:0;width:55%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.34),transparent);
+  transform:translateX(-160%) skewX(-20deg);
+  transition:transform .58s var(--ease);
+}
+.btn.primary:hover::after{transform:translateX(260%) skewX(-20deg)}
+
 /* ===== Reveal & rAF Spotlight ===== */
 .reveal{
   opacity:0;transform:translate3d(0,20px,0);
   transition:opacity .6s var(--ease),transform .6s var(--ease);
-  transition-delay:calc(var(--st,0)*55ms);
+  transition-delay:calc(var(--st,0)*50ms);
 }
 .reveal.visible{opacity:1;transform:none}
 
 .spot{position:relative;overflow:hidden}
 .spot::before{
   content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;
-  background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(239,68,84,.12),rgba(37,99,235,.06) 46%,transparent 72%);
-  transition:opacity .26s var(--ease);z-index:0;
+  background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(255,122,41,.13),rgba(37,99,235,.06) 48%,transparent 72%);
+  transition:opacity .24s var(--ease);z-index:0;
 }
 .spot:hover::before{opacity:1}
 .spot > *{position:relative;z-index:1}
 
-/* ===== Story Cards (Minimal & Focused) ===== */
-.story-stack{
-  display:flex;flex-direction:column;gap:20px;padding:12px 0 64px;
-}
-.bento-two{
-  display:grid;grid-template-columns:1fr 1fr;gap:20px;
+/* ===== Page Stack & Glass Cards ===== */
+.page-stack{
+  display:flex;flex-direction:column;gap:22px;padding:8px 0 64px;
 }
 .glass-card{
   border-radius:28px;padding:34px 36px;
   border:1px solid var(--line);
   background:var(--surface);
-  box-shadow:0 16px 34px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.05);
+  box-shadow:0 16px 34px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.05);
   contain:layout style paint;
-  transition:border-color .22s,transform .3s var(--spring),background .22s;
+  transition:border-color .22s,transform .28s var(--spring),background .22s;
 }
 .glass-card:hover{
   border-color:var(--line-strong);
   background:var(--surface-hover);
-  transform:translateY(-3px);
+  transform:translateY(-2px);
+}
+.bento-two{
+  display:grid;grid-template-columns:1fr 1fr;gap:22px;
 }
 
 .sec-num{
   display:inline-block;font:600 .71rem var(--font-mono);letter-spacing:.12em;
-  color:var(--red-bright);margin-bottom:10px;text-transform:uppercase;
+  color:var(--orange-bright);margin-bottom:10px;text-transform:uppercase;
 }
 .glass-card h2{
-  font-size:clamp(1.55rem,3vw,2.05rem);font-weight:700;margin-bottom:14px;
+  font-size:clamp(1.55rem,3vw,2.1rem);font-weight:700;margin-bottom:14px;
 }
-.glass-card h2 span{color:var(--red-bright)}
+.glass-card h2 span{color:var(--orange-bright)}
 .glass-card p{color:var(--muted);font-size:.96rem;margin-bottom:13px}
 .glass-card p:last-child{margin-bottom:0}
 .glass-card p strong{color:var(--text);font-weight:600}
 
-.tool-pills{
-  display:flex;flex-wrap:wrap;gap:7px;margin-top:18px;
+/* ===== 2. Who Am I? (Featured Personal Depth) ===== */
+.who-card{
+  border-color:var(--line-orange-soft);
+  background:
+    radial-gradient(ellipse 68% 58% at 92% 0%,rgba(255,122,41,.11),transparent 62%),
+    var(--surface-strong);
 }
-.tool-pills span{
+.who-prose{
+  display:grid;grid-template-columns:1.1fr .9fr;gap:26px;margin-top:8px;
+}
+.who-prose p{font-size:.97rem;line-height:1.78}
+.traits-row{
+  display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:18px;
+  border-top:1px solid var(--line);
+}
+.traits-row span{
+  font:500 .73rem var(--font-mono);
+  padding:5px 12px;border-radius:999px;
+  color:var(--orange-light);
+  background:var(--orange-soft);
+  border:1px solid var(--line-orange-soft);
+}
+
+/* ===== 3. Tools & Technologies ===== */
+.tools-grid{
+  display:flex;flex-wrap:wrap;gap:9px;margin-top:18px;
+}
+.tool-chip{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 15px;border-radius:999px;
+  font:500 .8rem var(--font-mono);
+  color:var(--text);
+  background:rgba(6,12,26,.78);
+  border:1px solid var(--line-strong);
+  transition:border-color .18s,background .18s,transform .2s var(--spring);
+}
+.tool-chip:hover{border-color:var(--line-orange);transform:translateY(-1px)}
+.tool-chip::before{
+  content:"";width:7px;height:7px;border-radius:50%;
+  background:var(--blue-soft);flex-shrink:0;
+}
+.tool-chip.primary{
+  border-color:var(--line-orange);
+  background:var(--orange-soft);
+  color:var(--orange-light);
+}
+.tool-chip.primary::before{
+  background:var(--orange-bright);
+  box-shadow:0 0 8px rgba(255,122,41,.68);
+}
+.tools-note{
+  margin-top:18px;padding-top:16px;border-top:1px solid var(--line);
+  font-size:.9rem;color:var(--muted);
+}
+
+/* ===== 4. Projects ===== */
+.projects-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:20px;
+}
+.proj-card{
+  display:flex;flex-direction:column;gap:11px;
+  padding:22px 22px 20px;border-radius:22px;
+  border:1px solid var(--line);
+  background:rgba(6,12,26,.74);
+  transition:border-color .2s,background .2s,transform .24s var(--spring);
+}
+.proj-card:hover{
+  border-color:var(--line-strong);
+  background:rgba(14,24,48,.86);
+  transform:translateY(-2px);
+}
+.proj-card.featured{
+  grid-column:span 3;
+  border-color:var(--line-orange);
+  background:
+    radial-gradient(ellipse 68% 95% at 94% 0%,rgba(255,122,41,.14),transparent 60%),
+    radial-gradient(ellipse 56% 80% at 8% 100%,rgba(37,99,235,.14),transparent 66%),
+    rgba(8,15,32,.90);
+}
+.proj-card.featured:hover{border-color:var(--orange-bright)}
+
+.proj-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.proj-card h3{font-size:1.12rem;font-weight:700;color:var(--text)}
+.proj-card.featured h3{font-size:1.45rem}
+
+.status-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font:600 .64rem var(--font-mono);letter-spacing:.08em;text-transform:uppercase;
+  padding:4px 10px;border-radius:999px;white-space:nowrap;
+  border:1px solid var(--line-strong);
+  background:rgba(255,255,255,.04);color:var(--muted);
+}
+.status-badge.active{
+  color:var(--orange-light);
+  border-color:var(--line-orange);
+  background:var(--orange-soft);
+}
+.status-badge.learning{
+  color:#93c5fd;
+  border-color:var(--blue-line);
+  background:var(--blue-bg);
+}
+.status-dot{width:6px;height:6px;flex-shrink:0}
+
+.proj-card p{font-size:.9rem;line-height:1.58;color:var(--muted);margin:0}
+
+.hh-elements{
+  display:flex;flex-wrap:wrap;gap:7px;margin-top:4px;
+}
+.hh-elements span{
+  font:500 .71rem var(--font-mono);
+  padding:4px 10px;border-radius:999px;
+  color:var(--text);
+  background:rgba(255,255,255,.05);
+  border:1px solid var(--line);
+}
+.hh-elements span.key{
+  color:var(--orange-light);
+  background:var(--orange-soft);
+  border-color:var(--line-orange-soft);
+}
+
+.proj-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-top:6px;padding-top:14px;border-top:1px solid var(--line);
+}
+.proj-meta-note{font:400 .78rem var(--font-mono);color:var(--faint)}
+.proj-link{
+  display:inline-flex;align-items:center;gap:6px;
+  font:600 .8rem var(--font-mono);color:var(--orange-bright);
+  transition:gap .2s var(--spring),color .2s;
+}
+.proj-link:hover{color:var(--orange-light);gap:10px}
+
+/* ===== 5. Technical Experiments ===== */
+.exp-head{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin-bottom:18px;
+}
+.exp-head h2{margin-bottom:6px}
+.exp-disclaimer{
+  font:500 .74rem var(--font-mono);color:var(--orange-light);
+  padding:5px 12px;border-radius:999px;
+  background:var(--orange-soft);border:1px solid var(--line-orange-soft);
+}
+
+.exp-filters{
+  display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;
+}
+.filter-btn{
+  padding:6px 14px;border-radius:999px;
+  border:1px solid var(--line-strong);
+  background:rgba(6,12,26,.72);
+  font:500 .74rem var(--font-mono);color:var(--muted);
+  cursor:pointer;
+  transition:border-color .18s,background .18s,color .18s;
+}
+.filter-btn:hover{border-color:var(--line-orange);color:var(--text)}
+.filter-btn.active{
+  color:#110700;
+  background:linear-gradient(135deg,var(--orange-bright),var(--orange));
+  border-color:transparent;
+  font-weight:700;
+}
+
+.exp-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:13px;
+}
+.exp-card{
+  padding:19px 20px;border-radius:20px;
+  border:1px solid var(--line);
+  background:rgba(6,12,26,.72);
+  display:flex;flex-direction:column;gap:9px;
+  transition:border-color .2s,background .2s;
+}
+.exp-card:hover{
+  border-color:var(--line-orange-soft);
+  background:rgba(13,22,44,.86);
+}
+.exp-card.hidden{display:none}
+.exp-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.exp-card h3{font-size:1.02rem;font-weight:600;color:var(--text);letter-spacing:-.015em}
+.exp-cat{
+  font:500 .62rem var(--font-mono);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--orange-light);
+  padding:2px 8px;border-radius:999px;
+  border:1px solid var(--line-orange-soft);
+  background:rgba(255,122,41,.10);
+  white-space:nowrap;
+}
+.exp-card p{font-size:.86rem;color:var(--muted);line-height:1.5;margin:0}
+.exp-points{
+  display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;
+}
+.exp-points span{
+  font:500 .69rem var(--font-mono);
+  padding:3px 9px;border-radius:8px;
+  color:#c8d6f0;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--line);
+}
+
+/* ===== 6. FRAMES Visual Archive ===== */
+.frames-quote{
+  font-family:var(--font-display);
+  font-size:clamp(1.18rem,2.4vw,1.48rem);
+  font-weight:600;
+  color:var(--text);
+  margin:6px 0 12px;
+  letter-spacing:-.02em;
+}
+.frames-quote span{color:var(--orange-bright)}
+
+.frames-gallery{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px;
+}
+.frame-slot{
+  position:relative;aspect-ratio:16/10;border-radius:20px;overflow:hidden;
+  border:1px solid var(--line);
+  background:
+    radial-gradient(circle at 82% 20%,rgba(255,122,41,.18),transparent 58%),
+    radial-gradient(circle at 18% 85%,rgba(37,99,235,.20),transparent 62%),
+    rgba(6,12,26,.90);
+  padding:16px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  transition:border-color .22s,transform .26s var(--spring);
+}
+.frame-slot.ready{border-color:var(--line-orange)}
+.frame-slot.ready:hover{
+  border-color:var(--orange-bright);
+  transform:translateY(-3px);
+}
+.frame-slot-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.frame-id{
+  font:600 .68rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--orange-light);
+}
+.frame-state{
+  font:500 .62rem var(--font-mono);letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);padding:2px 8px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(255,255,255,.04);
+}
+.frame-slot.ready .frame-state{
+  color:#110700;background:var(--orange-bright);border-color:transparent;font-weight:700;
+}
+.frame-center-play{
+  align-self:center;width:44px;height:44px;border-radius:50%;
+  display:grid;place-items:center;
+  border:1px solid var(--line-orange);
+  background:rgba(10,18,36,.85);
+  color:var(--orange-bright);
+  transition:transform .24s var(--spring),background .2s,color .2s;
+}
+.frame-slot.ready:hover .frame-center-play{
+  transform:scale(1.1);
+  background:var(--orange);
+  color:#110700;
+}
+.frame-center-play svg{width:18px;height:18px;margin-left:2px}
+.frame-cap strong{
+  display:block;font:600 .9rem var(--font-display);color:var(--text);
+}
+.frame-cap span{
+  display:block;font:400 .75rem var(--font-mono);color:var(--muted);
+}
+.frame-slot.upcoming{
+  border-style:dashed;
+  border-color:var(--line-strong);
+  opacity:.82;
+}
+.frames-actions{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin-top:20px;
+}
+.frames-actions p{margin:0;font-size:.88rem;color:var(--faint)}
+
+/* ===== 7. DEAR DIARY Journal Card ===== */
+.diary-card{
+  position:relative;
+  border-radius:28px;
+  padding:34px 36px 34px 54px;
+  border:1px solid var(--line-orange-soft);
+  background-color:var(--paper);
+  background-image:repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    var(--paper-line) 31px,
+    var(--paper-line) 32px
+  );
+  box-shadow:0 18px 40px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.05);
+  contain:layout style paint;
+}
+.diary-card::before{
+  content:"";
+  position:absolute;top:0;bottom:0;left:34px;width:2px;
+  background:rgba(255,122,41,.34);
+  pointer-events:none;
+}
+.diary-hand{
+  font-family:var(--font-hand);
+  font-weight:700;
+  font-size:1.18rem;
+  line-height:1.72;
+  color:var(--orange-bright);
+  max-width:60ch;
+  margin:10px 0 18px;
+}
+.diary-topics{
+  display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 22px;
+}
+.diary-topics span{
   font:500 .72rem var(--font-mono);
   padding:4px 11px;border-radius:999px;
-  color:var(--text);
-  background:rgba(37,99,235,.14);
-  border:1px solid rgba(96,165,250,.26);
-  transition:border-color .18s;
+  color:#d0dcf5;
+  background:rgba(4,8,18,.68);
+  border:1px solid var(--line);
 }
-.tool-pills span:hover{border-color:var(--line-red)}
 
-/* ===== Mindset Quote Card ===== */
+/* ===== 8. Inspiration & 9. Philosophy ===== */
+.inspo-card{
+  background:
+    radial-gradient(ellipse 72% 72% at 100% 0%,rgba(255,122,41,.13),transparent 62%),
+    var(--surface);
+}
 .quote-card{
   border-radius:30px;
   padding:clamp(46px,7vw,66px) clamp(24px,5vw,48px);
   text-align:center;
-  border:1px solid var(--line-red);
+  border:1px solid var(--line-orange);
   background:
-    radial-gradient(ellipse 68% 72% at 50% 0%,rgba(239,68,84,.12),transparent 66%),
+    radial-gradient(ellipse 68% 72% at 50% 0%,rgba(255,122,41,.14),transparent 66%),
     radial-gradient(ellipse 62% 58% at 50% 100%,rgba(37,99,235,.12),transparent 70%),
     var(--surface-strong);
   box-shadow:0 20px 46px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.06);
@@ -277,57 +644,49 @@ body.bg-paused .tag .dot{animation-play-state:paused}
   color:var(--faint);
   margin-bottom:20px;
 }
-.mindset-quote{
-  max-width:720px;
-  margin:0 auto;
-  font-family:var(--font-display);
-  font-weight:700;
-  font-size:clamp(1.48rem,3.6vw,2.5rem);
-  line-height:1.25;
-  letter-spacing:-.032em;
-  color:var(--text);
-  text-wrap:balance;
+.main-quote{
+  max-width:740px;margin:0 auto;
+  font-family:var(--font-display);font-weight:700;
+  font-size:clamp(1.48rem,3.6vw,2.52rem);
+  line-height:1.25;letter-spacing:-.032em;
+  color:var(--text);text-wrap:balance;
 }
-.mindset-quote .q-accent{
-  color:var(--red-bright);
-  text-shadow:0 0 24px rgba(239,68,84,.34);
+.main-quote .q-accent{
+  color:var(--orange-bright);
+  text-shadow:0 0 24px rgba(255,122,41,.38);
+}
+.quote-note{
+  max-width:520px;margin:18px auto 0;
+  font-size:.94rem;color:var(--muted);
 }
 .quote-attr{
-  margin-top:24px;
-  font:500 .74rem var(--font-mono);
-  letter-spacing:.24em;
-  text-transform:uppercase;
-  color:var(--muted);
+  margin-top:20px;
+  font:600 .76rem var(--font-mono);
+  letter-spacing:.24em;text-transform:uppercase;
+  color:var(--orange-bright);
 }
 
-/* ===== Closing Card ("Still Growing.") ===== */
-.closing-card{padding:36px 38px}
+/* ===== 10. Future Vision & Closing ===== */
+.vision-tags{
+  display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;
+}
+.vision-tags span{
+  font:500 .73rem var(--font-mono);
+  padding:5px 12px;border-radius:999px;
+  color:#93c5fd;background:var(--blue-bg);border:1px solid var(--blue-line);
+}
+.vision-tags span.orange{
+  color:var(--orange-light);background:var(--orange-soft);border-color:var(--line-orange-soft);
+}
+.closing-line{
+  margin-top:20px;padding-top:18px;border-top:1px solid var(--line);
+  font-family:var(--font-display);font-size:1.12rem;font-weight:600;
+  color:var(--text);
+}
+.closing-line span{color:var(--orange-bright)}
 .closing-actions{
-  width:100%;
-  display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
-  margin-top:24px;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px;
 }
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  padding:12px 26px;border-radius:999px;font-weight:500;font-size:.93rem;
-  border:1px solid var(--line-strong);
-  background:rgba(10,18,36,.82);
-  color:var(--text);cursor:pointer;position:relative;overflow:hidden;
-  transition:border-color .2s,background .2s,transform .26s var(--spring);
-}
-.btn:hover{border-color:var(--line-red);background:var(--surface-hover);transform:translateY(-2px)}
-.btn.primary{
-  background:linear-gradient(135deg,var(--red-bright),#e12d44);
-  border-color:transparent;color:#fff;font-weight:600;
-  box-shadow:0 10px 26px rgba(239,68,84,.38);
-}
-.btn.primary::after{
-  content:"";position:absolute;top:0;left:0;width:55%;height:100%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.26),transparent);
-  transform:translateX(-160%) skewX(-20deg);
-  transition:transform .58s var(--ease);
-}
-.btn.primary:hover::after{transform:translateX(260%) skewX(-20deg)}
 
 /* ===== Footer ===== */
 footer{
@@ -336,21 +695,30 @@ footer{
 }
 footer .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
 footer .f-left{justify-self:start}
+footer .f-left strong{color:var(--orange-bright)}
 footer .f-mid{justify-self:center;color:var(--muted)}
 footer .f-right{justify-self:end;transition:color .2s}
-footer .f-right:hover{color:var(--red-bright)}
+footer .f-right:hover{color:var(--orange-bright)}
 
 /* ===== Responsive ===== */
+@media(max-width:860px){
+  .who-prose,.bento-two,.exp-grid{grid-template-columns:1fr}
+  .projects-grid{grid-template-columns:1fr 1fr}
+  .proj-card.featured{grid-column:span 2}
+  .frames-gallery{grid-template-columns:1fr 1fr}
+}
 @media(max-width:760px){
-  header.pill-nav{gap:10px;width:100%;max-width:440px}
+  header.pill-nav{gap:8px;width:100%;max-width:440px}
   .pill-nav nav a.hide-sm{display:none}
-  .hero{min-height:78vh;padding:118px 0 44px}
-  .bento-two{grid-template-columns:1fr}
+  .hero{min-height:80vh;padding:118px 0 44px}
   .glass-card{padding:26px 22px;border-radius:24px}
-  .closing-card{padding:28px 22px}
+  .diary-card{padding:26px 22px 26px 44px;border-radius:24px}
+  .diary-card::before{left:26px}
   .quote-card{padding:40px 20px;border-radius:24px}
 }
-@media(max-width:520px){
+@media(max-width:560px){
+  .projects-grid,.frames-gallery{grid-template-columns:1fr}
+  .proj-card.featured{grid-column:span 1}
   footer .wrap{grid-template-columns:1fr;text-align:center}
   footer .f-left,footer .f-mid,footer .f-right{justify-self:center}
 }
@@ -365,7 +733,7 @@ footer .f-right:hover{color:var(--red-bright)}
 
 <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
 
-<!-- Static Zero-Blur Nebula Space Background + 30 FPS Starfield -->
+<!-- Static Zero-Blur Space Backdrop + 30 FPS Parallax Starfield -->
 <div class="space-bg" aria-hidden="true">
   <canvas id="starfield"></canvas>
 </div>
@@ -375,112 +743,432 @@ footer .f-right:hover{color:var(--red-bright)}
   <header class="pill-nav" id="pillNav">
     <a href="index.html" class="brand" aria-label="Back to home">
       <span class="brand-dot" aria-hidden="true"></span>
-      <span>← Mehran</span>
+      <span>← MEHRAN</span>
     </a>
     <nav aria-label="Page sections">
-      <a href="#story" class="hide-sm">Story</a>
-      <a href="#vision" class="hide-sm">Vision</a>
-      <a href="#mindset" class="hide-sm">Mindset</a>
-      <a href="index.html#contact" class="cta">Contact</a>
+      <a href="#who-am-i" class="hide-sm">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#experiments" class="hide-sm">Experiments</a>
+      <a href="#frames" class="hide-sm">Frames</a>
+      <a href="#diary" class="cta">Diary</a>
     </nav>
   </header>
 </div>
 
-<!-- Hero -->
+<!-- 1. Hero / Introduction -->
 <header class="hero wrap" id="top">
   <div class="tag hero-in" style="--d:0">
-    <span class="dot" aria-hidden="true"></span> Get to know me
+    <span class="dot" aria-hidden="true"></span> Aspiring Game Developer
   </div>
 
   <h1 data-parallax="-0.08">
-    <span class="line"><span style="--l:0">Hey, I'm</span></span>
-    <span class="line"><span style="--l:1"><span class="accent">Mehran.</span></span></span>
+    <span class="line"><span style="--l:0">I'm <span class="brand-name">MEHRAN</span>.</span></span>
+    <span class="line"><span style="--l:1">Building worlds.</span></span>
   </h1>
 
   <p class="subtitle hero-in" style="--d:2" data-parallax="-0.04">
-    A student, a creative thinker and an aspiring Indie Game Developer who dreams of creating unforgettable gaming experiences.
+    I'm interested in creating games, exploring technology, understanding how gameplay systems really work, and turning creative ideas into interactive experiences.
   </p>
 
-  <div class="hero-pills hero-in" style="--d:3" data-parallax="-0.02">
-    <span>Unity</span>
-    <span>C#</span>
-    <span>Blender</span>
-    <span>Storytelling</span>
+  <div class="hero-actions hero-in" style="--d:3" data-parallax="-0.02">
+    <a href="#projects" class="btn primary">Explore Projects ↓</a>
+    <a href="#experiments" class="btn">Technical Experiments</a>
   </div>
 
-  <a href="#story" class="scroll-cue hero-in" style="--d:4" aria-label="Scroll to story">
+  <div class="hero-pills hero-in" style="--d:4" data-parallax="-0.015">
+    <span>Unity 2022.3</span>
+    <span>C#</span>
+    <span>Blender</span>
+    <span>Gameplay Systems</span>
+  </div>
+
+  <a href="#who-am-i" class="scroll-cue hero-in" style="--d:5" aria-label="Scroll to Who Am I">
     <span>Scroll</span>
     <span class="scroll-line"></span>
   </a>
 </header>
 
 <main class="wrap">
-  <div class="story-stack">
+  <div class="page-stack">
 
-    <!-- 01 / ORIGIN -->
-    <section id="story" class="glass-card spot reveal" style="--st:0">
-      <span class="sec-num">01 / Origin</span>
-      <h2>Who Am I?</h2>
+    <!-- 2. WHO AM I? -->
+    <section id="who-am-i" class="glass-card who-card spot reveal" style="--st:0">
+      <span class="sec-num">01 / Who Am I?</span>
+      <h2>Getting to know <span>MEHRAN</span>.</h2>
+
+      <div class="who-prose">
+        <div>
+          <p>
+            I'm <strong>Mehran</strong>, a student and an aspiring game developer. I'm curious, creative, analytical and imaginative. I enjoy exploring technology, figuring out how things actually work, researching new ideas and experimenting with different approaches instead of settling for the first answer.
+          </p>
+          <p>
+            What excites me most is seeing how programming, game design, storytelling, environments and gameplay mechanics come together to create one cohesive experience. I don't just play games for entertainment—I study them. I pay attention to their mechanics, environments, interactions, level design and the little details that make them memorable.
+          </p>
+        </div>
+        <div>
+          <p>
+            I enjoy solving problems independently before looking up solutions. I'd much rather understand the logic behind a system than blindly copy a tutorial. Sometimes I overthink, especially when I'm trying to fully grasp or explain an idea, but I'm constantly working on sharpening both my skills and my confidence.
+          </p>
+          <p>
+            My goal is to become both a strong programmer and a creative game designer. I'm still learning, experimenting and discovering my own approach to game development—and I never pretend to be an expert.
+          </p>
+        </div>
+      </div>
+
+      <div class="traits-row" aria-label="Personal traits">
+        <span>Curious</span>
+        <span>Creative</span>
+        <span>Analytical</span>
+        <span>Imaginative</span>
+        <span>Logic-First Learner</span>
+      </div>
+    </section>
+
+    <!-- 3. TOOLS AND TECHNOLOGIES -->
+    <section id="tools" class="glass-card spot reveal" style="--st:1">
+      <span class="sec-num">02 / Tools &amp; Technologies</span>
+      <h2>What I'm <span>Working With</span>.</h2>
       <p>
-        I'm <strong>Mehran</strong> — a student and aspiring game developer who's curious, creative, analytical and imaginative. I love researching, experimenting and understanding how things actually work under the hood.
+        <strong>Unity 2022.3</strong> is my primary game engine. Right now, I'm actively learning <strong>C#</strong> for gameplay programming and <strong>Blender</strong> for 3D modelling and asset creation, alongside web, scripting and version-control tools.
       </p>
-      <p>
-        I prefer solving problems independently instead of blindly copying tutorials. I sometimes overthink, but I'm always improving and trying to build experiences players genuinely remember.
+
+      <div class="tools-grid">
+        <span class="tool-chip primary">Unity 2022.3</span>
+        <span class="tool-chip primary">C#</span>
+        <span class="tool-chip primary">Blender</span>
+        <span class="tool-chip">Python</span>
+        <span class="tool-chip">HTML</span>
+        <span class="tool-chip">CSS</span>
+        <span class="tool-chip">JavaScript</span>
+        <span class="tool-chip">Git</span>
+        <span class="tool-chip">GitHub</span>
+      </div>
+
+      <p class="tools-note">
+        No fake skill percentages here—I'm learning these hands-on through small prototypes, broken builds and constant iteration.
       </p>
     </section>
 
-    <!-- 02 / CRAFT & 03 / DREAM -->
-    <div class="bento-two">
-      <section id="craft" class="glass-card spot reveal" style="--st:1">
-        <span class="sec-num">02 / Craft</span>
-        <h2>My <span>Passion</span></h2>
-        <p>
-          Game development is where my creativity meets technology — I enjoy game design, storytelling, world building, 3D environments and UI/UX.
-        </p>
-        <p>
-          I learn by experimenting and understanding the logic behind what I build, improving my skills step by step.
-        </p>
-        <div class="tool-pills">
-          <span>Unity 2022.3</span>
-          <span>C#</span>
-          <span>Blender</span>
-          <span>Python</span>
-          <span>HTML/CSS/JS</span>
-          <span>GitHub</span>
+    <!-- 4. PROJECTS -->
+    <section id="projects" class="glass-card spot reveal" style="--st:1">
+      <span class="sec-num">03 / Projects</span>
+      <h2>Concepts, Builds &amp; <span>Learning Games</span>.</h2>
+      <p>
+        Some of these are original concepts still taking shape, and others are focused learning experiments. Each one is clearly marked for what it actually is right now.
+      </p>
+
+      <div class="projects-grid">
+        <!-- HOLLOW HILLS -->
+        <article class="proj-card featured">
+          <div class="proj-head">
+            <h3>Hollow Hills</h3>
+            <span class="status-badge active"><span class="status-dot" aria-hidden="true"></span> Original Project · In Development</span>
+          </div>
+          <p>
+            My original game project. The story revolves around a grandfather who lights candles inside pumpkins and places lights around his house every night. It introduces mysterious shadows and gameplay concepts built around light, darkness and the surrounding environment—structured across <strong>exactly three waves</strong>. Alongside the core concept, I've also been exploring first-person movement, weapon mechanics and projectile systems.
+          </p>
+          <div class="hh-elements" aria-label="Hollow Hills elements">
+            <span class="key">Three Waves</span>
+            <span class="key">Candles</span>
+            <span class="key">Pumpkins</span>
+            <span>Lighting</span>
+            <span>Shadows &amp; Shadow Mechanics</span>
+            <span>Environmental Interactions</span>
+            <span>Gameplay Systems</span>
+          </div>
+          <div class="proj-foot">
+            <span class="proj-meta-note">Unity 2022.3 · C# · Blender</span>
+            <a href="hollowhills.html" class="proj-link">Open Project Page <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <!-- PONG -->
+        <article class="proj-card">
+          <div class="proj-head">
+            <h3>Pong</h3>
+            <span class="status-badge learning">Learning Project</span>
+          </div>
+          <p>
+            A learning project where I explored basic gameplay mechanics, ball movement, collisions and scoring.
+          </p>
+        </article>
+
+        <!-- FLAPPY BIRD -->
+        <article class="proj-card">
+          <div class="proj-head">
+            <h3>Flappy Bird</h3>
+            <span class="status-badge learning">Learning Experiment</span>
+          </div>
+          <p>
+            A learning experiment focused on movement, gravity, jumping, obstacles and tight gameplay loops.
+          </p>
+        </article>
+
+        <!-- TRUST NO ONE -->
+        <article class="proj-card">
+          <div class="proj-head">
+            <h3>Trust No One</h3>
+            <span class="status-badge">Unfinished Concept</span>
+          </div>
+          <p>
+            An experimental original game concept. It's still in the early thought stage—I haven't finalised its story or full feature set yet.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. TECHNICAL EXPERIMENTS -->
+    <section id="experiments" class="glass-card spot reveal" style="--st:1">
+      <div class="exp-head">
+        <div>
+          <span class="sec-num">04 / Technical Experiments</span>
+          <h2>Sandbox &amp; <span>System Tests</span>.</h2>
         </div>
+        <span class="exp-disclaimer">Individual Experiments · Not Commercial Products</span>
+      </div>
+      <p style="margin-bottom:18px">
+        Before building a full game, I test individual systems in small sandboxes to understand how each piece behaves.
+      </p>
+
+      <div class="exp-filters" id="expFilter" role="group" aria-label="Filter technical experiments">
+        <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All (8)</button>
+        <button type="button" class="filter-btn" data-filter="gameplay" aria-pressed="false">Gameplay (3)</button>
+        <button type="button" class="filter-btn" data-filter="visuals" aria-pressed="false">Visuals &amp; 3D (3)</button>
+        <button type="button" class="filter-btn" data-filter="world" aria-pressed="false">World &amp; Systems (2)</button>
+      </div>
+
+      <div class="exp-grid" id="expGrid">
+        <article class="exp-card" data-cat="gameplay">
+          <div class="exp-top">
+            <h3>First-Person Controller</h3>
+            <span class="exp-cat">Gameplay</span>
+          </div>
+          <p>Building responsive first-person movement and camera feel from scratch.</p>
+          <div class="exp-points">
+            <span>WASD movement</span>
+            <span>Mouse camera control</span>
+            <span>Camera rotation</span>
+            <span>Jump mechanics</span>
+            <span>Smooth camera movement</span>
+            <span>Camera tilt</span>
+          </div>
+        </article>
+
+        <article class="exp-card" data-cat="gameplay">
+          <div class="exp-top">
+            <h3>Weapon Sway</h3>
+            <span class="exp-cat">Gameplay</span>
+          </div>
+          <p>Exploring smooth first-person weapon movement and how the weapon responds naturally to player movement.</p>
+        </article>
+
+        <article class="exp-card" data-cat="gameplay">
+          <div class="exp-top">
+            <h3>Projectile System</h3>
+            <span class="exp-cat">Gameplay</span>
+          </div>
+          <p>Testing physics-driven projectiles and lifecycle handling instead of instant hitscan.</p>
+          <div class="exp-points">
+            <span>Projectile spawning</span>
+            <span>Rigidbody movement</span>
+            <span>Collision detection</span>
+            <span>Projectile lifetime</span>
+            <span>Visual effects</span>
+          </div>
+        </article>
+
+        <article class="exp-card" data-cat="visuals">
+          <div class="exp-top">
+            <h3>Fireball Effect</h3>
+            <span class="exp-cat">Visuals &amp; 3D</span>
+          </div>
+          <p>Experimenting with a glowing fireball projectile combining Unity's Particle System, Trail Renderer and Rigidbody.</p>
+        </article>
+
+        <article class="exp-card" data-cat="visuals">
+          <div class="exp-top">
+            <h3>Weapon Design</h3>
+            <span class="exp-cat">Visuals &amp; 3D</span>
+          </div>
+          <p>Exploring a thick, heavy, fictional three-barrel shotgun/cannon design built for visual weight and presence.</p>
+        </article>
+
+        <article class="exp-card" data-cat="world">
+          <div class="exp-top">
+            <h3>Terrain and Vegetation</h3>
+            <span class="exp-cat">World &amp; Systems</span>
+          </div>
+          <p>Testing natural environments while keeping frame rates practical on modest hardware.</p>
+          <div class="exp-points">
+            <span>Unity URP terrain</span>
+            <span>Mesh grass</span>
+            <span>Trees</span>
+            <span>GPU Instancing</span>
+            <span>Performance optimisation</span>
+          </div>
+        </article>
+
+        <article class="exp-card" data-cat="world">
+          <div class="exp-top">
+            <h3>Interactive Drawer</h3>
+            <span class="exp-cat">World &amp; Systems</span>
+          </div>
+          <p>Building a cupboard drawer interaction system combining multiple Unity basics together.</p>
+          <div class="exp-points">
+            <span>Raycasting</span>
+            <span>E key trigger</span>
+            <span>Proximity detection</span>
+            <span>Animation</span>
+          </div>
+        </article>
+
+        <article class="exp-card" data-cat="visuals">
+          <div class="exp-top">
+            <h3>Blender</h3>
+            <span class="exp-cat">Visuals &amp; 3D</span>
+          </div>
+          <p>Exploring 3D modelling workflows and creating custom assets ready to bring into Unity.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 6. FRAMES -->
+    <section id="frames" class="glass-card spot reveal" style="--st:1">
+      <span class="sec-num">05 / Visual Archive</span>
+      <h2><span>FRAMES</span></h2>
+      <p class="frames-quote">“Not every moment needs an explanation. Sometimes, a <span>frame</span> says enough.”</p>
+      <p>
+        FRAMES is my personal collection of gameplay recordings, development footage, experiments and visual moments from my game development journey. It holds some of my early recordings and leaves room for future footage as I keep building—showing what I created, what's happening on screen, what I was testing and what I learned.
+      </p>
+
+      <div class="frames-gallery" aria-label="Frames video gallery">
+        <a href="frameshh.html" class="frame-slot ready">
+          <div class="frame-slot-top">
+            <span class="frame-id">Frame 01</span>
+            <span class="frame-state">Watch</span>
+          </div>
+          <div class="frame-center-play" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+          </div>
+          <div class="frame-cap">
+            <strong>Early Development Footage</strong>
+            <span>dev1.mp4 · Open player</span>
+          </div>
+        </a>
+
+        <div class="frame-slot upcoming">
+          <div class="frame-slot-top">
+            <span class="frame-id">Frame 02</span>
+            <span class="frame-state">Open Slot</span>
+          </div>
+          <div class="frame-cap">
+            <strong>Future Recording</strong>
+            <span>Reserved for upcoming experiments</span>
+          </div>
+        </div>
+
+        <div class="frame-slot upcoming">
+          <div class="frame-slot-top">
+            <span class="frame-id">Frame 03</span>
+            <span class="frame-state">Open Slot</span>
+          </div>
+          <div class="frame-cap">
+            <strong>Future Recording</strong>
+            <span>Reserved for future builds</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="frames-actions">
+        <p>More recordings will be added to the archive as my projects evolve.</p>
+        <a href="frameshh.html" class="btn primary">Open FRAMES Archive →</a>
+      </div>
+    </section>
+
+    <!-- 7. DEAR DIARY -->
+    <section id="diary" class="diary-card spot reveal" style="--st:1">
+      <span class="sec-num">06 / Dev Journal</span>
+      <h2><span>DEAR DIARY</span></h2>
+
+      <div class="diary-hand">
+        Dear Diary,<br><br>
+        Some ideas become projects. Some experiments become lessons. And some days, simply figuring out why something doesn't work is progress.<br><br>
+        This is where I document the little things happening along the way.
+      </div>
+
+      <p>
+        Not a polished corporate blog—just my personal development journal for keeping track of what happens behind the builds.
+      </p>
+
+      <div class="diary-topics" aria-label="Journal topics">
+        <span>What I'm learning</span>
+        <span>What I'm building</span>
+        <span>Development challenges</span>
+        <span>New ideas</span>
+        <span>Things I discovered</span>
+        <span>Mistakes &amp; lessons</span>
+        <span>Game design observations</span>
+        <span>Personal milestones</span>
+      </div>
+
+      <a href="deardiary.html" class="btn primary">Open DEAR DIARY →</a>
+    </section>
+
+    <!-- 8. MY INSPIRATION & 10. MY FUTURE VISION -->
+    <div class="bento-two">
+      <section id="inspiration" class="glass-card inspo-card spot reveal" style="--st:1">
+        <span class="sec-num">07 / Inspiration</span>
+        <h2>My <span>Inspiration</span>.</h2>
+        <p>
+          <em>One Piece</em> is one of my favourite sources of inspiration. I admire <strong>Monkey D. Luffy</strong> for his determination, persistence, ambition and commitment to his dream.
+        </p>
+        <p>
+          What resonates most with me is the idea of building a crew where everyone brings different abilities and works together toward a shared goal—which ties directly into my ambition to build my own creative game development team one day.
+        </p>
       </section>
 
       <section id="vision" class="glass-card spot reveal" style="--st:2">
-        <span class="sec-num">03 / Dream</span>
-        <h2>My <span>Vision</span></h2>
+        <span class="sec-num">08 / Future Vision</span>
+        <h2>Where I'm <span>Headed</span>.</h2>
         <p>
-          My goal is to build original games people enjoy and emotionally connect with, and eventually establish my own <strong>independent game studio</strong>.
+          I want to grow into a skilled game developer and eventually establish my own <strong>independent game studio</strong>—creating original games, collaborating with creative people, delivering meaningful experiences and shaping my own identity as a developer.
         </p>
         <p>
-          Inspired by <em>One Piece</em> and <strong>Monkey D. Luffy</strong>, I believe in persistence, ambition and building a crew of different talents chasing a shared dream.
+          Alongside game development, my career interests also include <strong>computer science</strong> and <strong>cybersecurity</strong>. Right now, my focus is simple: keep learning, improving and building real projects.
         </p>
+        <div class="vision-tags">
+          <span class="orange">Indie Game Studio</span>
+          <span>Computer Science</span>
+          <span>Cybersecurity</span>
+        </div>
       </section>
     </div>
 
-    <!-- Mindset Quote Card -->
-    <section id="mindset" class="quote-card spot reveal" style="--st:1" aria-label="My philosophy">
-      <span class="quote-eyebrow">My Mindset</span>
-      <blockquote class="mindset-quote">
+    <!-- 9. MY PHILOSOPHY -->
+    <section id="philosophy" class="quote-card spot reveal" style="--st:1" aria-label="My philosophy">
+      <span class="quote-eyebrow">My Philosophy</span>
+      <blockquote class="main-quote">
         “Games ain't stuff, they are experiences, and a true experience comes from humans who <span class="q-accent">play, make and enjoy!</span>”
       </blockquote>
-      <p class="quote-attr">— Mehran</p>
+      <p class="quote-note">
+        To me, games are more than entertainment. They are experiences created by humans, for humans.
+      </p>
+      <p class="quote-attr">— MEHRAN</p>
     </section>
 
-    <!-- 04 / NEXT -->
-    <section id="next" class="glass-card closing-card spot reveal" style="--st:1">
-      <span class="sec-num">04 / Next</span>
-      <h2>Still <span>Growing.</span></h2>
+    <!-- Closing Statement -->
+    <section id="journey" class="glass-card spot reveal" style="--st:1">
+      <span class="sec-num">09 / The Journey</span>
+      <h2>Documenting the <span>Journey</span>.</h2>
       <p>
-        My journey is just beginning — there's still a lot to learn, explore and create. This site is a small part of that journey.
+        I'm not pretending I've already achieved everything. This portfolio exists to show who I am right now, how I think, what I experiment with, what I build and what I'm aiming for.
+      </p>
+      <p class="closing-line">
+        I'm not here just to play games—I want to <span>understand them</span>, <span>create them</span> and give people experiences worth remembering.
       </p>
       <div class="closing-actions">
         <a href="index.html" class="btn primary">← Back to Home</a>
-        <a href="index.html#projects" class="btn">See Work</a>
+        <a href="https://github.com/mehran-GameDev" target="_blank" rel="noopener" class="btn">GitHub ↗</a>
       </div>
     </section>
 
@@ -489,7 +1177,7 @@ footer .f-right:hover{color:var(--red-bright)}
 
 <footer>
   <div class="wrap">
-    <span class="f-left">© 2026 Mehran</span>
+    <span class="f-left">© 2026 <strong>MEHRAN</strong></span>
     <span class="f-mid">Unity 2022.3 · C# · Blender</span>
     <a href="#top" class="f-right">Top ↑</a>
   </div>
@@ -524,17 +1212,17 @@ function measureLayout() {
   let mx = 0, my = 0, tmx = 0, tmy = 0;
 
   const layers = [
-    { count: 44, size: 1, speedMin: 7,  speedMax: 14, scrollMul: 0.04, mouseMul: 5,  alphaMin: 0.30, alphaMax: 0.56, sparkle: false, twinkle: false },
-    { count: 24, size: 2, speedMin: 18, speedMax: 30, scrollMul: 0.12, mouseMul: 14, alphaMin: 0.50, alphaMax: 0.80, sparkle: false, twinkle: true },
-    { count: 10, size: 3, speedMin: 36, speedMax: 56, scrollMul: 0.24, mouseMul: 24, alphaMin: 0.72, alphaMax: 0.96, sparkle: true,  twinkle: true }
+    { count: 44, size: 1, speedMin: 7,  speedMax: 14, scrollMul: 0.04, mouseMul: 5,  alphaMin: 0.28, alphaMax: 0.54, sparkle: false, twinkle: false },
+    { count: 24, size: 2, speedMin: 18, speedMax: 30, scrollMul: 0.12, mouseMul: 14, alphaMin: 0.48, alphaMax: 0.78, sparkle: false, twinkle: true },
+    { count: 10, size: 3, speedMin: 36, speedMax: 56, scrollMul: 0.24, mouseMul: 24, alphaMin: 0.70, alphaMax: 0.94, sparkle: true,  twinkle: true }
   ];
 
   function pickColor(li) {
     if (li === 0) return '#dce8ff';
     const r = Math.random();
-    if (r < 0.72) return '#eef3ff';
-    if (r < 0.88) return '#93c5fd';
-    return '#ff7b88';
+    if (r < 0.70) return '#eef3ff';
+    if (r < 0.85) return '#93c5fd';
+    return '#ff9d4d';
   }
 
   function seedStars() {
@@ -621,7 +1309,7 @@ function measureLayout() {
             len: 76 + Math.random() * 64,
             speed: 420 + Math.random() * 180,
             dy: 0.06,
-            tint: Math.random() > 0.35 ? 'rgba(238,243,255,' : 'rgba(255,94,108,'
+            tint: Math.random() > 0.42 ? 'rgba(255,176,102,' : 'rgba(238,243,255,'
           };
           meteorTimer = 5 + Math.random() * 5;
         }
@@ -691,6 +1379,26 @@ function measureLayout() {
   if (!reduced) rafId = requestAnimationFrame(loop);
 })();
 
+/* ===== Technical Experiments Category Filter ===== */
+const filterBtns = document.querySelectorAll('#expFilter .filter-btn');
+const expCards = document.querySelectorAll('#expGrid .exp-card');
+
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const filter = btn.dataset.filter;
+    filterBtns.forEach(b => {
+      const active = b === btn;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    expCards.forEach(card => {
+      card.classList.toggle('hidden', filter !== 'all' && card.dataset.cat !== filter);
+    });
+    measureLayout();
+    updateScroll();
+  });
+});
+
 /* ===== rAF-Throttled Card Cursor Spotlight (Desktop Only) ===== */
 if (finePtr && !reduced) {
   let spotRaf = 0, spotEl = null, spotX = 0, spotY = 0;
@@ -725,11 +1433,12 @@ if (reduced || !('IntersectionObserver' in window)) {
         obs.unobserve(entries[i].target);
       }
     }
-  }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+  }, { threshold: 0.10, rootMargin: '0px 0px -28px 0px' });
   reveals.forEach(el => io.observe(el));
 
   const navLinks = document.querySelectorAll('.pill-nav nav a[href^="#"]');
-  const secs = ['story', 'vision', 'mindset'].map(id => document.getElementById(id)).filter(Boolean);
+  const secs = ['who-am-i', 'projects', 'experiments', 'frames', 'diary']
+    .map(id => document.getElementById(id)).filter(Boolean);
   const navIO = new IntersectionObserver(entries => {
     for (let i = 0; i < entries.length; i++) {
       if (entries[i].isIntersecting) {
